@@ -1,0 +1,11 @@
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/ApjCore.GeneratedMSBuildEditorConfig.editorconfig
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/ApjCore.AssemblyInfoInputs.cache
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/ApjCore.AssemblyInfo.cs
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/ApjCore.csproj.CoreCompileInputs.cache
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/bin/Debug/net10.0/ApjCore.deps.json
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/bin/Debug/net10.0/ApjCore.dll
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/bin/Debug/net10.0/ApjCore.pdb
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/ApjCore.dll
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/refint/ApjCore.dll
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/ApjCore.pdb
+/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/ref/ApjCore.dll
