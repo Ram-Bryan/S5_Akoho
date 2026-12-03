@@ -13,6 +13,9 @@ namespace ApjCore.Bean
         private ClassFille[] fille;
         private Champ[] champsFille;
 
+        private string liaisonFille;
+        private string nomClasseFille;
+
         public ClassMere()
         {
             setNombreChamp(10);
@@ -21,11 +24,13 @@ namespace ApjCore.Bean
         public virtual string getNomTableFille() { return null; }
 
         public ClassFille[] getFille() { return fille; }
-        public void setFille(ClassFille[] fille) { this.fille = fille; }
+        public void setFille(ClassFille[] fille) { this.fille = null; if (fille == null) return; foreach (ClassFille item in fille) { ajouterFille(item); } }
 
         public void setFille(List<ClassFille> liste)
         {
-            fille = liste == null ? null : liste.ToArray();
+            fille = null;
+            if (liste == null) return;
+            setFille(liste.ToArray());
         }
 
         public override string[] getMotCles()
@@ -138,21 +143,113 @@ namespace ApjCore.Bean
 
         public override ClassMAPTable[] createObject(DbConnection c)
         {
+            return new ClassMAPTable[] { createObjectMultiple(null, c) };
+        }
+
+        public virtual ClassMAPTable createObjectMultiple(string u, DbConnection c)
+        {
+            bool fermee = c.State != System.Data.ConnectionState.Open;
+            if (fermee) c.Open();
+            DbTransaction transaction = c.BeginTransaction();
+            TransactionContext.Current = transaction;
+            try
+            {
+                ClassMAPTable saved = this.createObject(u, c);
+
+                if (fille != null)
+                {
+                    foreach (ClassFille f in fille)
+                    {
+                        f.setMere(this);
+                        f.createObject(u, c);
+                    }
+                }
+
+                transaction.Commit();
+                TransactionContext.Current = null;
+                return saved;
+            }
+            catch
+            {
+                transaction.Rollback();
+                TransactionContext.Current = null;
+                throw;
+            }
+            finally
+            {
+                if (fermee) c.Close();
+            }
+        }
+
+        public virtual int updateObjectMultiple(string u, DbConnection c)
+        {
+            bool fermee = c.State != System.Data.ConnectionState.Open;
+            if (fermee) c.Open();
+            DbTransaction transaction = c.BeginTransaction();
+            TransactionContext.Current = transaction;
+            try
+            {
+                int result = updateObject(u, c);
+                if (fille != null)
+                {
+                    foreach (ClassFille f in fille)
+                    {
+                        f.setMere(this);
+                        if (string.IsNullOrEmpty(f.getTuppleID()) || f.getTuppleID().Equals("0", StringComparison.OrdinalIgnoreCase))
+                        {
+                            f.createObject(u, c);
+                        }
+                        else
+                        {
+                            f.updateObject(u, c);
+                        }
+                    }
+                }
+                transaction.Commit();
+                TransactionContext.Current = null;
+                return result;
+            }
+            catch
+            {
+                transaction.Rollback();
+                TransactionContext.Current = null;
+                throw;
+            }
+            finally
+            {
+                if (fermee) c.Close();
+            }
+        }
+
+        public virtual int deleteObjectMultiple(string u, DbConnection c)
+        {
+            bool fermee = c.State != System.Data.ConnectionState.Open;
+            if (fermee) c.Open();
+            DbTransaction transaction = c.BeginTransaction();
+            TransactionContext.Current = transaction;
             try
             {
                 if (fille != null)
                 {
                     foreach (ClassFille f in fille)
                     {
-                        f.setMere(getTuppleID());
-                        f.createObject(c);
+                        f.deleteObject(u, c);
                     }
                 }
-                return base.createObject(c);
+                int result = deleteToTable(c);
+                transaction.Commit();
+                TransactionContext.Current = null;
+                return result;
             }
-            catch (Exception e)
+            catch
             {
-                throw new Exception("Erreur création objet : " + e.Message, e);
+                transaction.Rollback();
+                TransactionContext.Current = null;
+                throw;
+            }
+            finally
+            {
+                if (fermee) c.Close();
             }
         }
 
@@ -232,6 +329,40 @@ namespace ApjCore.Bean
                 }
             }
             return e;
+        }
+
+        public string LiaisonFille
+        {
+            get { return liaisonFille; }
+            set { liaisonFille = value; }
+        }
+
+        public string NomClasseFille
+        {
+            get { return nomClasseFille; }
+            set { nomClasseFille = value; }
+        }
+
+        public string getLiaisonFille() { return liaisonFille; }
+        public void setLiaisonFille(string value) { liaisonFille = value; }
+        public string getNomClasseFille() { return nomClasseFille; }
+        public void setNomClasseFille(string value) { nomClasseFille = value; }
+
+        public void ajouterFille(ClassFille fille)
+        {
+            if (fille == null) return;
+            fille.setMere(this);
+            if (fille == null) return;
+            List<ClassFille> liste = new List<ClassFille>();
+            if (this.fille != null) liste.AddRange(this.fille);
+            liste.Add(fille);
+            this.fille = liste.ToArray();
+        }
+
+        public void ajouterFille(ClassFille[] nouvellesFilles)
+        {
+            if (nouvellesFilles == null) return;
+            foreach (ClassFille fille in nouvellesFilles) ajouterFille(fille);
         }
     }
 

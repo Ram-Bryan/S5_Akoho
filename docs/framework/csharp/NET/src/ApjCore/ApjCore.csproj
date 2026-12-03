@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>ApjCore</AssemblyName>
     <RootNamespace>ApjCore</RootNamespace>
     <Description>Portage .NET du coeur du framework APJ (apj-core.jar / apj-core2.jar).</Description>

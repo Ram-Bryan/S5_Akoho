@@ -1,0 +1,12 @@
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/bin/Debug/net8.0/ApjCore.deps.json
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/bin/Debug/net8.0/ApjCore.dll
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/bin/Debug/net8.0/ApjCore.pdb
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net8.0/ApjCore.GeneratedMSBuildEditorConfig.editorconfig
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net8.0/ApjCore.AssemblyInfoInputs.cache
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net8.0/ApjCore.AssemblyInfo.cs
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net8.0/ApjCore.csproj.CoreCompileInputs.cache
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net8.0/ApjCore.sourcelink.json
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net8.0/ApjCore.dll
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net8.0/refint/ApjCore.dll
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net8.0/ApjCore.pdb
+/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net8.0/ref/ApjCore.dll

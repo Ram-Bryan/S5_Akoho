@@ -1,8 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "V3LIAke1B3Q=",
+  "dgSpecHash": "dFJ2sDGlF+Q=",
   "success": true,
-  "projectFilePath": "/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/ApjCore.csproj",
-  "expectedPackageFiles": [],
+  "projectFilePath": "/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/ApjCore.csproj",
+  "expectedPackageFiles": [
+    "/home/itu/.nuget/packages/microsoft.netcore.app.ref/8.0.34/microsoft.netcore.app.ref.8.0.34.nupkg.sha512",
+    "/home/itu/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.34/microsoft.aspnetcore.app.ref.8.0.34.nupkg.sha512"
+  ],
   "logs": []
 }
