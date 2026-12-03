@@ -3,6 +3,55 @@
 
 ---
 
+## FOCUS IMPORTANT
+### Modèle et mapping table
+
+| Besoin | Classes Java (probables) | Équivalent C# |
+|---|---|---|
+| Modèle et mapping table | `ClassMAPTable`, `ClassEtat`, `ClassMere`, `ClassFille` | classe de base `EntiteTable` + attributs |
+
+### Accès aux données
+
+| Besoin | Classes Java (probables) | Équivalent C# |
+|---|---|---|
+| Accès aux données | `CGenUtil` (rechercher, insert, update, delete) | `Donnees` avec requêtes paramétrées |
+
+### Formulaires
+
+| Besoin | Classes Java (probables) | Équivalent C# |
+|---|---|---|
+| Formulaires | `Champ`, `Formulaire`, `Liste`, `PageInsert`, `PageUpdate`, `PageInsertMultiple` | mêmes noms avec le suffixe `NET` |
+
+### Fiche
+
+| Besoin | Classes Java (probables) | Équivalent C# |
+|---|---|---|
+| Fiche | `PageConsulte` | `PageConsulteNET` |
+
+### Liste avec filtres
+
+| Besoin | Classes Java (probables) | Équivalent C# |
+|---|---|---|
+| Liste avec filtres | page de recherche + tableau paginé | `PageRechercheNET` |
+
+### Listes de référence
+
+| Besoin | Classes Java (probables) | Équivalent C# |
+|---|---|---|
+| Listes de référence | `TypeObjet` (ID, VAL, DESCE) | classe simple |
+
+### Utilisateur et menu
+
+| Besoin | Classes Java (probables) | Équivalent C# |
+|---|---|---|
+| Utilisateur et menu | `UserEJB`, `MenuPage` | session ASP.NET + table des menus |
+
+### Utilitaires
+
+| Besoin | Classes Java (probables) | Équivalent C# |
+|---|---|---|
+| Utilitaires | `Utilitaire` (dates, `champNull`...) | méthodes statiques |
+
 ## Tier 0 — Fondation (BLOQUANT — à porter en premier)
 
 > Sans ces classes, **rien ne compile**. C'est l'équivalent de `java.lang.Object` pour le framework.
