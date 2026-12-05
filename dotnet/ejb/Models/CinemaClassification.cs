@@ -17,8 +17,8 @@ public sealed class CinemaClassification : ClassMAPTable
         preparePk("CCLF", "getseq_cinema_classification");
         id = makePK(connection);
     }
-    public override string[] getMotCles() => new[] { "limite", "libelle" };
-    public override string[] getValMotCles() => new[] { "limite", "libelle" };
+    public override string[] getMotCles() => new[] { "libelle" };
+    public override string[] getValMotCles() => new[] { "libelle" };
     public string getId() => id;
     public void setId(string id) => this.id = id;
     public int getLimite() => limite;

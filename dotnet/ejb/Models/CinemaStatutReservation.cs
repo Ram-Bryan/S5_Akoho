@@ -13,7 +13,7 @@ public sealed class CinemaStatutReservation : ClassMAPTable
     public override string getAttributIDName() => "id";
     public override void construirePK(DbConnection connection)
     {
-        preparePk("CSR", "getseq_cin_statut_reserv");
+        preparePk("CSR", "getseq_cinema_statut_reserv");
         id = makePK(connection);
     }
     public override string[] getMotCles() => new[] { "libelle" };

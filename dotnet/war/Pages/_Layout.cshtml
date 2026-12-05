@@ -1,3 +1,10 @@
+@using System.Data.Common
+@using System.Linq
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using cinema
+@using ApjCore.Bean
+@using ApjCore.Utilitaire
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,16 +16,90 @@
 <body>
     <header class="topbar">
         <a class="brand" href="/">Akoho <b>Cinema</b></a>
-        <nav class="topnav" aria-label="Navigation Cinema">
-            <a href="/">Accueil</a>
-            <a href="/cinema/film/film-liste">Films</a>
-            <a href="/cinema/programme/programme-liste">Programmes</a>
-            <a href="/cinema/reservation/reservation-liste">Réservations</a>
-            <a href="/cinema/facture/facture-liste">Factures</a>
-            <a href="/cinema/paiement/paiement-liste">Paiements</a>
-        </nav>
+        <span class="topbar-context">Gestion cinéma</span>
     </header>
+    @{
+        List<MenuDynamique> menuEntries = new();
+        string currentMenu = Context.Request.Query["currentMenu"].ToString();
+        try
+        {
+            using DbConnection menuConnection = new UtilDB().GetConn();
+            if (menuConnection != null)
+            {
+                menuEntries = MenuDynamique.getElementMenu(menuConnection)?.ToList() ?? new List<MenuDynamique>();
+            }
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine("Unable to load Cinema menu: " + exception.Message);
+        }
+        MenuDynamique[] rootMenus = menuEntries.Where(item => item.niveau == 1 && item.id_pere == null)
+            .OrderBy(item => item.rang).ToArray();
+    }
+    <aside class="app-sidebar" aria-label="Menu principal">
+        <div class="sidebar-icons-panel">
+            @foreach (MenuDynamique root in rootMenus)
+            {
+                <a class="sidebar-icon-item" href="#menu-@root.id" title="@root.libelle">
+                    <span class="sidebar-icon">@(!string.IsNullOrWhiteSpace(root.icone) ? root.icone : "movie")</span>
+                    <span class="icon-label">@root.libelle</span>
+                </a>
+            }
+            <a class="sidebar-logo-bottom" href="/" aria-label="Accueil">A</a>
+        </div>
+        <nav class="sidebar-submenu-panel" aria-label="Navigation cinéma">
+            @foreach (MenuDynamique root in rootMenus)
+            {
+                <section class="sidebar-menu-root" id="menu-@root.id">
+                    <h2>@root.libelle</h2>
+                    @RenderMenuChildren(menuEntries, root, currentMenu)
+                </section>
+            }
+        </nav>
+    </aside>
     <main class="app-main">@RenderBody()</main>
     <footer class="app-footer"><span>Akoho Cinema</span><span>Oracle · APJ</span></footer>
 </body>
 </html>
+
+@functions {
+    private static IHtmlContent RenderMenuChildren(IReadOnlyCollection<MenuDynamique> entries, MenuDynamique parent, string currentMenu)
+    {
+        MenuDynamique[] children = entries.Where(item => item.id_pere == parent.id)
+            .OrderBy(item => item.rang).ToArray();
+        TagBuilder list = new("ul");
+        list.AddCssClass("menu-tree");
+        foreach (MenuDynamique item in children)
+        {
+            TagBuilder listItem = new("li");
+            MenuDynamique[] descendants = entries.Where(child => child.id_pere == item.id).ToArray();
+            if (!string.IsNullOrWhiteSpace(item.href))
+            {
+                string separator = item.href.Contains('?') ? "&" : "?";
+                string href = item.href + separator + "currentMenu=" + Uri.EscapeDataString(item.id ?? string.Empty);
+                TagBuilder link = new("a");
+                link.Attributes["href"] = href;
+                link.InnerHtml.Append(item.libelle ?? string.Empty);
+                if (string.Equals(item.id, currentMenu, StringComparison.OrdinalIgnoreCase))
+                {
+                    link.AddCssClass("active");
+                    link.Attributes["aria-current"] = "page";
+                }
+                listItem.InnerHtml.AppendHtml(link);
+            }
+            else
+            {
+                TagBuilder label = new("span");
+                label.AddCssClass("menu-section-label");
+                label.InnerHtml.Append(item.libelle ?? string.Empty);
+                listItem.InnerHtml.AppendHtml(label);
+            }
+            if (descendants.Length > 0)
+            {
+                listItem.InnerHtml.AppendHtml(RenderMenuChildren(entries, item, currentMenu));
+            }
+            list.InnerHtml.AppendHtml(listItem);
+        }
+        return list;
+    }
+}

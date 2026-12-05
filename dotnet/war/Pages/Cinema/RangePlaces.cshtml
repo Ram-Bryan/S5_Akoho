@@ -2,13 +2,16 @@
 @{
     var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaPlace o = new CinemaPlace();
-    o.setIdrange(Request.Query["id"].ToString());
-    string[] c = new[]{"id","libelle","idrange"};
-    PageRecherche pr = new PageRecherche(o, request, c, Array.Empty<string>(), 4, c, c.Length);
+    string[] c = new[]{"id","libelle"};
+    PageRecherche pr = new PageRecherche(o, request, Array.Empty<string>(), Array.Empty<string>(), 4, c, c.Length);
     pr.setTitre("Places du range");
+    pr.setAWhere(" and idrange = '" + Request.Query["id"].ToString().Replace("'", "''") + "' ");
     pr.setApres("/cinema/range/inc/range-places");
     pr.creerObjetPage(c,null);
-    pr.getTableau().setLibelleAffiche(new[]{"Id","Place","Range"});
+    pr.getTableau().setLien(new[]{"/cinema/place/place-fiche"});
+    pr.getTableau().setColonneLien(new[]{"id"});
+    pr.getTableau().setAttLien(new[]{"id"});
+    pr.getTableau().setLibelleAffiche(new[]{"Id","Libellé"});
 }
 <section class="page-heading"><div><h1>@pr.getTitre()</h1></div></section>
 @Html.Raw(pr.getTableau().getHtml())

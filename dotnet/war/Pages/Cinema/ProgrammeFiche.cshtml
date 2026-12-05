@@ -7,8 +7,11 @@
     pc.getChampByName("id")?.setLibelle("Id");
     pc.getChampByName("idsalle")?.setLibelle("Salle");
     pc.getChampByName("datedebut")?.setLibelle("Date");
-    pc.getChampByName("heuredebut")?.setLibelle("Heure");
-    pc.getChampByName("prix")?.setLibelle("Prix");
+    pc.getChampByName("heuredebut")?.setLibelle("Heure début");
+    pc.getChampByName("prix")?.setLibelle("Prix (Ar)");
+    pc.getChampByName("etat")?.setLibelle("État");
+    pc.getChampByName("iduser")?.setVisible(false);
+    pc.setOrdre(new[] { "id", "idsalle", "datedebut", "heuredebut", "prix", "etat" });
 
     CinemaDetailProgrammeLib detail = new CinemaDetailProgrammeLib();
     detail.setIdprogramme(pc.getBase().getTuppleID());

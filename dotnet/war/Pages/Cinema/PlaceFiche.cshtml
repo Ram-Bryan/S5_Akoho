@@ -4,6 +4,7 @@
     CinemaPlace o = new CinemaPlace();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche place"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("libelle")?.setLibelle("Place"); pc.getChampByName("idrange")?.setLibelle("Range");
+    pc.setOrdre(new[] { "id", "libelle", "idrange" });
 }
 <section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
 @Html.Raw(pc.getHtml())

@@ -1,14 +1,31 @@
 @page "/cinema/facture/facture-fiche"
 @{
     var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaFactureClient o = new CinemaFactureClient();
+    FactureClient o = new FactureClient();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche facture");
-    pc.getChampByName("id")?.setLibelle("Id");
-    pc.getChampByName("numero")?.setLibelle("Numéro");
-    pc.getChampByName("idreservation")?.setLibelle("Réservation");
-    pc.getChampByName("datefacture")?.setLibelle("Date facture");
+    pc.getChampByName("id")?.setLibelle("Numéro");
+    pc.getChampByName("idclient")?.setLibelle("Client");
+    pc.getChampByName("daty")?.setLibelle("Date");
+    pc.getChampByName("designation")?.setLibelle("Désignation");
+    pc.getChampByName("etat")?.setLibelle("État");
+    pc.getChampByName("tva")?.setLibelle("TVA");
+    pc.getChampByName("idreservationcinema")?.setLibelle("Réservation");
+    pc.setOrdre(new[] { "id", "idclient", "daty", "designation", "etat", "tva", "idreservationcinema" });
+    FactureClientDetails detail = new FactureClientDetails();
+    string[] detailColumns = new[] { "id", "idfactureclient", "qte", "pu" };
+    PageRecherche details = new PageRecherche(detail, request, Array.Empty<string>(), Array.Empty<string>(), 3, detailColumns, detailColumns.Length);
+    details.setAWhere(" and idfactureclient = '" + pc.getBase().getTuppleID().Replace("'", "''") + "' ");
+    details.creerObjetPage(detailColumns, null);
+    details.getTableau().setLibelleAffiche(new[] { "ID", "Facture", "Quantité", "Prix Unitaire" });
+    double invoiceTotal = details.getListe() == null ? 0 : AdminGen.calculSommeDouble(details.getListe(), "pu");
 }
 <section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
 @Html.Raw(pc.getHtml())
+<h2>Détails</h2>
+@Html.Raw(details.getTableau().getHtml())
+@if (details.getListe() != null && details.getListe().Length > 0)
+{
+    <div class="detail-total"><span>Total :</span><b>@Utilitaire.formaterAr(invoiceTotal) Ar</b></div>
+}
 <a class="button button-primary" href="/cinema/facture/facture-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>

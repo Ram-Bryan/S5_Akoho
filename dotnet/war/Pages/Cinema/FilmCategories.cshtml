@@ -1,10 +1,14 @@
 @page "/cinema/film/inc/film-categories"
 @{
     var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaCategorieFilm o = new CinemaCategorieFilm(); o.setIdfilm(Request.Query["id"].ToString());
-    string[] c = new[]{"id","idcategorie","idfilm"};
+    CinemaCategorieFilm o = new CinemaCategorieFilm();
+    string[] c = new[]{"id","idcategorie"};
     PageRecherche pr = new PageRecherche(o, request, c, Array.Empty<string>(), 4, c, c.Length);
-    pr.setTitre("Catégories du film"); pr.setApres("/cinema/film/inc/film-categories"); pr.creerObjetPage(c,null); pr.getTableau().setLibelleAffiche(new[]{"Id","Catégorie","Film"});
+    pr.setTitre("Catégories du film");
+    pr.setAWhere(" and idfilm = '" + Request.Query["id"].ToString().Replace("'", "''") + "' ");
+    pr.setApres("/cinema/film/inc/film-categories");
+    pr.creerObjetPage(c,null);
+    pr.getTableau().setLibelleAffiche(new[]{"Id","Catégorie"});
 }
 <section class="page-heading"><div><h1>@pr.getTitre()</h1></div></section>
 @Html.Raw(pr.getTableau().getHtml())

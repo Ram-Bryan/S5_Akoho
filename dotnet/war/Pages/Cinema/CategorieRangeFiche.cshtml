@@ -7,6 +7,7 @@
     pc.getChampByName("id")?.setLibelle("Id");
     pc.getChampByName("libelle")?.setLibelle("Libellé");
     pc.getChampByName("prix")?.setLibelle("Supplément");
+    pc.setOrdre(new[] { "id", "libelle", "prix" });
 }
 <section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
 @Html.Raw(pc.getHtml())

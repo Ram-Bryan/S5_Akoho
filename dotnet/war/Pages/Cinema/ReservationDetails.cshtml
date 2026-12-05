@@ -1,10 +1,17 @@
 @page "/cinema/reservation/inc/reservation-det"
 @{
     var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaDetailReservationCpl o = new CinemaDetailReservationCpl(); o.setIdreservation(Request.Query["id"].ToString());
+    CinemaDetailReservationCpl o = new CinemaDetailReservationCpl();
     string[] c = new[]{"id","placelib","rangelib","sallelib","prix"};
-    PageRecherche pr = new PageRecherche(o, request, new[]{"idreservation"}, Array.Empty<string>(), 3, c, c.Length);
-    pr.setTitre("Détails de la réservation"); pr.setApres("/cinema/reservation/inc/reservation-det"); pr.creerObjetPage(c,null); pr.getTableau().setLibelleAffiche(new[]{"Id","Place","Range","Salle","Prix"});
+    PageRecherche pr = new PageRecherche(o, request, Array.Empty<string>(), Array.Empty<string>(), 3, c, c.Length);
+    pr.setTitre("Détails de la réservation");
+    pr.setAWhere(" and idreservation='" + Request.Query["id"].ToString().Replace("'", "''") + "' order by placelib");
+    pr.setApres("/cinema/reservation/inc/reservation-det"); pr.creerObjetPage(c,null); pr.getTableau().setLibelleAffiche(new[]{"ID","Place","Range","Salle","Prix (Ar)"});
+    double total = pr.getListe() == null ? 0 : AdminGen.calculSommeDouble(pr.getListe(), "prix");
 }
 <section class="page-heading"><div><h1>@pr.getTitre()</h1></div></section>
 @Html.Raw(pr.getTableau().getHtml())
+@if (pr.getListe() != null && pr.getListe().Length > 0)
+{
+    <div class="detail-total"><span>Nombre de places : <b>@pr.getListe().Length</b></span><span>Total à payer : <b>@Utilitaire.formaterAr(total) Ar</b></span></div>
+}

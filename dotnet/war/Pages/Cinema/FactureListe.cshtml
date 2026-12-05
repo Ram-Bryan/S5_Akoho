@@ -1,17 +1,22 @@
 @page "/cinema/facture/facture-liste"
 @{
     var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); 
-    CinemaFactureClient o=new CinemaFactureClient(); 
-    string[] c=new[]{"id","numero","idreservation","datefacture","etat"}; 
-    PageRecherche pr=new PageRecherche(o,req,c,new[]{"datefacture"},4,c,c.Length); 
+    FactureClient o=new FactureClient();
+    string[] c=new[]{"id","idclient","idreservationcinema","daty","etat"};
+    PageRecherche pr=new PageRecherche(o,req,new[]{"id","idclient","idreservationcinema","daty"},new[]{"daty"},4,c,c.Length);
     pr.setTitre("Liste des factures"); 
     pr.setLien(string.Empty); 
     pr.setApres("/cinema/facture/facture-liste"); 
+    pr.getFormu().getChamp("id")?.setLibelle("Id");
+    pr.getFormu().getChamp("idclient")?.setLibelle("Client");
+    pr.getFormu().getChamp("idreservationcinema")?.setLibelle("Réservation");
+    pr.getFormu().getChamp("daty1")?.setLibelle("Date min");
+    pr.getFormu().getChamp("daty2")?.setLibelle("Date max");
     pr.creerObjetPage(c,null); 
     pr.getTableau().setLien(new[]{"/cinema/facture/facture-fiche"}); 
     pr.getTableau().setColonneLien(new[]{"id"}); 
     pr.getTableau().setAttLien(new[]{"id"}); 
-    pr.getTableau().setLibelleAffiche(new[]{"Id","Numéro","Réservation","Date","État"}); 
+    pr.getTableau().setLibelleAffiche(new[]{"Numéro","Client","Réservation","Date","État"});
 }
 <h1>@pr.getTitre()</h1>
 @Html.Raw(pr.getTableau().getHtml())

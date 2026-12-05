@@ -1,21 +1,29 @@
+using System.Data.Common;
 using ApjCore.Bean;
 
 namespace cinema;
 
-public sealed class CinemaProgramme : CinemaMapMere
+public sealed class CinemaProgramme : ClassMere
 {
-    public CinemaProgramme() : base("cinema_programme")
+    public CinemaProgramme()
     {
+        setNomTable("cinema_programme");
         setNomClasseFille(typeof(CinemaDetailProgramme).FullName);
         setLiaisonFille("idprogramme");
     }
-    protected override string pkPrefix => "CPRG";
-    protected override string sequenceFunction => "getseq_cinema_programme";
+    public string id { get; set; }
     public string idsalle { get; set; }
     public DateTime? datedebut { get; set; }
     public string heuredebut { get; set; }
     public double prix { get; set; }
 
+    public override string getTuppleID() => id;
+    public override string getAttributIDName() => "id";
+    public override void construirePK(DbConnection connection)
+    {
+        preparePk("CPRG", "getseq_cinema_programme");
+        id = makePK(connection);
+    }
     public override string[] getMotCles() => new[] { "idsalle", "datedebut", "heuredebut" };
     public override string[] getValMotCles() => new[] { "idsalle", "datedebut", "heuredebut" };
     public string getId() => id;
@@ -86,5 +94,61 @@ public sealed class CinemaProgramme : CinemaMapMere
             + "WHERE d.idprogramme = '" + getId().Replace("'", "''") + "' AND d.etat <> 0";
         object value = command.ExecuteScalar();
         return value == null || value == DBNull.Value ? 0 : Convert.ToInt32(value);
+    }
+
+    public DateTime? getDateFin(DbConnection connection)
+    {
+        if (datedebut == null || heuredebut == null) return null;
+        long endMillis = toMillis(datedebut, heuredebut) + (long)getDureeTotal(connection) * 60_000L;
+        return DateTimeOffset.FromUnixTimeMilliseconds(endMillis).LocalDateTime;
+    }
+
+    public string getHeureFin(DbConnection connection)
+    {
+        if (heuredebut == null) return null;
+        int duration = getDureeTotal(connection);
+        string[] parts = heuredebut.Split(':');
+        int totalMinutes = (int.Parse(parts[0]) * 60) + int.Parse(parts[1]) + duration;
+        totalMinutes %= 24 * 60;
+        return $"{totalMinutes / 60:00}:{totalMinutes % 60:00}";
+    }
+
+    public static long toMillis(DateTime? date, string heure)
+    {
+        if (date == null || heure == null) throw new Exception("date et heure requis pour calculer les bornes");
+        string[] parts = heure.Split(':');
+        if (parts.Length != 2) throw new Exception("Format heure invalide : " + heure);
+        DateTime localDateTime = date.Value.Date.AddHours(long.Parse(parts[0])).AddMinutes(long.Parse(parts[1]));
+        return new DateTimeOffset(localDateTime).ToUnixTimeMilliseconds();
+    }
+
+    public override void controler(DbConnection connection)
+    {
+        if (string.IsNullOrWhiteSpace(idsalle)) throw new Exception("Salle obligatoire");
+        if (datedebut == null) throw new Exception("Date de début obligatoire");
+        if (heuredebut == null || !System.Text.RegularExpressions.Regex.IsMatch(heuredebut, "^([01][0-9]|2[0-3]):[0-5][0-9]$"))
+            throw new Exception("Heure de début invalide (format HH:mm attendu)");
+
+        int duration = getDureeTotal(connection);
+        if (duration <= 0) return;
+        long startMillis = toMillis(datedebut, heuredebut);
+        long endMillis = startMillis + (long)duration * 60_000L;
+        CinemaProgramme criteria = new CinemaProgramme();
+        criteria.setIdsalle(idsalle);
+        string where = " AND etat <> 0 ";
+        if (id != null) where += " AND id <> '" + id.Replace("'", "''") + "' ";
+        CinemaProgramme[] others = (CinemaProgramme[])CGenUtil.rechercher(criteria, null, null, connection, where);
+        if (others == null) return;
+        foreach (CinemaProgramme other in others)
+        {
+            int otherDuration = other.getDureeTotal(connection);
+            if (otherDuration <= 0) continue;
+            long otherStart = toMillis(other.datedebut, other.heuredebut);
+            long otherEnd = otherStart + (long)otherDuration * 60_000L;
+            if (startMillis < otherEnd && endMillis > otherStart)
+                throw new Exception("Chevauchement avec le programme " + other.getId()
+                    + " (début " + other.getHeuredebut() + ", durée " + otherDuration + " min)"
+                    + " dans la salle " + idsalle);
+        }
     }
 }

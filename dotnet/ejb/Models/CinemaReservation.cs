@@ -3,20 +3,27 @@ using System.Data.Common;
 
 namespace cinema;
 
-public sealed class CinemaReservation : CinemaMapMere
+public sealed class CinemaReservation : ClassMere
 {
-    public CinemaReservation() : base("cinema_reservation")
+    public CinemaReservation()
     {
+        setNomTable("cinema_reservation");
         setNomClasseFille(typeof(CinemaDetailReservation).FullName);
         setLiaisonFille("idreservation");
     }
-    protected override string pkPrefix => "CRES";
-    protected override string sequenceFunction => "getseq_cinema_reservation";
+    public string id { get; set; }
     public string idclient { get; set; }
     public string iddetailprogramme { get; set; }
     public DateTime? datereservation { get; set; }
     public string idstatutreservation { get; set; }
 
+    public override string getTuppleID() => id;
+    public override string getAttributIDName() => "id";
+    public override void construirePK(DbConnection connection)
+    {
+        preparePk("CRES", "getseq_cinema_reservation");
+        id = makePK(connection);
+    }
     public override string[] getMotCles() => new[] { "idclient", "iddetailprogramme", "datereservation" };
     public override string[] getValMotCles() => new[] { "idclient", "iddetailprogramme", "datereservation" };
     public string getId() => id;
@@ -128,5 +135,64 @@ public sealed class CinemaReservation : CinemaMapMere
         CinemaDetailReservation[] details = (CinemaDetailReservation[])CGenUtil.rechercher(crit, null, null, c,
             " AND idreservation = '" + getId() + "' AND etat <> 0");
         return details == null ? 0.0 : details.Sum(d => d.getPrixunitaire());
+    }
+
+    public override void changeState(string action, string refUser, DbConnection connection)
+    {
+        if (string.Equals(action, "payer", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!ConstanteCinema.STATUTRESERVE.Equals(idstatutreservation, StringComparison.Ordinal))
+                throw new Exception("Seule une réservation au statut 'reserve' peut être payée.");
+            changerStatut(ConstanteCinema.STATUTPAYE, refUser, connection);
+            creerFacture(refUser, connection);
+            return;
+        }
+        base.changeState(action, refUser, connection);
+    }
+
+    public void creerFacture(string refUser, DbConnection connection)
+    {
+        FactureClient existingCriteria = new FactureClient();
+        FactureClient[] existing = (FactureClient[])CGenUtil.rechercher(existingCriteria, null, null, connection,
+            " AND IDRESERVATIONCINEMA = '" + id + "' ");
+        if (existing != null && existing.Length > 0)
+            throw new Exception("Une facture existe déjà pour cette réservation.");
+
+        FactureClient invoice = new FactureClient();
+        invoice.setIdreservationcinema(id);
+        invoice.setIdclient(idclient);
+        invoice.setDaty(ApjCore.Utilitaire.Utilitaire.dateDuJourSql());
+        invoice.setDesignation("Facture Cinéma - Réservation " + id);
+        invoice.setEtat(11);
+        invoice.setTva(0);
+
+        CinemaDetailReservation detailCriteria = new CinemaDetailReservation();
+        CinemaDetailReservation[] details = (CinemaDetailReservation[])CGenUtil.rechercher(detailCriteria, null, null,
+            connection, " AND idreservation = '" + id + "' ");
+        if (details == null || details.Length == 0)
+            throw new Exception("Impossible de créer la facture : aucune place trouvée pour cette réservation.");
+
+        FactureClientDetails[] invoiceDetails = new FactureClientDetails[details.Length];
+        double total = 0;
+        for (int i = 0; i < details.Length; i++)
+        {
+            invoiceDetails[i] = new FactureClientDetails();
+            invoiceDetails[i].setIddetailreservationcinema(details[i].getId());
+            invoiceDetails[i].setQte(1);
+            invoiceDetails[i].setPu(details[i].getPrixunitaire());
+            invoiceDetails[i].setTva(0);
+            invoiceDetails[i].setRemises(0);
+            total += details[i].getPrixunitaire();
+        }
+
+        invoice.setFille(invoiceDetails);
+        invoice.createObject(refUser, connection);
+
+        CinemaPaiement payment = new CinemaPaiement();
+        payment.setIdfacture(invoice.getId());
+        payment.setDaty(ApjCore.Utilitaire.Utilitaire.dateDuJourSql());
+        payment.setMontant(total);
+        payment.setIduser(refUser ?? "0");
+        payment.createObject(refUser, connection);
     }
 }

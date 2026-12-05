@@ -4,6 +4,7 @@
     CinemaRange o = new CinemaRange();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche range"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("libelle")?.setLibelle("Libellé"); pc.getChampByName("idsalle")?.setLibelle("Salle"); pc.getChampByName("idcategorierange")?.setLibelle("Catégorie");
+    pc.setOrdre(new[] { "id", "libelle", "idsalle", "idcategorierange" });
 }
 <section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
 @Html.Raw(pc.getHtml())

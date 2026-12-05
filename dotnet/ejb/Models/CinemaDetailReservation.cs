@@ -1,20 +1,28 @@
+using System.Data.Common;
 using ApjCore.Bean;
 
 namespace cinema;
 
-public class CinemaDetailReservation : CinemaMapFille
+public class CinemaDetailReservation : ClassFille
 {
-    public CinemaDetailReservation() : base("cinema_detail_reservation")
+    public CinemaDetailReservation()
     {
+        setNomTable("cinema_detail_reservation");
         setNomClasseMere(typeof(CinemaReservation).FullName);
         setLiaisonMere("idreservation");
     }
-    protected override string pkPrefix => "CDR";
-    protected override string sequenceFunction => "getseq_cinema_det_reserv";
+    public string id { get; set; }
     public string idreservation { get; set; }
     public string idplace { get; set; }
     public double prixunitaire { get; set; }
 
+    public override string getTuppleID() => id;
+    public override string getAttributIDName() => "id";
+    public override void construirePK(DbConnection connection)
+    {
+        preparePk("CDR", "getseq_cinema_det_reserv");
+        id = makePK(connection);
+    }
     public override string[] getMotCles() => new[] { "idreservation", "idplace" };
     public override string[] getValMotCles() => new[] { "idreservation", "idplace" };
     public string getId() => id;

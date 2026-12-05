@@ -1,9 +1,12 @@
 @page "/cinema/film/film-fiche"
 @{
     var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaFilm o = new CinemaFilm();
+    CinemaFilmLib o = new CinemaFilmLib();
     PageConsulte pc = new PageConsulte(o, request, null);
-    pc.setTitre("Fiche film"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("titre")?.setLibelle("Titre"); pc.getChampByName("description")?.setLibelle("Description"); pc.getChampByName("duree")?.setLibelle("Durée"); pc.getChampByName("realisateur")?.setLibelle("Réalisateur"); pc.getChampByName("idclassification")?.setLibelle("Classification");
+    pc.setTitre("Fiche film"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("titre")?.setLibelle("Titre"); pc.getChampByName("description")?.setLibelle("Description"); pc.getChampByName("duree")?.setLibelle("Durée (min)"); pc.getChampByName("realisateur")?.setLibelle("Realisateur");
+    pc.getChampByName("classificationlib")?.setLibelle("Classification");
+    pc.getChampByName("idclassification")?.setVisible(false);
+    pc.setOrdre(new[] { "id", "titre", "description", "duree", "realisateur", "classificationlib" });
 }
 <section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
 @Html.Raw(pc.getHtml())

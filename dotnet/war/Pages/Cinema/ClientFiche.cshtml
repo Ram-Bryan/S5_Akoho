@@ -4,6 +4,7 @@
     CinemaClient o = new CinemaClient();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche client"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("nom")?.setLibelle("Nom");
+    pc.setOrdre(new[] { "id", "nom" });
 }
 <section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
 @Html.Raw(pc.getHtml())

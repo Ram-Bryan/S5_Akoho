@@ -10,6 +10,7 @@ public sealed class CinemaPaiement : ClassMAPTable
     public string idfacture { get; set; }
     public DateTime? daty { get; set; }
     public double montant { get; set; }
+    public string idmodepaiement { get; set; }
     public string iduser { get; set; }
 
     public override string getTuppleID() => id;
@@ -19,8 +20,6 @@ public sealed class CinemaPaiement : ClassMAPTable
         preparePk("CPAY", "getseq_cinema_paiement");
         id = makePK(connection);
     }
-    public override string[] getMotCles() => new[] { "idfacture", "daty", "montant" };
-    public override string[] getValMotCles() => new[] { "idfacture", "daty", "montant" };
     public string getId() => id;
     public void setId(string id) => this.id = id;
     public string getIdfacture() => idfacture;
@@ -29,4 +28,8 @@ public sealed class CinemaPaiement : ClassMAPTable
     public void setDaty(DateTime? daty) => this.daty = daty;
     public double getMontant() => montant;
     public void setMontant(double montant) => this.montant = montant;
+    public string getIdmodepaiement() => idmodepaiement;
+    public void setIdmodepaiement(string idmodepaiement) => this.idmodepaiement = idmodepaiement;
+    public string getIduser() => iduser;
+    public void setIduser(string iduser) => this.iduser = iduser;
 }

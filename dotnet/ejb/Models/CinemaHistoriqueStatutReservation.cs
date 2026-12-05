@@ -16,6 +16,8 @@ public sealed class CinemaHistoriqueStatutReservation : ClassMAPTable
         preparePk("CHSR", "getseq_cinema_hist_statut_res");
         id = makePK(connection);
     }
+    public override string[] getMotCles() => new[] { "idstatutreservation", "idreservation", "datehist" };
+    public override string[] getValMotCles() => new[] { "idstatutreservation", "idreservation", "datehist" };
     public string getId() => id;
     public void setId(string id) => this.id = id;
     public string getIdreservation() => idreservation;

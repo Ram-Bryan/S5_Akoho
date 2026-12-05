@@ -1,20 +1,28 @@
+using System.Data.Common;
 using ApjCore.Bean;
 
 namespace cinema;
 
-public sealed class CinemaRange : CinemaMapMere
+public sealed class CinemaRange : ClassMere
 {
-    public CinemaRange() : base("cinema_range")
+    public CinemaRange()
     {
+        setNomTable("cinema_range");
         setNomClasseFille(typeof(CinemaPlace).FullName);
         setLiaisonFille("idrange");
     }
-    protected override string pkPrefix => "CRNG";
-    protected override string sequenceFunction => "getseq_cinema_range";
+    public string id { get; set; }
     public string libelle { get; set; }
     public string idsalle { get; set; }
     public string idcategorierange { get; set; }
 
+    public override string getTuppleID() => id;
+    public override string getAttributIDName() => "id";
+    public override void construirePK(DbConnection connection)
+    {
+        preparePk("CRNG", "getseq_cinema_range");
+        id = makePK(connection);
+    }
     public override string[] getMotCles() => new[] { "libelle", "idsalle", "idcategorierange" };
     public override string[] getValMotCles() => new[] { "libelle", "idsalle", "idcategorierange" };
     public string getId() => id;

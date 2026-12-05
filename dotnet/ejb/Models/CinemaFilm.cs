@@ -3,7 +3,7 @@ using ApjCore.Bean;
 
 namespace cinema;
 
-public sealed class CinemaFilm : ClassMAPTable
+public class CinemaFilm : ClassMAPTable
 {
     public CinemaFilm() { setNomTable("cinema_film"); }
     public string id { get; set; }
@@ -34,4 +34,17 @@ public sealed class CinemaFilm : ClassMAPTable
     public void setRealisateur(string realisateur) => this.realisateur = realisateur;
     public string getIdclassification() => idclassification;
     public void setIdclassification(string idclassification) => this.idclassification = idclassification;
+
+    public CinemaClassification getClassification(DbConnection connection)
+    {
+        try
+        {
+            return (CinemaClassification)new CinemaClassification().getById(idclassification, "cinema_classification", connection);
+        }
+        catch (Exception exception)
+        {
+            Console.WriteLine(exception.StackTrace);
+            return new CinemaClassification();
+        }
+    }
 }

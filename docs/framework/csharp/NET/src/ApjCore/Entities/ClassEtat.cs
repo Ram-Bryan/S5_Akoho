@@ -31,6 +31,10 @@ namespace ApjCore.Bean
         public int getEtat() { return etat; }
         public void setEtat(int etat) { this.etat = etat; }
 
+        public virtual void changeState(string action, string user, DbConnection connection)
+        {
+        }
+
         public override int updateObject(string u, DbConnection c)
         {
             if (getEtat() >= ConstanteEtat.getEtatValider())
