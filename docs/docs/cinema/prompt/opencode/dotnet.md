@@ -4,3 +4,5 @@ Ensuite lis les fichiers de cinema: ejb/src/cinema et web/src/cinema pour savoir
 Ensuite lis les fichiers existants qui sont deja la migration du frmaeowrk java en frraoewkrk Csharp: framework/csharp. (il ne sont pas enore complet)
 
 Voila ce  que je veux que tu fasse d'abord: compare les fichier du framework C# existant avec celui du java. Dis moi si la migration est okay ou non. Note en % a combien de pourcent la migration en C# est fidele et si il faudrait changer qqchoses
+
+yes
