@@ -1,0 +1,3 @@
+@page "/cinema/histPrixCatRange/histPrixCatRange-fiche"
+@{ var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaHistoriquePrixCategorieRange o=new CinemaHistoriquePrixCategorieRange(); PageConsulte pc=new PageConsulte(o,req,null); pc.setTitre("Fiche historique prix catégorie"); pc.getChampByName("idcategorierange")?.setLibelle("Catégorie"); pc.getChampByName("prixsupplement")?.setLibelle("Supplément"); pc.getChampByName("datedebut")?.setLibelle("Date"); }
+<h1>@pc.getTitre()</h1>@Html.Raw(pc.getHtml())

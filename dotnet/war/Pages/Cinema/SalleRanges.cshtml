@@ -1,0 +1,10 @@
+@page "/cinema/salle/inc/salle-ranges"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaRange o = new CinemaRange(); o.setIdsalle(Request.Query["id"].ToString());
+    string[] c = new[]{"id","libelle","idsalle","idcategorierange"};
+    PageRecherche pr = new PageRecherche(o, request, c, Array.Empty<string>(), 4, c, c.Length);
+    pr.setTitre("Ranges de la salle"); pr.setApres("/cinema/salle/inc/salle-ranges"); pr.creerObjetPage(c,null); pr.getTableau().setLibelleAffiche(new[]{"Id","Range","Salle","Catégorie"});
+}
+<section class="page-heading"><div><h1>@pr.getTitre()</h1></div></section>
+@Html.Raw(pr.getTableau().getHtml())

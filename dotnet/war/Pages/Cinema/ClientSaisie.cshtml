@@ -1,0 +1,16 @@
+@page "/cinema/client/client-saisie"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaClient o = new CinemaClient();
+    PageInsert pi = new PageInsert(o, request);
+    pi.setTitre("Saisie d'un client");
+    pi.getFormu().getChamp("nom")?.setLibelle("Nom");
+    pi.preparerDataFormu();
+    pi.getFormu().makeHtmlInsertTabIndex();
+}
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
+    <input type="hidden" name="acte" value="insert" /><input type="hidden" name="classe" value="cinema.CinemaClient" />
+    <input type="hidden" name="bute" value="/cinema/client/client-fiche" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+</form>

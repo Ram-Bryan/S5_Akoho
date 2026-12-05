@@ -1,0 +1,82 @@
+@model Akoho.Cinema.War.Models.CinemaListViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Definition.Title + " | Cinema";
+    var columns = Model.Definition.Fields.Count > 0
+        ? Model.Definition.Fields.Select(field => (Name: field.Name, Label: field.Label)).ToArray()
+        : (Model.Rows.FirstOrDefault()?.Values.Keys.Select(name => (Name: name, Label: name)).ToArray() ?? Array.Empty<(string Name, string Label)>());
+}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow"><a asp-action="Index">Cinéma</a> / Catalogue</p>
+        <h1>@Model.Definition.Title</h1>
+        <p class="muted">@Model.Rows.Count élément(s)</p>
+    </div>
+    <div class="heading-actions">
+        @if (Model.Definition.Key != "reservations" && !Model.Definition.ReadOnly)
+        {
+            <a class="button button-primary" asp-action="Create" asp-route-entity="@Model.Definition.Key">Ajouter</a>
+        }
+        @if (Model.Definition.Key == "reservations")
+        {
+            <a class="button button-primary" asp-action="Reservation">Nouvelle réservation</a>
+        }
+    </div>
+</section>
+@if (!string.IsNullOrEmpty(Model.Notice)) { <div class="notice notice-success" role="status">@Model.Notice</div> }
+@if (!string.IsNullOrEmpty(Model.Error)) { <div class="notice notice-error" role="alert">@Model.Error</div> }
+@if (TempData["Error"] is string actionError) { <div class="notice notice-error" role="alert">@actionError</div> }
+<form class="search-bar" method="get" asp-action="List" asp-route-entity="@Model.Definition.Key">
+    <label class="visually-hidden" for="search">Rechercher</label>
+    <input id="search" name="q" value="@Model.Search" placeholder="Rechercher dans @Model.Definition.Title.ToLowerInvariant()" />
+    <button class="button button-quiet" type="submit">Filtrer</button>
+    @if (!string.IsNullOrWhiteSpace(Model.Search)) { <a class="text-link" asp-action="List" asp-route-entity="@Model.Definition.Key">Effacer</a> }
+</form>
+<div class="table-shell">
+    <table class="data-table">
+        <thead><tr><th>Identifiant</th>@foreach (var column in columns) { <th>@column.Label</th> }<th class="actions-column">Actions</th></tr></thead>
+        <tbody>
+        @if (Model.Rows.Count == 0)
+        {
+            <tr><td class="empty-state" colspan="@(columns.Length + 2)">Aucun résultat.</td></tr>
+        }
+        @foreach (var row in Model.Rows)
+        {
+            <tr>
+                <td class="id-cell">@row.Id</td>
+                @foreach (var column in columns)
+                {
+                    var value = row.Values.GetValueOrDefault(column.Name);
+                    <td>@Format(value)</td>
+                }
+                <td class="row-actions">
+                    @if (Model.Definition.Key == "reservations" && string.Equals(Convert.ToString(row.Values.GetValueOrDefault("IDSTATUTRESERVATION")), "CSTR000001", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <form method="post" asp-action="Pay" asp-route-id="@row.Id">
+                            @Html.AntiForgeryToken()
+                            <button class="button button-small button-primary" type="submit">Payer / facturer</button>
+                        </form>
+                    }
+                    else if (!Model.Definition.ReadOnly)
+                    {
+                        <a class="button button-small button-quiet" asp-action="Edit" asp-route-entity="@Model.Definition.Key" asp-route-id="@row.Id">Modifier</a>
+                        <form method="post" asp-action="Delete" asp-route-entity="@Model.Definition.Key" asp-route-id="@row.Id" onsubmit="return confirm('Supprimer cet enregistrement ?')">
+                            @Html.AntiForgeryToken()
+                            <button class="button button-small button-danger" type="submit">Supprimer</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+@functions {
+    private static string Format(object? value) => value switch
+    {
+        null or DBNull => "—",
+        DateTime date => date.ToString("dd/MM/yyyy", CultureInfo.GetCultureInfo("fr-FR")),
+        decimal amount => amount.ToString("N2", CultureInfo.GetCultureInfo("fr-FR")),
+        _ => Convert.ToString(value, CultureInfo.CurrentCulture) ?? "—"
+    };
+}

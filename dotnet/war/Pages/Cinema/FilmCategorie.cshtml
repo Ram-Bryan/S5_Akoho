@@ -1,0 +1,22 @@
+@page "/cinema/film/film-categorie"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaCategorieFilm o = new CinemaCategorieFilm();
+    PageInsert pi = new PageInsert(o, request);
+    pi.setTitre("Catégories du film");
+    pi.getFormu().changerEnChamp(new[]{
+        new Liste("idcategorie", new CinemaCategorie(), "libelle", "id"),
+        new Liste("idfilm", new CinemaFilm(), "titre", "id")
+    });
+    pi.getFormu().getChamp("idcategorie")?.setLibelle("Catégorie");
+    pi.getFormu().getChamp("idfilm")?.setLibelle("Film");
+    pi.preparerDataFormu();
+    pi.getFormu().makeHtmlInsertTabIndex();
+}
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
+    <input type="hidden" name="acte" value="insert" />
+    <input type="hidden" name="classe" value="cinema.CinemaCategorieFilm" />
+    <input type="hidden" name="bute" value="/cinema/film/film-fiche" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+</form>

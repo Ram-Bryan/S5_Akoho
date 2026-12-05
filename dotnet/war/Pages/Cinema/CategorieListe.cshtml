@@ -1,0 +1,49 @@
+@page "/cinema/categorie/categorie-liste"
+@{
+    ViewData["Title"] = "Liste des catégories";
+
+    var request = Request.Query.ToDictionary(
+        item => item.Key,
+        item => item.Value.ToString(),
+        StringComparer.OrdinalIgnoreCase);
+
+    CinemaCategorie o = new CinemaCategorie();
+    string[] listeCrt = new[] { "id", "libelle" };
+    string[] listeInt = Array.Empty<string>();
+    string[] libEntete = new[] { "id", "libelle" };
+
+    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
+    pr.setTitre("Liste des catégories");
+    pr.setLien(string.Empty);
+    pr.setApres("/cinema/categorie/categorie-liste");
+
+    pr.getFormu().getChamp("id")?.setLibelle("Id");
+    pr.getFormu().getChamp("libelle")?.setLibelle("Libellé");
+
+    pr.creerObjetPage(libEntete, null);
+
+    pr.getFormu().setAnotherButton(
+        "<a class='button button-primary' href='/cinema/categorie/categorie-saisie'>Saisie</a>");
+
+    string[] lienTableau = new[] { "/cinema/categorie/categorie-fiche" };
+    string[] colonneLien = new[] { "id" };
+    string[] attributLien = new[] { "id" };
+    pr.getTableau().setLien(lienTableau);
+    pr.getTableau().setColonneLien(colonneLien);
+    pr.getTableau().setAttLien(attributLien);
+
+    pr.getTableau().setLibelleAffiche(new[] { "Id", "Libellé" });
+}
+
+<section class="page-heading">
+    <div><p class="eyebrow">Cinéma / Référentiel</p><h1>@pr.getTitre()</h1></div>
+</section>
+<form class="search-bar" method="get" action="/cinema/categorie/categorie-liste">
+    @Html.Raw(pr.getFormu().getHtmlEnsemble())
+</form>
+@if (pr.getTableauRecap() != null)
+{
+    @Html.Raw(pr.getTableauRecap().getHtml())
+}
+@Html.Raw(pr.getTableau().getHtml())
+@Html.Raw(pr.getBasPage())

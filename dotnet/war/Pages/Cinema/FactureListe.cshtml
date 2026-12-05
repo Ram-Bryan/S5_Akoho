@@ -1,0 +1,18 @@
+@page "/cinema/facture/facture-liste"
+@{
+    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); 
+    CinemaFactureClient o=new CinemaFactureClient(); 
+    string[] c=new[]{"id","numero","idreservation","datefacture","etat"}; 
+    PageRecherche pr=new PageRecherche(o,req,c,new[]{"datefacture"},4,c,c.Length); 
+    pr.setTitre("Liste des factures"); 
+    pr.setLien(string.Empty); 
+    pr.setApres("/cinema/facture/facture-liste"); 
+    pr.creerObjetPage(c,null); 
+    pr.getTableau().setLien(new[]{"/cinema/facture/facture-fiche"}); 
+    pr.getTableau().setColonneLien(new[]{"id"}); 
+    pr.getTableau().setAttLien(new[]{"id"}); 
+    pr.getTableau().setLibelleAffiche(new[]{"Id","Numéro","Réservation","Date","État"}); 
+}
+<h1>@pr.getTitre()</h1>
+@Html.Raw(pr.getTableau().getHtml())
+@Html.Raw(pr.getBasPage())

@@ -1,0 +1,14 @@
+@page "/cinema/range/inc/range-places"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaPlace o = new CinemaPlace();
+    o.setIdrange(Request.Query["id"].ToString());
+    string[] c = new[]{"id","libelle","idrange"};
+    PageRecherche pr = new PageRecherche(o, request, c, Array.Empty<string>(), 4, c, c.Length);
+    pr.setTitre("Places du range");
+    pr.setApres("/cinema/range/inc/range-places");
+    pr.creerObjetPage(c,null);
+    pr.getTableau().setLibelleAffiche(new[]{"Id","Place","Range"});
+}
+<section class="page-heading"><div><h1>@pr.getTitre()</h1></div></section>
+@Html.Raw(pr.getTableau().getHtml())

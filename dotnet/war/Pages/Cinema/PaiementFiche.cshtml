@@ -1,0 +1,3 @@
+@page "/cinema/paiement/paiement-fiche"
+@{ var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaPaiement o=new CinemaPaiement(); PageConsulte pc=new PageConsulte(o,req,null); pc.setTitre("Fiche paiement"); pc.getChampByName("idfacture")?.setLibelle("Facture"); pc.getChampByName("daty")?.setLibelle("Date"); pc.getChampByName("montant")?.setLibelle("Montant"); }
+<h1>@pc.getTitre()</h1>@Html.Raw(pc.getHtml())

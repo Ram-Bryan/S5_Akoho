@@ -1,0 +1,14 @@
+@page "/cinema/facture/facture-fiche"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaFactureClient o = new CinemaFactureClient();
+    PageConsulte pc = new PageConsulte(o, request, null);
+    pc.setTitre("Fiche facture");
+    pc.getChampByName("id")?.setLibelle("Id");
+    pc.getChampByName("numero")?.setLibelle("Numéro");
+    pc.getChampByName("idreservation")?.setLibelle("Réservation");
+    pc.getChampByName("datefacture")?.setLibelle("Date facture");
+}
+<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
+@Html.Raw(pc.getHtml())
+<a class="button button-primary" href="/cinema/facture/facture-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>

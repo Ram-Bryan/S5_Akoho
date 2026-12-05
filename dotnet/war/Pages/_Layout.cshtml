@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Akoho Cinema</title>
+    <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Akoho <b>Cinema</b></a>
+        <nav class="topnav" aria-label="Navigation Cinema">
+            <a href="/">Accueil</a>
+            <a href="/cinema/film/film-liste">Films</a>
+            <a href="/cinema/programme/programme-liste">Programmes</a>
+            <a href="/cinema/reservation/reservation-liste">Réservations</a>
+            <a href="/cinema/facture/facture-liste">Factures</a>
+            <a href="/cinema/paiement/paiement-liste">Paiements</a>
+        </nav>
+    </header>
+    <main class="app-main">@RenderBody()</main>
+    <footer class="app-footer"><span>Akoho Cinema</span><span>Oracle · APJ</span></footer>
+</body>
+</html>

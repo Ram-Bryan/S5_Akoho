@@ -1,0 +1,28 @@
+@page "/cinema/reservation/ui/reservation-saisie-visuelle"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaReservation mere = new CinemaReservation();
+    CinemaDetailReservation fille = new CinemaDetailReservation();
+    PageInsertMultiple pi = new PageInsertMultiple(mere, fille, request, 10);
+    pi.setTitre("Saisie visuelle d'une réservation");
+    pi.getFormu().changerEnChamp(new[]{new Liste("iddetailprogramme", new CinemaDetailProgrammeLib(), "programmefilm", "id")});
+    pi.getFormu().getChamp("idclient")?.setLibelle("Client");
+    pi.getFormu().getChamp("iddetailprogramme")?.setLibelle("Film programmé");
+    pi.getFormu().getChamp("datereservation")?.setLibelle("Date de réservation");
+    pi.getFormufle().getChampMulitple("idplace")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("id")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("idreservation")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("etat")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("iduser")?.setVisible(false);
+    pi.preparerDataFormu();
+    pi.getFormu().makeHtmlInsertTabIndex();
+    pi.getFormufle().makeHtmlInsertTableauIndex();
+}
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form class="form-shell" method="post" action="/cinema/apresMultiple.cshtml">
+    <input type="hidden" name="acte" value="insert" /><input type="hidden" name="bute" value="/cinema/reservation/reservation-fiche" />
+    <input type="hidden" name="classe" value="cinema.CinemaReservation" /><input type="hidden" name="classefille" value="cinema.CinemaDetailReservation" />
+    <input type="hidden" name="nomtable" value="cinema_detail_reservation" /><input type="hidden" name="nombreLigne" value="10" /><input type="hidden" name="colonneMere" value="idreservation" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+    @Html.Raw(pi.getFormufle().getHtmlTableauInsert())
+</form>

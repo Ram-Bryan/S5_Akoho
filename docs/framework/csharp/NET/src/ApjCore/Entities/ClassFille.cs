@@ -7,7 +7,7 @@ using ApjCore.Utilitaire;
 namespace ApjCore.Bean
 {
     /// <summary>Portage de bean.ClassFille : entité fille rattachée à une mère par 'mere'.</summary>
-    public abstract class ClassFille : ClassUser
+    public abstract class ClassFille : ClassEtat
     {
         private ClassMere mere;
         private string liaisonMere;

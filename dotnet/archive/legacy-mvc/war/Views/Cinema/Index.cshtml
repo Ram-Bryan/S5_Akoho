@@ -1,0 +1,26 @@
+@model IReadOnlyCollection<Akoho.Cinema.Ejb.Models.CinemaEntityDefinition>
+@{
+    ViewData["Title"] = "Cinema | Akoho";
+}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Akoho · Gestion</p>
+        <h1>Cinéma</h1>
+        <p class="muted">Référentiels, programmation et réservations</p>
+    </div>
+    <a class="button button-primary" asp-controller="Cinema" asp-action="Reservation">Nouvelle réservation</a>
+</section>
+<nav class="module-nav" aria-label="Modules Cinema">
+    @foreach (var entity in Model)
+    {
+        <a asp-controller="Cinema" asp-action="List" asp-route-entity="@entity.Key" class="module-link">
+            <span>@entity.Title</span>
+            <span class="module-arrow" aria-hidden="true">&#8594;</span>
+        </a>
+    }
+</nav>
+<section class="quick-start">
+    <h2>Cycle de réservation</h2>
+    <p>Créez une programmation, associez-y des films, puis choisissez les places et le client lors de la réservation.</p>
+    <a asp-controller="Cinema" asp-action="List" asp-route-entity="programmes">Voir les programmations</a>
+</section>

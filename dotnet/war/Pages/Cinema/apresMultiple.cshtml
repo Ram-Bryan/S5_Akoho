@@ -1,0 +1,69 @@
+@page "/cinema/apresMultiple.cshtml"
+@{
+    string? error = null;
+    if (Request.Method == "POST")
+    {
+        var form = await Request.ReadFormAsync();
+        try
+        {
+            ClassMere parent = CreateParent(form["entity"].ToString());
+            ClassFille child = CreateChild(form["entity"].ToString());
+            Dictionary<string, string> values = form.Keys.ToDictionary(key => key, key => form[key].ToString(), StringComparer.OrdinalIgnoreCase);
+            int rowCount = int.TryParse(form["nombreLigne"], out int parsed) ? Math.Clamp(parsed, 1, 200) : 10;
+            PageInsertMultiple page = new(parent, child, values, rowCount);
+            parent = (ClassMere)page.getObjectAvecValeur();
+            ClassFille[] children = page.getObjectFilleAvecValeur().Cast<ClassFille>().ToArray();
+
+            UtilDB database = new();
+            using var connection = database.GetConn();
+            database.commitOFF();
+            string operation = form["acte"].ToString();
+            if (operation.Equals("update", StringComparison.OrdinalIgnoreCase))
+            {
+                parent.updateObject("0", connection);
+                foreach (ClassFille row in children)
+                {
+                    row.setMere(parent.getTuppleID());
+                    if (string.IsNullOrWhiteSpace(row.getTuppleID())) row.createObject("0", connection);
+                    else row.updateObject("0", connection);
+                }
+            }
+            else
+            {
+                parent.setFille(children);
+                parent.createObject("0", connection);
+            }
+            database.valider();
+            Response.Redirect(SafeReturnUrl(form["returnUrl"].ToString()));
+            return;
+        }
+        catch (Exception exception)
+        {
+            error = exception.Message;
+        }
+    }
+    ViewData["Title"] = "Traitement multi-lignes Cinema";
+}
+<section class="page-heading"><div><p class="eyebrow">Cinema · Traitement mère-fille</p><h1>Enregistrement non effectué</h1></div></section>
+<div class="notice notice-error" role="alert">@(error ?? "Cette page attend une action POST provenant d’un formulaire mère-fille.")</div>
+<a class="button button-quiet" href="/">Retour</a>
+@functions {
+    private static ClassMere CreateParent(string entity) => entity switch
+    {
+        "range" => new CinemaRange(),
+        "programme" => new CinemaProgramme(),
+        "reservation" => new CinemaReservation(),
+        _ => throw new InvalidOperationException("Entité mère-fille non autorisée.")
+    };
+
+    private static ClassFille CreateChild(string entity) => entity switch
+    {
+        "range" => new CinemaPlace(),
+        "programme" => new CinemaDetailProgramme(),
+        "reservation" => new CinemaDetailReservation(),
+        _ => throw new InvalidOperationException("Entité fille non autorisée.")
+    };
+
+    private static string SafeReturnUrl(string value) =>
+        value.StartsWith("/cinema/", StringComparison.Ordinal) ? value : "/";
+}

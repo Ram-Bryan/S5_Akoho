@@ -1,0 +1,10 @@
+@page "/cinema/film/film-fiche"
+@{
+    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaFilm o = new CinemaFilm();
+    PageConsulte pc = new PageConsulte(o, request, null);
+    pc.setTitre("Fiche film"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("titre")?.setLibelle("Titre"); pc.getChampByName("description")?.setLibelle("Description"); pc.getChampByName("duree")?.setLibelle("Durée"); pc.getChampByName("realisateur")?.setLibelle("Réalisateur"); pc.getChampByName("idclassification")?.setLibelle("Classification");
+}
+<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
+@Html.Raw(pc.getHtml())
+<a class="button button-primary" href="/cinema/film/film-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>

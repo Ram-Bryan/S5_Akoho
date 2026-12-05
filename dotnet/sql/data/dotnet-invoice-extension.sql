@@ -1,0 +1,22 @@
+CREATE TABLE cinema_paiement (
+    id             VARCHAR2(50) PRIMARY KEY,
+    idfacture      VARCHAR2(50) NOT NULL,
+    daty           DATE NOT NULL,
+    montant        NUMBER(15,2) NOT NULL,
+    idmodepaiement VARCHAR2(255),
+    iduser         VARCHAR2(50),
+    CONSTRAINT CINEMA_PAIEMENT_FACTURE_FK FOREIGN KEY (idfacture)
+        REFERENCES cinema_facture_client(id),
+    CONSTRAINT CK_CINEMA_PAIEMENT_MONTANT CHECK (montant >= 0)
+);
+
+CREATE SEQUENCE SEQ_CINEMA_PAIEMENT START WITH 1 INCREMENT BY 1 NOCACHE;
+CREATE OR REPLACE FUNCTION getseq_cinema_paiement RETURN NUMBER IS
+  v_seq NUMBER;
+BEGIN
+  SELECT SEQ_CINEMA_PAIEMENT.NEXTVAL INTO v_seq FROM DUAL;
+  RETURN v_seq;
+END;
+/
+
+COMMIT;

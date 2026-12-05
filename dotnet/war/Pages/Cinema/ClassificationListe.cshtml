@@ -1,0 +1,22 @@
+@page "/cinema/classification/classification-liste"
+@{
+    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); 
+    CinemaClassification o=new CinemaClassification(); 
+    string[] c=new[]{"id","limite","libelle"}; 
+    PageRecherche pr=new PageRecherche(o,req,c,Array.Empty<string>(),4,c,c.Length); 
+    
+    pr.setTitre("Liste des classifications"); 
+    pr.setLien(string.Empty); 
+    pr.setApres("/cinema/classification/classification-liste"); 
+    pr.creerObjetPage(c,null); 
+    pr.getTableau().setLien(new[]{"/cinema/classification/classification-fiche"}); 
+    pr.getTableau().setColonneLien(new[]{"id"}); 
+    pr.getTableau().setAttLien(new[]{"id"}); 
+    pr.getTableau().setLibelleAffiche(new[]{"Id","Limite","Libellé"}); 
+}
+<h1>@pr.getTitre()</h1>
+<form class="search-bar" method="get" action="/cinema/classification/classification-liste">
+    @Html.Raw(pr.getFormu().getHtmlEnsemble())
+</form>
+@Html.Raw(pr.getTableau().getHtml())
+@Html.Raw(pr.getBasPage())

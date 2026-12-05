@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "dgSpecHash": "29PBK18hHTQ=",
+  "success": true,
+  "projectFilePath": "/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/Akoho.Cinema.Ejb.csproj",
+  "expectedPackageFiles": [
+    "/home/bryan/.nuget/packages/oracle.manageddataaccess.core/23.26.401/oracle.manageddataaccess.core.23.26.401.nupkg.sha512",
+    "/home/bryan/.nuget/packages/system.configuration.configurationmanager/8.0.0/system.configuration.configurationmanager.8.0.0.nupkg.sha512",
+    "/home/bryan/.nuget/packages/system.diagnostics.eventlog/8.0.0/system.diagnostics.eventlog.8.0.0.nupkg.sha512",
+    "/home/bryan/.nuget/packages/system.diagnostics.performancecounter/8.0.0/system.diagnostics.performancecounter.8.0.0.nupkg.sha512",
+    "/home/bryan/.nuget/packages/system.directoryservices.protocols/8.0.2/system.directoryservices.protocols.8.0.2.nupkg.sha512",
+    "/home/bryan/.nuget/packages/system.security.cryptography.pkcs/10.0.13/system.security.cryptography.pkcs.10.0.13.nupkg.sha512",
+    "/home/bryan/.nuget/packages/system.security.cryptography.protecteddata/8.0.0/system.security.cryptography.protecteddata.8.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

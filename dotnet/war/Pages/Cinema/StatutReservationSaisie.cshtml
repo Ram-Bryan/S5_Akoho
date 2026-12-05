@@ -1,0 +1,17 @@
+@page "/cinema/statutReservation/statutReservation-saisie"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaStatutReservation o = new CinemaStatutReservation();
+    PageInsert pi = new PageInsert(o, request);
+    pi.setTitre("Saisie statut réservation");
+    pi.getFormu().getChamp("libelle")?.setLibelle("Libellé");
+    pi.preparerDataFormu();
+    pi.getFormu().makeHtmlInsertTabIndex();
+}
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
+    <input type="hidden" name="acte" value="insert" />
+    <input type="hidden" name="classe" value="cinema.CinemaStatutReservation" />
+    <input type="hidden" name="bute" value="/cinema/statutReservation/statutReservation-fiche" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+</form>

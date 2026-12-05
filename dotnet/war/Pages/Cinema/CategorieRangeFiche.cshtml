@@ -1,0 +1,13 @@
+@page "/cinema/categorieRange/categorieRange-fiche"
+@{
+    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaCategorieRange o = new CinemaCategorieRange();
+    PageConsulte pc = new PageConsulte(o, request, null);
+    pc.setTitre("Fiche catégorie de range");
+    pc.getChampByName("id")?.setLibelle("Id");
+    pc.getChampByName("libelle")?.setLibelle("Libellé");
+    pc.getChampByName("prix")?.setLibelle("Supplément");
+}
+<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
+@Html.Raw(pc.getHtml())
+<a class="button button-primary" href="/cinema/categorieRange/categorieRange-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>

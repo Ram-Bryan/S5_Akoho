@@ -1,0 +1,10 @@
+@page "/cinema/categorie/categorie-fiche"
+@{
+    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaCategorie o = new CinemaCategorie();
+    PageConsulte pc = new PageConsulte(o, request, null);
+    pc.setTitre("Fiche catégorie"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("libelle")?.setLibelle("Libellé");
+}
+<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
+@Html.Raw(pc.getHtml())
+<a class="button button-primary" href="/cinema/categorie/categorie-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>

@@ -1,0 +1,23 @@
+@page "/cinema/paiement/paiement-saisie"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaPaiement o = new CinemaPaiement();
+    PageInsert pi = new PageInsert(o, request);
+    pi.setTitre("Saisie paiement");
+    pi.getFormu().getChamp("idfacture")?.setLibelle("Facture");
+    pi.getFormu().getChamp("daty")?.setLibelle("Date");
+    pi.getFormu().getChamp("montant")?.setLibelle("Montant");
+    pi.preparerDataFormu();
+    pi.getFormu().makeHtmlInsertTabIndex();
+}
+<section class="page-heading">
+    <div>
+        <h1>@pi.getTitre()</h1>
+    </div>
+</section>
+<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
+    <input type="hidden" name="acte" value="insert" />
+    <input type="hidden" name="classe" value="cinema.CinemaPaiement" />
+    <input type="hidden" name="bute" value="/cinema/paiement/paiement-fiche" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+</form>

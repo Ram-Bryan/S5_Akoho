@@ -1,0 +1,10 @@
+@page "/cinema/client/client-fiche"
+@{
+    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaClient o = new CinemaClient();
+    PageConsulte pc = new PageConsulte(o, request, null);
+    pc.setTitre("Fiche client"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("nom")?.setLibelle("Nom");
+}
+<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
+@Html.Raw(pc.getHtml())
+<a class="button button-primary" href="/cinema/client/client-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>

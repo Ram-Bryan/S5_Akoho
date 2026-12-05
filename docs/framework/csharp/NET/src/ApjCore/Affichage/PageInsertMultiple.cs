@@ -126,7 +126,12 @@ namespace ApjCore.Affichage
                     if (!property.CanWrite) continue;
                     string value = getParamSansNull(property.Name + "_" + row);
                     if (value != null) values[property.Name] = value;
-                    if (!string.IsNullOrWhiteSpace(value) && !property.Name.Equals("id", StringComparison.OrdinalIgnoreCase)) hasValue = true;
+                    string liaison = fille is ClassFille childModel ? childModel.getLiaisonMere() : null;
+                    bool infrastructureField = property.Name.Equals("id", StringComparison.OrdinalIgnoreCase)
+                        || property.Name.Equals("etat", StringComparison.OrdinalIgnoreCase)
+                        || property.Name.Equals("iduser", StringComparison.OrdinalIgnoreCase)
+                        || (!string.IsNullOrEmpty(liaison) && property.Name.Equals(liaison, StringComparison.OrdinalIgnoreCase));
+                    if (!infrastructureField && !string.IsNullOrWhiteSpace(value)) hasValue = true;
                 }
                 if (!hasValue) continue;
                 ClassMAPTable child = (ClassMAPTable)Activator.CreateInstance(fille.GetType());

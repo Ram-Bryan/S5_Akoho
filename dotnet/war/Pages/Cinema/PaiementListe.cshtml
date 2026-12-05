@@ -1,0 +1,3 @@
+@page "/cinema/paiement/paiement-liste"
+@{ var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaPaiement o=new CinemaPaiement(); string[] c=new[]{"id","idfacture","daty","montant"}; PageRecherche pr=new PageRecherche(o,req,c,new[]{"daty"},4,c,c.Length); pr.setTitre("Liste des paiements"); pr.setLien(string.Empty); pr.setApres("/cinema/paiement/paiement-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/paiement/paiement-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Facture","Date","Montant"}); }
+<h1>@pr.getTitre()</h1>@Html.Raw(pr.getTableau().getHtml())@Html.Raw(pr.getBasPage())

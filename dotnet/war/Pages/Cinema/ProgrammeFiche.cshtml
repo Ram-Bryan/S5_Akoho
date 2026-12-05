@@ -1,0 +1,27 @@
+@page "/cinema/programme/programme-fiche"
+@{
+    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaProgramme o = new CinemaProgramme();
+    PageConsulte pc = new PageConsulte(o, request, null);
+    pc.setTitre("Fiche programme");
+    pc.getChampByName("id")?.setLibelle("Id");
+    pc.getChampByName("idsalle")?.setLibelle("Salle");
+    pc.getChampByName("datedebut")?.setLibelle("Date");
+    pc.getChampByName("heuredebut")?.setLibelle("Heure");
+    pc.getChampByName("prix")?.setLibelle("Prix");
+
+    CinemaDetailProgrammeLib detail = new CinemaDetailProgrammeLib();
+    detail.setIdprogramme(pc.getBase().getTuppleID());
+    string[] libEntete = new[]{"id","filmlib","filmeduree","rang"};
+    PageRecherche pr = new PageRecherche(detail, request, Array.Empty<string>(), Array.Empty<string>(), 4, libEntete, libEntete.Length);
+    pr.setTitre("Films programmés");
+    pr.setLien(string.Empty);
+    pr.setApres("/cinema/programme/programme-fiche");
+    pr.creerObjetPage(libEntete,null);
+    pr.getTableau().setLibelleAffiche(new[]{"Id","Film","Durée","Rang"});
+}
+<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
+@Html.Raw(pc.getHtml())
+<h2>Films programmés</h2>
+@Html.Raw(pr.getTableau().getHtml())
+<a class="button button-primary" href="/cinema/programme/programme-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>

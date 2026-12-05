@@ -1,0 +1,39 @@
+@page "/cinema/programme/programme-saisie"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaProgramme mere = new CinemaProgramme();
+    CinemaDetailProgramme fille = new CinemaDetailProgramme();
+    PageInsertMultiple pi = new PageInsertMultiple(mere, fille, request, 10);
+    pi.setTitre("Saisie d'un programme");
+    pi.setLien(string.Empty);
+
+    pi.getFormu().changerEnChamp(new[]{new Liste("idsalle", new CinemaSalle(), "libelle", "id")});
+    pi.getFormu().getChamp("idsalle")?.setLibelle("Salle");
+    pi.getFormu().getChamp("datedebut")?.setLibelle("Date de début");
+    pi.getFormu().getChamp("heuredebut")?.setLibelle("Heure de début (HH:mm)");
+    pi.getFormu().getChamp("prix")?.setLibelle("Prix");
+
+    pi.getFormufle().changerEnChamp(new[]{new Liste("idfilm", new CinemaFilm(), "titre", "id")});
+    pi.getFormufle().getChampMulitple("id")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("idprogramme")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("etat")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("iduser")?.setVisible(false);
+    pi.getFormufle().setColOrdre(new[]{"idfilm", "rang"});
+
+    pi.preparerDataFormu();
+    pi.getFormu().makeHtmlInsertTabIndex();
+    pi.getFormufle().makeHtmlInsertTableauIndex();
+}
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form id="formId" class="form-shell" method="post" action="/cinema/apresMultiple.cshtml">
+    <input name="acte" type="hidden" value="@(Request.Query["acte"].ToString().Equals("update", StringComparison.OrdinalIgnoreCase) ? "update" : "insert")" />
+    <input name="bute" type="hidden" value="/cinema/programme/programme-fiche" />
+    <input name="classe" type="hidden" value="cinema.CinemaProgramme" />
+    <input name="classefille" type="hidden" value="cinema.CinemaDetailProgramme" />
+    <input name="nomtable" type="hidden" value="cinema_detail_programme" />
+    <input name="nombreLigne" type="hidden" value="10" />
+    <input name="colonneMere" type="hidden" value="idprogramme" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+    @Html.Raw(pi.getFormufle().getHtmlTableauInsert())
+    <div class="form-actions"><button class="button button-primary" type="submit">Enregistrer</button></div>
+</form>

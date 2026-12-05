@@ -1,0 +1,25 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Akoho Cinema</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" asp-controller="Cinema" asp-action="Index"><span class="brand-mark">A</span><span>Akoho <b>Cinema</b></span></a>
+        <nav class="topnav" aria-label="Navigation principale">
+            <a asp-controller="Cinema" asp-action="Index">Accueil</a>
+            <a asp-controller="Cinema" asp-action="List" asp-route-entity="programmes">Programmation</a>
+            <a asp-controller="Cinema" asp-action="List" asp-route-entity="reservations">Réservations</a>
+            <a class="nav-cta" asp-controller="Cinema" asp-action="Reservation">Nouvelle réservation</a>
+        </nav>
+    </header>
+    <main class="app-main">@RenderBody()</main>
+    <footer class="app-footer"><span>Akoho Cinema</span><span>Oracle · ASP.NET Core</span></footer>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

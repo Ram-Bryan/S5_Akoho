@@ -1,0 +1,18 @@
+@page "/cinema/place/place-saisie"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaPlace o = new CinemaPlace();
+    PageInsert pi = new PageInsert(o, request);
+    pi.setTitre("Saisie d'une place");
+    pi.getFormu().changerEnChamp(new[]{new Liste("idrange", new CinemaRange(), "libelle", "id")});
+    pi.getFormu().getChamp("libelle")?.setLibelle("Libellé (ex: A1)");
+    pi.getFormu().getChamp("idrange")?.setLibelle("Range");
+    pi.preparerDataFormu();
+    pi.getFormu().makeHtmlInsertTabIndex();
+}
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
+    <input type="hidden" name="acte" value="insert" /><input type="hidden" name="classe" value="cinema.CinemaPlace" />
+    <input type="hidden" name="bute" value="/cinema/place/place-fiche" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+</form>

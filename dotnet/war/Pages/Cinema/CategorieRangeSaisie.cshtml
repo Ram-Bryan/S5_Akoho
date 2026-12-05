@@ -1,0 +1,17 @@
+@page "/cinema/categorieRange/categorieRange-saisie"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaCategorieRange o = new CinemaCategorieRange();
+    PageInsert pi = new PageInsert(o, request);
+    pi.setTitre("Saisie catégorie de range");
+    pi.getFormu().getChamp("libelle")?.setLibelle("Libellé");
+    pi.getFormu().getChamp("prix")?.setLibelle("Supplément");
+    pi.preparerDataFormu();
+    pi.getFormu().makeHtmlInsertTabIndex();
+}
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
+    <input type="hidden" name="acte" value="insert" /><input type="hidden" name="classe" value="cinema.CinemaCategorieRange" />
+    <input type="hidden" name="bute" value="/cinema/categorieRange/categorieRange-fiche" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+</form>

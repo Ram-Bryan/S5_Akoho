@@ -1,0 +1,10 @@
+@page "/cinema/reservation/inc/reservation-det"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaDetailReservationCpl o = new CinemaDetailReservationCpl(); o.setIdreservation(Request.Query["id"].ToString());
+    string[] c = new[]{"id","placelib","rangelib","sallelib","prix"};
+    PageRecherche pr = new PageRecherche(o, request, new[]{"idreservation"}, Array.Empty<string>(), 3, c, c.Length);
+    pr.setTitre("Détails de la réservation"); pr.setApres("/cinema/reservation/inc/reservation-det"); pr.creerObjetPage(c,null); pr.getTableau().setLibelleAffiche(new[]{"Id","Place","Range","Salle","Prix"});
+}
+<section class="page-heading"><div><h1>@pr.getTitre()</h1></div></section>
+@Html.Raw(pr.getTableau().getHtml())

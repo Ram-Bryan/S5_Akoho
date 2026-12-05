@@ -1,0 +1,55 @@
+@model Akoho.Cinema.War.Models.CinemaEditViewModel
+@{
+    ViewData["Title"] = (Model.IsEdit ? "Modifier " : "Créer ") + Model.Definition.Title;
+}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow"><a asp-action="Index">Cinéma</a> / <a asp-action="List" asp-route-entity="@Model.Definition.Key">@Model.Definition.Title</a></p>
+        <h1>@(Model.IsEdit ? "Modifier" : "Créer") · @Model.Definition.Title.TrimEnd('s')</h1>
+    </div>
+</section>
+@if (!string.IsNullOrEmpty(Model.Error)) { <div class="notice notice-error" role="alert">@Model.Error</div> }
+<form class="form-shell" method="post" asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-entity="@Model.Definition.Key" asp-route-id="@Model.Id">
+    @Html.AntiForgeryToken()
+    @if (Model.IsEdit) { <input type="hidden" name="Id" value="@Model.Id" /> }
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    @foreach (var field in Model.Definition.Fields)
+    {
+        var value = Model.Values.GetValueOrDefault(field.Name) ?? string.Empty;
+        if (!field.Visible)
+        {
+            if (field.Editable) { <input type="hidden" name="Values[@field.Name]" value="@value" /> }
+            continue;
+        }
+        <div class="form-field">
+            <label for="field-@field.Name">@field.Label@if (field.Required) { <span class="required-mark">*</span> }</label>
+            @if (field.Type == "select")
+            {
+                <select id="field-@field.Name" name="Values[@field.Name]" required="@(field.Required ? "required" : null)">
+                    <option value="">Sélectionner…</option>
+                    @if (Model.References.TryGetValue(field.Name, out var options))
+                    {
+                        foreach (var option in options)
+                        {
+                            <option value="@option.Id" selected="@(string.Equals(value, option.Id, StringComparison.OrdinalIgnoreCase))">@option.Label</option>
+                        }
+                    }
+                </select>
+            }
+            else if (field.Type == "textarea")
+            {
+                <textarea id="field-@field.Name" name="Values[@field.Name]" rows="4" required="@(field.Required ? "required" : null)">@value</textarea>
+            }
+            else
+            {
+                <input id="field-@field.Name" name="Values[@field.Name]" type="@field.Type" value="@value"
+                       step="@(field.Type == "number" ? "0.01" : null)" required="@(field.Required ? "required" : null)" />
+            }
+            @if (field.Reference is not null) { <small class="field-hint">Référence : @field.Reference</small> }
+        </div>
+    }
+    <div class="form-actions">
+        <button class="button button-primary" type="submit">@(Model.IsEdit ? "Enregistrer" : "Créer")</button>
+        <a class="button button-quiet" asp-action="List" asp-route-entity="@Model.Definition.Key">Annuler</a>
+    </div>
+</form>

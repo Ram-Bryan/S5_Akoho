@@ -1,0 +1,46 @@
+@page "/cinema/reservation/reservation-saisie"
+@{
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaReservation mere = new CinemaReservation();
+    CinemaDetailReservation fille = new CinemaDetailReservation();
+    PageInsertMultiple pi = new PageInsertMultiple(mere, fille, request, 10);
+    pi.setTitre("Saisie d'une réservation");
+    pi.setLien(string.Empty);
+
+    pi.getFormu().changerEnChamp(new[]{new Liste("iddetailprogramme", new CinemaDetailProgrammeLib(), "programmefilm", "id")});
+    pi.getFormu().getChamp("idclient")?.setLibelle("Client");
+    pi.getFormu().getChamp("iddetailprogramme")?.setLibelle("Film programmé");
+    pi.getFormu().getChamp("datereservation")?.setLibelle("Date de réservation");
+    pi.getFormu().getChamp("datereservation")?.setDefaut(ApjCore.Utilitaire.Utilitaire.dateDuJour());
+    pi.getFormu().getChamp("idstatutreservation")?.setVisible(false);
+    pi.getFormu().getChamp("idstatutreservation")?.setDefaut(ConstanteCinema.STATUTRESERVE);
+    pi.getFormu().getChamp("etat")?.setVisible(false);
+    pi.getFormu().getChamp("etat")?.setDefaut("1");
+    pi.getFormu().getChamp("iduser")?.setVisible(false);
+    pi.getFormu().getChamp("iduser")?.setDefaut("0");
+
+    pi.getFormufle().changerEnChamp(new[]{new Liste("idplace", new CinemaPlace(), "libelle", "id")});
+    pi.getFormufle().getChamp("idplace_0")?.setLibelle("Place");
+    pi.getFormufle().getChampMulitple("id")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("idreservation")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("etat")?.setVisible(false);
+    pi.getFormufle().getChampMulitple("iduser")?.setVisible(false);
+    pi.getFormufle().setColOrdre(new[]{"idplace"});
+
+    pi.preparerDataFormu();
+    pi.getFormu().makeHtmlInsertTabIndex();
+    pi.getFormufle().makeHtmlInsertTableauIndex();
+}
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form id="formId" class="form-shell" method="post" action="/cinema/apresMultiple.cshtml">
+    <input name="acte" type="hidden" value="@(Request.Query["acte"].ToString().Equals("update", StringComparison.OrdinalIgnoreCase) ? "update" : "insert")" />
+    <input name="bute" type="hidden" value="/cinema/reservation/reservation-fiche" />
+    <input name="classe" type="hidden" value="cinema.CinemaReservation" />
+    <input name="classefille" type="hidden" value="cinema.CinemaDetailReservation" />
+    <input name="nomtable" type="hidden" value="cinema_detail_reservation" />
+    <input name="nombreLigne" type="hidden" value="10" />
+    <input name="colonneMere" type="hidden" value="idreservation" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+    @Html.Raw(pi.getFormufle().getHtmlTableauInsert())
+    <div class="form-actions"><button class="button button-primary" type="submit">Enregistrer</button></div>
+</form>

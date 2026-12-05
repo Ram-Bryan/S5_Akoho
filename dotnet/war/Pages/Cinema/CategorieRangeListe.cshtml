@@ -1,0 +1,9 @@
+@page "/cinema/categorieRange/categorieRange-liste"
+@{
+    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaCategorieRange o=new CinemaCategorieRange(); string[] c=new[]{"id","libelle","prix"}; PageRecherche pr=new PageRecherche(o,req,c,Array.Empty<string>(),4,c,c.Length); pr.setTitre("Catégories de places"); pr.setLien(string.Empty); pr.setApres("/cinema/categorieRange/categorieRange-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/categorieRange/categorieRange-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Libellé","Prix"}); }
+<h1>@pr.getTitre()</h1>
+<form class="search-bar" method="get" action="/cinema/categorieRange/categorieRange-liste">
+    @Html.Raw(pr.getFormu().getHtmlEnsemble())
+</form>
+@Html.Raw(pr.getTableau().getHtml())
+@Html.Raw(pr.getBasPage())

@@ -1,0 +1,16 @@
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/bin/Debug/net10.0/Akoho.Cinema.Ejb.deps.json
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/bin/Debug/net10.0/Akoho.Cinema.Ejb.dll
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/bin/Debug/net10.0/Akoho.Cinema.Ejb.pdb
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/bin/Debug/net10.0/ApjCore.dll
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/bin/Debug/net10.0/ApjCore.pdb
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/Akoho.Cinema.Ejb.csproj.AssemblyReference.cache
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/Akoho.Cinema.Ejb.GeneratedMSBuildEditorConfig.editorconfig
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/Akoho.Cinema.Ejb.AssemblyInfoInputs.cache
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/Akoho.Cinema.Ejb.AssemblyInfo.cs
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/Akoho.Cinema.Ejb.csproj.CoreCompileInputs.cache
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/Akoho.Cinema.Ejb.sourcelink.json
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/Akoho.Ci.0232BC1A.Up2Date
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/Akoho.Cinema.Ejb.dll
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/refint/Akoho.Cinema.Ejb.dll
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/Akoho.Cinema.Ejb.pdb
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/ejb/obj/Debug/net10.0/ref/Akoho.Cinema.Ejb.dll

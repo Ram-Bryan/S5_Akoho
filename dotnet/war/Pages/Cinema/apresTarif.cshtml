@@ -1,0 +1,72 @@
+@page "/cinema/apresTarif.cshtml"
+@{
+    string? error = null;
+    if (Request.Method == "POST")
+    {
+        var form = await Request.ReadFormAsync();
+        string acte = form["acte"].ToString();
+        string classe = form["classe"].ToString();
+        string id = form["id"].ToString();
+        string bute = form["bute"].ToString();
+        ClassMAPTable objectToSave = CreateModel(classe);
+        try
+        {
+            UtilDB database = new();
+            using var connection = database.GetConn();
+            database.commitOFF();
+
+            if (acte.Equals("delete", StringComparison.OrdinalIgnoreCase))
+            {
+                ClassMAPTable existing = objectToSave.getById(id, objectToSave.getNomTable(), connection);
+                if (existing == null) throw new KeyNotFoundException("Enregistrement introuvable.");
+                existing.deleteToTableWithHisto("0", connection);
+            }
+            else
+            {
+                foreach (string key in form.Keys)
+                {
+                    if (key is "id" or "acte" or "classe" or "bute" or "entity" or "operation" or "returnUrl" or "nombreLigne" or "colonneMere") continue;
+                    PropertyInfo? field = objectToSave.getFieldByName(key);
+                    if (field != null) objectToSave.setValChamp(field, form[key].ToString());
+                }
+                if (acte.Equals("update", StringComparison.OrdinalIgnoreCase) || acte.Equals("updateInsert", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!string.IsNullOrEmpty(id)) objectToSave.setTuppleId(id);
+                    objectToSave.updateObject("0", connection);
+                }
+                else objectToSave.createObject("0", connection);
+            }
+
+            database.valider();
+            Response.Redirect(string.IsNullOrEmpty(bute) ? "/" : bute);
+            return;
+        }
+        catch (Exception exception) { error = exception.Message; }
+    }
+    ViewData["Title"] = "Traitement Cinema";
+}
+<section class="page-heading"><div><p class="eyebrow">Cinema · Traitement</p><h1>Enregistrement non effectué</h1></div></section>
+<div class="notice notice-error" role="alert">@(error ?? "Cette page attend une action POST provenant d’un formulaire Cinema.")</div>
+<a class="button button-quiet" href="/">Retour</a>
+@functions {
+    private static ClassMAPTable CreateModel(string classe) => classe switch
+    {
+        "cinema.CinemaCategorie" => new CinemaCategorie(),
+        "cinema.CinemaClassification" => new CinemaClassification(),
+        "cinema.CinemaFilm" => new CinemaFilm(),
+        "cinema.CinemaCategorieRange" => new CinemaCategorieRange(),
+        "cinema.CinemaSalle" => new CinemaSalle(),
+        "cinema.CinemaClient" => new CinemaClient(),
+        "cinema.CinemaRange" => new CinemaRange(),
+        "cinema.CinemaPlace" => new CinemaPlace(),
+        "cinema.CinemaProgramme" => new CinemaProgramme(),
+        "cinema.CinemaReservation" => new CinemaReservation(),
+        "cinema.CinemaHistoriquePrixProgramme" => new CinemaHistoriquePrixProgramme(),
+        "cinema.CinemaHistoriquePrixCategorieRange" => new CinemaHistoriquePrixCategorieRange(),
+        "cinema.CinemaRemise" => new CinemaRemise(),
+        "cinema.CinemaStatutReservation" => new CinemaStatutReservation(),
+        "cinema.CinemaFactureClient" => new CinemaFactureClient(),
+        "cinema.CinemaPaiement" => new CinemaPaiement(),
+        _ => throw new InvalidOperationException("Classe Cinema non autorisée: " + classe)
+    };
+}

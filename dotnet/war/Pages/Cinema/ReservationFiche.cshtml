@@ -1,0 +1,27 @@
+@page "/cinema/reservation/reservation-fiche"
+@{
+    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaReservation o = new CinemaReservation();
+    PageConsulte pc = new PageConsulte(o, request, null);
+    pc.setTitre("Fiche réservation");
+    pc.getChampByName("id")?.setLibelle("Id");
+    pc.getChampByName("idclient")?.setLibelle("Client");
+    pc.getChampByName("iddetailprogramme")?.setLibelle("Séance");
+    pc.getChampByName("datereservation")?.setLibelle("Date");
+    pc.getChampByName("idstatutreservation")?.setLibelle("Statut");
+
+    CinemaDetailReservationCpl detail = new CinemaDetailReservationCpl();
+    detail.setIdreservation(pc.getBase().getTuppleID());
+    string[] libEntete = new[]{"id","placelib","sallelib","rangelib","prix"};
+    PageRecherche pr = new PageRecherche(detail, request, new[]{"id"}, Array.Empty<string>(), 4, libEntete, libEntete.Length);
+    pr.setTitre("Détails");
+    pr.setLien(string.Empty);
+    pr.setApres("/cinema/reservation/reservation-fiche");
+    pr.creerObjetPage(libEntete,null);
+    pr.getTableau().setLibelleAffiche(new[]{"Id","Place","Salle","Range","Prix unitaire"});
+}
+<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
+@Html.Raw(pc.getHtml())
+<h2>Détails</h2>
+@Html.Raw(pr.getTableau().getHtml())
+<a class="button button-primary" href="/cinema/reservation/reservation-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>

@@ -1,0 +1,10 @@
+@page "/cinema/place/place-fiche"
+@{
+    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaPlace o = new CinemaPlace();
+    PageConsulte pc = new PageConsulte(o, request, null);
+    pc.setTitre("Fiche place"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("libelle")?.setLibelle("Place"); pc.getChampByName("idrange")?.setLibelle("Range");
+}
+<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
+@Html.Raw(pc.getHtml())
+<a class="button button-primary" href="/cinema/place/place-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>

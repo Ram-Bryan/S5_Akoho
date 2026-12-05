@@ -1,0 +1,9 @@
+@page "/cinema/programme/programme-liste"
+@{
+    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaProgramme o=new CinemaProgramme(); string[] c=new[]{"id","idsalle","datedebut","heuredebut","prix"}; PageRecherche pr=new PageRecherche(o,req,c,new[]{"datedebut"},4,c,c.Length); pr.setTitre("Liste des programmes"); pr.setLien(string.Empty); pr.setApres("/cinema/programme/programme-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/programme/programme-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Salle","Date","Heure","Prix"}); }
+<h1>@pr.getTitre()</h1>
+<form class="search-bar" method="get" action="/cinema/programme/programme-liste">
+    @Html.Raw(pr.getFormu().getHtmlEnsemble())
+</form>
+@Html.Raw(pr.getTableau().getHtml())
+@Html.Raw(pr.getBasPage())

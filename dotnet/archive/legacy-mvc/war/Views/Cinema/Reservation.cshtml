@@ -1,0 +1,44 @@
+@model Akoho.Cinema.War.Models.CinemaReservationViewModel
+@{
+    ViewData["Title"] = "Nouvelle réservation | Cinema";
+}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow"><a asp-action="Index">Cinéma</a> / Réservations</p>
+        <h1>Nouvelle réservation</h1>
+        <p class="muted">Le tarif est calculé avec le prix de séance et le supplément de catégorie en vigueur.</p>
+    </div>
+</section>
+@if (!string.IsNullOrEmpty(Model.Error)) { <div class="notice notice-error" role="alert">@Model.Error</div> }
+<form class="form-shell reservation-form" method="post" asp-action="Reservation">
+    @Html.AntiForgeryToken()
+    <div class="form-field">
+        <label for="client">Client <span class="required-mark">*</span></label>
+        <select id="client" name="ClientId" required>
+            <option value="">Sélectionner un client…</option>
+            @foreach (var item in Model.Clients) { <option value="@item.Id" selected="@(item.Id == Model.ClientId)">@item.Label</option> }
+        </select>
+    </div>
+    <div class="form-field">
+        <label for="programme">Film programmé <span class="required-mark">*</span></label>
+        <select id="programme" name="DetailProgrammeId" required>
+            <option value="">Sélectionner une séance…</option>
+            @foreach (var item in Model.Programmes) { <option value="@item.Id" selected="@(item.Id == Model.DetailProgrammeId)">@item.Label</option> }
+        </select>
+    </div>
+    <div class="form-field">
+        <label for="date">Date de réservation <span class="required-mark">*</span></label>
+        <input id="date" type="date" name="ReservationDate" value="@Model.ReservationDate.ToString("yyyy-MM-dd")" required />
+    </div>
+    <div class="form-field">
+        <label for="places">Places <span class="required-mark">*</span></label>
+        <select id="places" name="PlaceIds" multiple size="9" required>
+            @foreach (var item in Model.Places) { <option value="@item.Id" selected="@Model.PlaceIds.Contains(item.Id)">@item.Label</option> }
+        </select>
+        <small class="field-hint">Sélection multiple possible. Les places indisponibles ou d’une autre salle seront refusées côté serveur.</small>
+    </div>
+    <div class="form-actions">
+        <button class="button button-primary" type="submit">Créer la réservation</button>
+        <a class="button button-quiet" asp-action="List" asp-route-entity="reservations">Annuler</a>
+    </div>
+</form>

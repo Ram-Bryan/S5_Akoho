@@ -1,0 +1,30 @@
+@page "/"
+@{
+    ViewData["Title"] = "Cinema";
+    (string Title, string List)[] modules =
+    [
+        ("Catégories", "/cinema/categorie/categorie-liste"),
+        ("Classifications", "/cinema/classification/classification-liste"),
+        ("Catégories de places", "/cinema/categorieRange/categorieRange-liste"),
+        ("Historique prix catégorie", "/cinema/histPrixCatRange/histPrixCatRange-liste"),
+        ("Salles", "/cinema/salle/salle-liste"),
+        ("Ranges", "/cinema/range/range-liste"),
+        ("Places", "/cinema/place/place-liste"),
+        ("Films", "/cinema/film/film-liste"),
+        ("Programmes", "/cinema/programme/programme-liste"),
+        ("Historique prix programme", "/cinema/historiquePrixProgramme/historiquePrixProgramme-liste"),
+        ("Clients", "/cinema/client/client-liste"),
+        ("Réservations", "/cinema/reservation/reservation-liste"),
+        ("Statuts réservation", "/cinema/statutReservation/statutReservation-liste"),
+        ("Factures", "/cinema/facture/facture-liste"),
+        ("Paiements", "/cinema/paiement/paiement-liste")
+    ];
+}
+<section class="page-heading"><div><p class="eyebrow">Akoho · Module Cinema</p><h1>Cinéma</h1><p class="muted">Gestion des référentiels, séances, réservations, factures et paiements</p></div></section>
+<nav class="module-nav" aria-label="Modules Cinema">
+    @foreach (var module in modules)
+    {
+        <a class="module-link" href="@module.List"><span>@module.Title</span><span aria-hidden="true">&#8594;</span></a>
+    }
+</nav>
+<section class="quick-start"><h2>Cycle de réservation</h2><p>Préparez les programmes et les places, puis sélectionnez le client et les sièges.</p><a href="/cinema/reservation/reservation-saisie">Créer une réservation</a></section>
