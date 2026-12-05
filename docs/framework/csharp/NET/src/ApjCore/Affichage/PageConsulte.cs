@@ -14,6 +14,7 @@ namespace ApjCore.Affichage
     {
         private ClassMAPTable critere;
         private Champ[] listeChamp = new Champ[0];
+        private string[] ordre;
 
         public PageConsulte() { }
 
@@ -37,6 +38,38 @@ namespace ApjCore.Affichage
         public ClassMAPTable getCritere() { return critere; }
         public Champ[] getListeChamp() { return listeChamp; }
         public void setListeChamp(Champ[] value) { listeChamp = value ?? new Champ[0]; }
+
+        public string[] getOrdre() { return ordre; }
+
+        public void setOrdre(string[] ordre)
+        {
+            this.ordre = ordre;
+            if (ordre == null) return;
+            Champ[] listeVaovao = new Champ[listeChamp.Length];
+            int index = 0;
+            foreach (string nomOrdre in ordre)
+            {
+                foreach (Champ champ in listeChamp)
+                {
+                    if (!string.Equals(champ.getNom(), nomOrdre, StringComparison.OrdinalIgnoreCase)) continue;
+                    listeVaovao[index++] = champ;
+                    break;
+                }
+            }
+            foreach (Champ champ in listeChamp)
+            {
+                bool dejaPris = false;
+                foreach (string nomOrdre in ordre)
+                {
+                    if (!string.Equals(champ.getNom(), nomOrdre, StringComparison.OrdinalIgnoreCase)) continue;
+                    dejaPris = true;
+                    break;
+                }
+                if (dejaPris || index >= listeVaovao.Length) continue;
+                listeVaovao[index++] = champ;
+            }
+            setListeChamp(listeVaovao);
+        }
 
         public Champ getChampByName(string nom)
         {
@@ -70,7 +103,7 @@ namespace ApjCore.Affichage
                 if (!champ.getVisible()) continue;
                 html.Append("<tr><th>").Append(WebUtility.HtmlEncode(champ.getLibelle() ?? champ.getNom())).Append("</th><td>");
                 if (string.Equals(champ.getNom(), "etat", StringComparison.OrdinalIgnoreCase) && getBase() is ClassEtat etat)
-                    html.Append(etat.chaineEtat(etat.getEtat()));
+                    html.Append("<b>").Append(etat.chaineEtat()).Append("</b>");
                 else
                     html.Append(WebUtility.HtmlEncode(champ.getValeur()));
                 html.Append("</td></tr>");

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Data.Common;
 using ApjCore.Constante;
 using ApjCore.Utilitaire;
@@ -40,12 +39,12 @@ namespace ApjCore.Bean
         {
             ClassMere modele = (ClassMere)Activator.CreateInstance(getTypeMere());
             if (!string.IsNullOrEmpty(nomTable)) modele.setNomTable(nomTable);
-            object mereValue = CGenUtil.getValeurFieldByMethod(this, liaisonMere);
+            string mereValue = getValInsert(liaisonMere);
             if (mereValue == null) return null;
 
             try
             {
-                CGenUtil.setValChamp(modele, modele.getFieldByName(modele.getAttributIDName()), mereValue.ToString());
+                modele.setValChamp(getAttributIDName(), mereValue);
                 object[] res = CGenUtil.rechercher(modele, null, null, c, "");
                 if (res.Length > 0)
                 {
@@ -73,17 +72,6 @@ namespace ApjCore.Bean
                 }
             }
             return typeof(ClassMereImplementation);
-        }
-
-        public Champ[] getChamps()
-        {
-            List<Champ> result = new List<Champ>();
-            Champ[] propres = ListeColonneTable.getFromListe(this, null);
-            if (propres != null)
-            {
-                result.AddRange(propres);
-            }
-            return result.ToArray();
         }
 
         public override ClassMAPTable createObject(string u, DbConnection c)

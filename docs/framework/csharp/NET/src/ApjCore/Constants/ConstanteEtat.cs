@@ -243,6 +243,8 @@ namespace ApjCore.Constante
         public static int getEtatDnok() { return 21; }
         public static int getEtatEcritureGenerer() { return 15; }
         public static int getEtatCreer() { return 1; }
+        public static int getEtatInterviewe() { return 7; }
+        public static int getEtatPlanifie() { return 17; }
         public static int getEtatRejeter() { return 10; }
         public static int getEtatObjetRejeter() { return 10; }
         public static int getEtatEcritureValider() { return 11; }

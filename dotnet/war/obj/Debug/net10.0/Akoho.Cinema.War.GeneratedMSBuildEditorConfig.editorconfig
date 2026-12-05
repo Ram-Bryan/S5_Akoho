@@ -90,6 +90,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL0ZhY3R1cmVTYWlzaWUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/FilmCategorie.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL0ZpbG1DYXRlZ29yaWUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/FilmCategories.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL0ZpbG1DYXRlZ29yaWVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/FilmFiche.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL0ZpbG1GaWNoZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -154,6 +162,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1Byb2dyYW1tZUZpY2hlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/ProgrammeFilms.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1Byb2dyYW1tZUZpbG1zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/ProgrammeHistoriquePrix.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1Byb2dyYW1tZUhpc3RvcmlxdWVQcml4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/ProgrammeListe.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1Byb2dyYW1tZUxpc3RlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -170,8 +186,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1JhbmdlTGlzdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/RangePlaces.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1JhbmdlUGxhY2VzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/RangeSaisie.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1JhbmdlU2Fpc2llLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/ReservationDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1Jlc2VydmF0aW9uRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/ReservationFiche.cshtml]
@@ -186,12 +210,20 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1Jlc2VydmF0aW9uU2Fpc2llLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/ReservationSaisieVisuelle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1Jlc2VydmF0aW9uU2Fpc2llVmlzdWVsbGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/SalleFiche.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1NhbGxlRmljaGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/SalleListe.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1NhbGxlTGlzdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/SalleRanges.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL1NhbGxlUmFuZ2VzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/SalleSaisie.cshtml]
@@ -214,20 +246,8 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Shared/_CinemaFiche.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXMvU2hhcmVkL19DaW5lbWFGaWNoZS5jc2h0bWw=
-build_metadata.AdditionalFiles.CssScope = 
-
-[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Shared/_CinemaForm.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXMvU2hhcmVkL19DaW5lbWFGb3JtLmNzaHRtbA==
-build_metadata.AdditionalFiles.CssScope = 
-
-[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Shared/_CinemaList.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXMvU2hhcmVkL19DaW5lbWFMaXN0LmNzaHRtbA==
-build_metadata.AdditionalFiles.CssScope = 
-
-[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Shared/_Layout.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXMvU2hhcmVkL19MYXlvdXQuY3NodG1s
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvX0xheW91dC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/_ViewImports.cshtml]

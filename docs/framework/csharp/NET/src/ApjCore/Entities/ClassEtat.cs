@@ -1,6 +1,5 @@
 using System;
 using System.Data.Common;
-using ApjCore.Abstractions;
 using ApjCore.Constante;
 using ApjCore.Utilitaire;
 
@@ -8,10 +7,14 @@ namespace ApjCore.Bean
 {
     /// <summary>
     /// Portage de bean.ClassEtat.
-    /// Les dépendances métier (UserEJB / Utilisateur) sont remplacées par IUserEjb / ICurrentUser.
+    /// Les dépendances métier (UserEJB / Utilisateur) sont remplacées par
+    /// IUserEjb / ICurrentUser dans les couches supérieures.
     /// </summary>
     public abstract class ClassEtat : ClassUser
     {
+        private bool isHierarchique = false;
+        private string[] roleValidation = null;
+
         protected ClassEtat()
         {
             etat = ConstanteEtat.getEtatCreer();
@@ -19,8 +22,23 @@ namespace ApjCore.Bean
 
         public int etat { get; set; }
 
+        public bool getIsHierarchique() { return isHierarchique; }
+        public void setIsHierarchique(bool hierarchique) { isHierarchique = hierarchique; }
+
+        public string[] getRoleValidation() { return roleValidation; }
+        public void setRoleValidation(string[] value) { roleValidation = value; }
+
         public int getEtat() { return etat; }
         public void setEtat(int etat) { this.etat = etat; }
+
+        public override int updateObject(string u, DbConnection c)
+        {
+            if (getEtat() >= ConstanteEtat.getEtatValider())
+            {
+                throw new Exception("Impossible de modifier un objet deja valide");
+            }
+            return updateToTableWithHisto(u, c);
+        }
 
         public string getEtatText(int value)
         {
@@ -31,110 +49,88 @@ namespace ApjCore.Bean
         {
             if (value == ConstanteEtat.getEtatCreer())
             {
-                return "<b style='color:lightskyblue'>CR&Eacute;&Eacute;(E)</b>";
+                return "<b style='color:lightskyblue' multi-lang>CR&Eacute;&Eacute;(E)</b>";
             }
             if (value == ConstanteEtat.getEtatValider())
             {
-                return "<b style='color:green'>VIS&Eacute;(E)</b>";
+                return "<b style='color:green' multi-lang>TRAIT&Eacute;(E)</b>";
             }
             if (value == ConstanteEtat.getEtatAnnuler())
             {
-                return "<b style='color:orange'>ANNUL&Eacute;(E)</b>";
+                return "<b style='color:orange' multi-lang>ANNUL&Eacute;(E)</b>";
             }
             if (value == ConstanteEtat.getEtatCloture())
             {
-                return "<b style='color:orange'>CLOTUR&Eacute;(E)</b>";
+                return "<b style='color:orange' multi-lang>CLOTUR&Eacute;(E)</b>";
             }
-            return "";
+            if (value == ConstanteEtat.getEtatPlanifie())
+            {
+                return "<b style='color:lightskyblue' multi-lang>PLANIFI&Eacute;(E)</b>";
+            }
+            if (value == ConstanteEtat.getEtatInterviewe())
+            {
+                return "<b style='color:lightskyblue' multi-lang>INTERVIEW&Eacute;(E)</b>";
+            }
+            return "<b style='color:lightskyblue' multi-lang>AUTRE</b>";
         }
 
-        public virtual string getDroit(string action, string user)
+        public virtual string chaineEtat()
         {
-            return getDroit(action, user, null);
-        }
-
-        public virtual string getDroit(string action, string user, DbConnection c)
-        {
-            string resultat = "ok";
-            int e = etat;
-            if (e == ConstanteEtat.getEtatCreer() && "viser".Equals(action, StringComparison.OrdinalIgnoreCase))
-            {
-                return "ok";
-            }
-            if (e == ConstanteEtat.getEtatValider() && "viser".Equals(action, StringComparison.OrdinalIgnoreCase))
-            {
-                return "Cette pièce est déjà visée";
-            }
-            if (e == ConstanteEtat.getEtatAnnuler() && !"modifier".Equals(action, StringComparison.OrdinalIgnoreCase))
-            {
-                return "Cette pièce est annulée";
-            }
-            if ("supprimer".Equals(action, StringComparison.OrdinalIgnoreCase)
-                && e != ConstanteEtat.getEtatCreer())
-            {
-                return "Cette pièce n'est plus supprimable";
-            }
-            if ("viser".Equals(action, StringComparison.OrdinalIgnoreCase))
-            {
-                resultat = getDroitViser(user, c);
-            }
-            return resultat;
-        }
-
-        protected virtual string getDroitViser(string user, DbConnection c)
-        {
-            return "ok";
+            return chaineEtat(getEtat());
         }
 
         /// <summary>
-        /// Portage de viser(ClassMAPTable o, UserEJB user). La couche métier fournit
-        /// l'utilisateur courant via IUserEjb ; la vérification des droits est déléguée
-        /// à ICurrentUser.
+        /// Portage de annulerVisa(String u, Connection c).
         /// </summary>
-        public virtual ClassMAPTable viser(ClassMAPTable o, IUserEjb user, DbConnection c)
+        public virtual void annulerVisa(string u, DbConnection c)
         {
-            string droit = getDroit("viser", user == null ? null : user.getTuppleID(), c);
-            if (!"ok".Equals(droit, StringComparison.OrdinalIgnoreCase))
+            bool ouvert = false;
+            try
             {
-                throw new Exception(droit);
+                if (c == null)
+                {
+                    c = new UtilDB().GetConn();
+                    ouvert = true;
+                }
+                setMode("modif");
+                controlerAnnulationVisa(c);
+                setEtat(ConstanteEtat.getEtatCreer());
+                updateToTableWithHisto(u, c);
             }
-            DateTime? daty = Utilitaire.Utilitaire.dateDuJourSql();
-            string heure = Utilitaire.Utilitaire.heureCourante();
-            string refUser = user == null ? null : user.getTuppleID();
-
-            o.setValChamp("idverif", refUser);
-            o.setValChamp("dateverif", daty);
-            o.setValChamp("etat", ConstanteEtat.getEtatValider());
-            o.updateToTableWithHisto(refUser, c);
-            return o;
-        }
-
-        public virtual ClassMAPTable viser(ClassMAPTable o, IUserEjb user)
-        {
-            using (DbConnection c = new UtilDB().GetConn())
+            finally
             {
-                return viser(o, user, c);
+                if (ouvert && c != null)
+                {
+                    c.Close();
+                }
             }
         }
 
-        /// <summary>
-        /// Portage de annulerVisa(ClassMAPTable o, UserEJB user).
-        /// </summary>
-        public virtual ClassMAPTable annulerVisa(ClassMAPTable o, IUserEjb user, DbConnection c)
+        public virtual void controleAnnuler(DbConnection c)
         {
-            string refUser = user == null ? null : user.getTuppleID();
-            o.setValChamp("idverif", null);
-            o.setValChamp("dateverif", null);
-            o.setValChamp("etat", ConstanteEtat.getEtatCreer());
-            o.updateToTableWithHisto(refUser, c);
-            return o;
+            if (getEtat() >= ConstanteEtat.getEtatValider())
+            {
+                throw new Exception("Impossible à annuler, deja valide");
+            }
         }
 
-        public virtual ClassMAPTable annulerVisa(ClassMAPTable o, IUserEjb user)
+        public virtual void controleAnnulerVisa(DbConnection c)
         {
-            using (DbConnection c = new UtilDB().GetConn())
+            if (getEtat() > ConstanteEtat.getEtatValider())
             {
-                return annulerVisa(o, user, c);
+                throw new Exception("Impossible d annuler le Visa, superieur valide");
+            }
+        }
+
+        public virtual void controlerAnnulationVisa(DbConnection c)
+        {
+        }
+
+        public override void controleVisa(DbConnection c)
+        {
+            if (getEtat() > ConstanteEtat.getEtatValider())
+            {
+                throw new Exception("Impossible d annuler le Visa, superieur valide");
             }
         }
     }

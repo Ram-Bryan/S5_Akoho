@@ -1,18 +1,25 @@
+using System.Data.Common;
 using ApjCore.Bean;
 
 namespace cinema;
 
-public sealed class CinemaFilm : CinemaMapTable
+public sealed class CinemaFilm : ClassMAPTable
 {
-    public CinemaFilm() : base("cinema_film") { }
-    protected override string pkPrefix => "CFIL";
-    protected override string sequenceFunction => "getseq_cinema_film";
+    public CinemaFilm() { setNomTable("cinema_film"); }
+    public string id { get; set; }
     public string titre { get; set; }
     public string description { get; set; }
     public int duree { get; set; }
     public string realisateur { get; set; }
     public string idclassification { get; set; }
 
+    public override string getTuppleID() => id;
+    public override string getAttributIDName() => "id";
+    public override void construirePK(DbConnection connection)
+    {
+        preparePk("CFIL", "getseq_cinema_film");
+        id = makePK(connection);
+    }
     public override string[] getMotCles() => new[] { "titre", "description" };
     public override string[] getValMotCles() => new[] { "titre", "description" };
     public string getId() => id;

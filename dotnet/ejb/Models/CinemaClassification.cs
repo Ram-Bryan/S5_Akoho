@@ -1,12 +1,22 @@
+using System.Data.Common;
+using ApjCore.Bean;
+
 namespace cinema;
 
-public sealed class CinemaClassification : CinemaMapTable
+public sealed class CinemaClassification : ClassMAPTable
 {
-    public CinemaClassification() : base("cinema_classification") { }
-    protected override string pkPrefix => "CCLF";
-    protected override string sequenceFunction => "getseq_cinema_classification";
+    public CinemaClassification() { setNomTable("cinema_classification"); }
+    public string id { get; set; }
     public int limite { get; set; }
     public string libelle { get; set; }
+
+    public override string getTuppleID() => id;
+    public override string getAttributIDName() => "id";
+    public override void construirePK(DbConnection connection)
+    {
+        preparePk("CCLF", "getseq_cinema_classification");
+        id = makePK(connection);
+    }
     public override string[] getMotCles() => new[] { "limite", "libelle" };
     public override string[] getValMotCles() => new[] { "limite", "libelle" };
     public string getId() => id;

@@ -2,7 +2,7 @@ using ApjCore.Bean;
 
 namespace cinema;
 
-public sealed class CinemaDetailProgramme : CinemaMapFille
+public class CinemaDetailProgramme : CinemaMapFille
 {
     public CinemaDetailProgramme() : base("cinema_detail_programme")
     {

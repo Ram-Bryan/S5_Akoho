@@ -22,6 +22,7 @@ namespace ApjCore.Affichage
         private TableauRecherche tableau;
         private TableauRecherche tableauRecap;
         private string[] libelleAffiche;
+        private string aWhere = string.Empty;
 
         public PageRecherche() { }
 
@@ -73,6 +74,8 @@ namespace ApjCore.Affichage
         public int getNumPage() { return numPage; }
         public int getNombrePage() { return Math.Max(1, (int)Math.Ceiling((double)totalRows / nombreParPage)); }
         public void setLibelleAffiche(string[] value) { libelleAffiche = value; if (tableau != null) tableau.setLibelleAffiche(value); }
+        public string getAWhere() { return aWhere; }
+        public void setAWhere(string value) { aWhere = value ?? string.Empty; }
 
         public void creerObjetPage(string[] libEntete)
         {
@@ -97,7 +100,7 @@ namespace ApjCore.Affichage
             {
                 formu.getAllData(connection);
                 result = CGenUtil.rechercherPage(critere, colonnesIntervalle, values.ToArray(), numPage,
-                    string.Empty, colSomme, connection, nombreParPage);
+                    aWhere, colSomme, connection, nombreParPage);
             }
             object[] rows = result == null ? new object[0] : result.getResultat() ?? new object[0];
             liste = new ClassMAPTable[rows.Length];

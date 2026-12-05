@@ -2,12 +2,9 @@ using ApjCore.Bean;
 
 namespace cinema;
 
-public sealed class CinemaDetailReservationCpl : ClassMAPTable
+public sealed class CinemaDetailReservationCpl : CinemaDetailReservation
 {
     public CinemaDetailReservationCpl() { setNomTable("cinema_detail_reservation_cpl"); }
-    public string id { get; set; }
-    public string idreservation { get; set; }
-    public string idplace { get; set; }
     public string placelib { get; set; }
     public string rangelib { get; set; }
     public string sallelib { get; set; }

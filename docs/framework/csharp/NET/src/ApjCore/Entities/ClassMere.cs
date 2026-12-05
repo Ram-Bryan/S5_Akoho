@@ -11,7 +11,6 @@ namespace ApjCore.Bean
     public abstract class ClassMere : ClassEtat
     {
         private ClassFille[] fille;
-        private Champ[] champsFille;
         private string liaisonFille;
         private string nomClasseFille;
 
@@ -126,26 +125,6 @@ namespace ApjCore.Bean
             }
         }
 
-        public virtual ClassFille[] getFilles(string nomTable, DbConnection c, string apresWhere)
-        {
-            try
-            {
-                ClassFille modele = (ClassFille)Activator.CreateInstance(getTypeFille());
-                if (!string.IsNullOrEmpty(nomTable)) modele.setNomTableSelect(nomTable);
-                modele.setLiaisonMere(liaisonFille);
-                modele.setMere(getTuppleID());
-                object[] res = CGenUtil.rechercher(modele, null, null, c, " " + apresWhere);
-                ClassFille[] filles = (ClassFille[])Array.CreateInstance(getTypeFille(), res.Length);
-                Array.Copy(res, filles, res.Length);
-                return filles;
-            }
-            catch (Exception e)
-            {
-                Console.Error.WriteLine(e.Message);
-                return null;
-            }
-        }
-
         protected virtual Type getTypeFille()
         {
             if (!string.IsNullOrEmpty(nomClasseFille))
@@ -202,64 +181,6 @@ namespace ApjCore.Bean
             }
         }
 
-        /// <summary>Portage de ClassMere.getChamp() : fusionne les champs de la mère et des filles.</summary>
-        public Champ[] getChamps()
-        {
-            List<Champ> result = new List<Champ>();
-            Champ[] propres = ListeColonneTable.getFromListe(this, null);
-            if (propres != null)
-            {
-                result.AddRange(propres);
-            }
-            if (fille != null)
-            {
-                foreach (ClassFille f in fille)
-                {
-                    if (f == null)
-                    {
-                        continue;
-                    }
-                    Champ[] champsF = f.getChamps();
-                    if (champsF == null)
-                    {
-                        continue;
-                    }
-                    foreach (Champ ch in champsF)
-                    {
-                        bool exists = false;
-                        foreach (Champ existing in result)
-                        {
-                            if (string.Equals(existing.getNomColonne(), ch.getNomColonne(), StringComparison.OrdinalIgnoreCase))
-                            {
-                                exists = true;
-                                break;
-                            }
-                        }
-                        if (!exists)
-                        {
-                            result.Add(ch);
-                        }
-                    }
-                }
-            }
-            champsFille = result.ToArray();
-            return champsFille;
-        }
-
-        /// <summary>Portage de ClassMere.save() : sauvegarde de la mère puis des filles.</summary>
-        public ClassMAPTable save(ClassMAPTable e, DbConnection c)
-        {
-            CGenUtil.save(e, c);
-            if (fille != null)
-            {
-                foreach (ClassFille f in fille)
-                {
-                    f.setMere(getTuppleID());
-                    CGenUtil.save(f, c);
-                }
-            }
-            return e;
-        }
     }
 
     /// <summary>Fille générique utilisée lorsque la classe fille concrète n'est pas connue.</summary>

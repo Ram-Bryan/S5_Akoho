@@ -15,6 +15,7 @@ namespace ApjCore.Affichage
         private string anotherButton = string.Empty;
         private bool estFille;
         private bool afficherActionsInsert;
+        private string[] colOrdre;
 
         public Champ[] getListeChamp() { return listeChamp; }
         public void setListeChamp(Champ[] value) { listeChamp = value ?? new Champ[0]; }
@@ -25,7 +26,7 @@ namespace ApjCore.Affichage
         public string getAnotherButton() { return anotherButton; }
         public void setAnotherButton(string value) { anotherButton = value ?? string.Empty; }
         public void setEstFille(bool value) { estFille = value; }
-        public bool getEstFille() { return estFille; }
+        public bool isEstFille() { return estFille; }
 
         public Champ getChamp(string nomChamp)
         {
@@ -34,22 +35,36 @@ namespace ApjCore.Affichage
             return null;
         }
 
-        public void changerEnChamp(Liste[] listes)
+        public void changerEnChamp(Champ[] listes)
         {
             if (listes == null) return;
-            foreach (Liste liste in listes)
+            foreach (Champ nouveau in listes)
             {
+                if (nouveau == null) continue;
                 for (int i = 0; i < listeChamp.Length; i++)
                 {
                     string fieldName = listeChamp[i].getNom();
-                    string baseName = liste.getNom();
-                    if (!string.Equals(fieldName, baseName, StringComparison.OrdinalIgnoreCase)
-                        && !fieldName.StartsWith(baseName + "_", StringComparison.OrdinalIgnoreCase)) continue;
-                    Liste replacement = new Liste(fieldName, liste.getSingleton(), liste.getColAffiche(), liste.getColValeur());
-                    replacement.setLibelle(listeChamp[i].getLibelle());
-                    replacement.setValeur(listeChamp[i].getValeur());
-                    replacement.setVisible(listeChamp[i].getVisible());
-                    listeChamp[i] = replacement;
+                    bool match = estFille
+                        ? fieldName != null && fieldName.StartsWith(nouveau.getNom() + "_", StringComparison.OrdinalIgnoreCase)
+                        : string.Equals(fieldName, nouveau.getNom(), StringComparison.OrdinalIgnoreCase);
+                    if (!match) continue;
+
+                    string valeurChamp = listeChamp[i].getValeur();
+                    nouveau.setValeur(valeurChamp);
+                    if (estFille && nouveau is Liste liste)
+                    {
+                        Liste replacement = new Liste(fieldName, liste.getSingleton(), liste.getColAffiche(), liste.getColValeur());
+                        replacement.setLibelle(listeChamp[i].getLibelle());
+                        replacement.setValeur(valeurChamp);
+                        replacement.setVisible(listeChamp[i].getVisible());
+                        listeChamp[i] = replacement;
+                    }
+                    else
+                    {
+                        string ancienNom = fieldName;
+                        listeChamp[i] = nouveau;
+                        if (estFille) listeChamp[i].setNom(ancienNom);
+                    }
                 }
             }
         }
@@ -60,34 +75,21 @@ namespace ApjCore.Affichage
             foreach (Champ champ in listeChamp)
             {
                 string fieldName = champ == null ? null : champ.getNom();
-                int separator = fieldName == null ? -1 : fieldName.LastIndexOf('_');
-                if (separator <= 0 || !int.TryParse(fieldName.Substring(separator + 1), out _)) continue;
-                if (string.Equals(fieldName.Substring(0, separator), nom, StringComparison.OrdinalIgnoreCase)) fields.Add(champ);
+                if (string.IsNullOrEmpty(fieldName)) continue;
+                string[] split = fieldName.Split(new[] { '_' }, StringSplitOptions.RemoveEmptyEntries);
+                if (split.Length < 2) continue;
+                string gauche = string.Empty;
+                for (int i = 0; i < split.Length - 1; i++) gauche += split[i];
+                if (string.Equals(gauche, nom, StringComparison.OrdinalIgnoreCase)) fields.Add(champ);
             }
             return new ListeChamp(this, fields);
         }
 
+        public string[] getColOrdre() { return colOrdre; }
+
         public void setColOrdre(string[] ordre)
         {
-            if (ordre == null || ordre.Length == 0) return;
-            List<Champ> remaining = new List<Champ>(listeChamp);
-            List<Champ> sorted = new List<Champ>();
-            foreach (string column in ordre)
-            {
-                for (int i = 0; i < remaining.Count;)
-                {
-                    string name = remaining[i].getNom();
-                    if (string.Equals(name, column, StringComparison.OrdinalIgnoreCase)
-                        || name.StartsWith(column + "_", StringComparison.OrdinalIgnoreCase))
-                    {
-                        sorted.Add(remaining[i]);
-                        remaining.RemoveAt(i);
-                    }
-                    else i++;
-                }
-            }
-            sorted.AddRange(remaining);
-            listeChamp = sorted.ToArray();
+            colOrdre = ordre;
         }
 
         public void getAllData(DbConnection connection)
@@ -123,39 +125,82 @@ namespace ApjCore.Affichage
             SortedSet<int> indices = new SortedSet<int>();
             foreach (Champ champ in listeChamp)
             {
-                int separator = champ.getNom() == null ? -1 : champ.getNom().LastIndexOf('_');
-                if (separator >= 0 && int.TryParse(champ.getNom().Substring(separator + 1), out int index)) indices.Add(index);
+                int index = FieldRowIndex(champ.getNom());
+                if (index >= 0) indices.Add(index);
             }
             if (indices.Count == 0) return getHtmlInsert();
-            StringBuilder html = new StringBuilder("<div class='table-responsive'><table class='table'><thead><tr>");
-            int firstIndex = -1;
-            foreach (Champ field in listeChamp)
+            int firstIndex = indices.Min;
+
+            List<string> columns = new List<string>();
+            if (colOrdre != null)
             {
-                int separator = field.getNom() == null ? -1 : field.getNom().LastIndexOf('_');
-                if (separator >= 0 && int.TryParse(field.getNom().Substring(separator + 1), out int index))
+                foreach (string column in colOrdre)
+                    if (!string.IsNullOrEmpty(column)) columns.Add(column);
+            }
+            else
+            {
+                foreach (Champ field in listeChamp)
                 {
-                    firstIndex = index;
-                    break;
+                    string name = field.getNom();
+                    int index = FieldRowIndex(name);
+                    if (index < 0) continue;
+                    string baseName = name.Substring(0, name.LastIndexOf('_'));
+                    bool exists = false;
+                    foreach (string column in columns)
+                        if (string.Equals(column, baseName, StringComparison.OrdinalIgnoreCase)) { exists = true; break; }
+                    if (!exists) columns.Add(baseName);
                 }
             }
-            foreach (Champ field in listeChamp)
+
+            StringBuilder html = new StringBuilder("<div class='table-responsive'><table class='table'><thead><tr>");
+            foreach (string column in columns)
             {
-                if (!field.getVisible() || firstIndex < 0 || !field.getNom().EndsWith("_" + firstIndex, StringComparison.Ordinal)) continue;
+                Champ field = getChampTableau(column, firstIndex);
+                if (field == null || !field.getVisible()) continue;
                 html.Append("<th>").Append(WebUtility.HtmlEncode(field.getLibelle() ?? field.getNom())).Append("</th>");
             }
             html.Append("</tr></thead><tbody>");
             foreach (int index in indices)
             {
                 html.Append("<tr>");
-                foreach (Champ champ in listeChamp)
+                foreach (string column in columns)
                 {
-                    if (champ.getNom() == null || !champ.getNom().EndsWith("_" + index, StringComparison.Ordinal)) continue;
+                    Champ champ = getChampTableau(column, index);
+                    if (champ == null) continue;
                     if (champ.getVisible()) html.Append("<td>").Append(champ.getHtmlTableauInsert(index)).Append("</td>");
                     else html.Append(champ.getHtmlTableauInsert(index));
+                }
+                // Les champs invisibles hors colOrdre doivent quand même être soumis.
+                foreach (Champ champ in listeChamp)
+                {
+                    string name = champ.getNom();
+                    if (name == null || FieldRowIndex(name) != index) continue;
+                    string baseName = name.Substring(0, name.LastIndexOf('_'));
+                    bool listed = false;
+                    foreach (string column in columns)
+                        if (string.Equals(column, baseName, StringComparison.OrdinalIgnoreCase)) { listed = true; break; }
+                    if (listed || champ.getVisible()) continue;
+                    html.Append(champ.getHtmlTableauInsert(index));
                 }
                 html.Append("</tr>");
             }
             return html.Append("</tbody></table></div>").ToString();
+        }
+
+        private static int FieldRowIndex(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return -1;
+            int separator = name.LastIndexOf('_');
+            if (separator <= 0 || separator == name.Length - 1) return -1;
+            return int.TryParse(name.Substring(separator + 1), out int index) ? index : -1;
+        }
+
+        private Champ getChampTableau(string baseName, int index)
+        {
+            string expected = baseName + "_" + index;
+            foreach (Champ champ in listeChamp)
+                if (string.Equals(champ.getNom(), expected, StringComparison.OrdinalIgnoreCase)) return champ;
+            return null;
         }
 
         public void makeHtmlInsertTabIndex() { afficherActionsInsert = true; }

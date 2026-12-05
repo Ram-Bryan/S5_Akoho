@@ -1,15 +1,24 @@
+using System.Data.Common;
+using ApjCore.Bean;
+
 namespace cinema;
 
-public sealed class CinemaPaiement : CinemaMapTable
+public sealed class CinemaPaiement : ClassMAPTable
 {
-    public CinemaPaiement() : base("cinema_paiement") { }
-    protected override string pkPrefix => "CPAY";
-    protected override string sequenceFunction => "getseq_cinema_paiement";
+    public CinemaPaiement() { setNomTable("cinema_paiement"); }
+    public string id { get; set; }
     public string idfacture { get; set; }
     public DateTime? daty { get; set; }
     public double montant { get; set; }
     public string iduser { get; set; }
 
+    public override string getTuppleID() => id;
+    public override string getAttributIDName() => "id";
+    public override void construirePK(DbConnection connection)
+    {
+        preparePk("CPAY", "getseq_cinema_paiement");
+        id = makePK(connection);
+    }
     public override string[] getMotCles() => new[] { "idfacture", "daty", "montant" };
     public override string[] getValMotCles() => new[] { "idfacture", "daty", "montant" };
     public string getId() => id;

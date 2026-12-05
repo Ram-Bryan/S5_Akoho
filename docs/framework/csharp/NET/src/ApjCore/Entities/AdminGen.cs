@@ -182,6 +182,31 @@ namespace ApjCore.Bean
             return copie;
         }
 
+        public static double calculSommeDouble(ClassMAPTable[] c, string nomCol)
+        {
+            double somme = 0.0;
+            try
+            {
+                for (int i = 0; i < c.Length; i++)
+                {
+                    object o = CGenUtil.getValeurFieldByMethod(c[i], nomCol);
+                    if (o is int || o is long || o is short || o is byte)
+                    {
+                        somme += Convert.ToDouble(o, Utilitaire.Utilitaire.INVARIANT);
+                    }
+                    else
+                    {
+                        somme += double.Parse(Convert.ToString(o, Utilitaire.Utilitaire.INVARIANT), Utilitaire.Utilitaire.INVARIANT);
+                    }
+                }
+                return Math.Round(somme * 100.0) / 100.0;
+            }
+            catch (Exception)
+            {
+                return 0.0;
+            }
+        }
+
         private static bool IsNumber(object value)
         {
             return value is int || value is long || value is short || value is byte

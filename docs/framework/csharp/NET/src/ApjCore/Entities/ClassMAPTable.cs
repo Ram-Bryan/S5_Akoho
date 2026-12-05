@@ -1445,8 +1445,6 @@ namespace ApjCore.Bean
         public virtual void controleAnnule(DbConnection c) { }
         public virtual void testDelete(DbConnection c) { }
         public virtual void controleVisa(DbConnection c) { }
-        public virtual void controleAnnuler(DbConnection c) { }
-        public virtual void controleAnnulerVisa(DbConnection c) { }
 
         /// <summary>Portage de genererHistoSync(String acte, String req).</summary>
         public virtual string genererHistoSync(string acte, string req)
