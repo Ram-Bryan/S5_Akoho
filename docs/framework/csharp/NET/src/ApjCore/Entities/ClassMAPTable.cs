@@ -688,7 +688,7 @@ namespace ApjCore.Bean
         {
             string tableName = getNomTable();
             string sqlQry = "DELETE FROM " + tableName + " WHERE " + getAttributIDName() + " = '" + getTuppleID() + "'";
-            using (DbCommand stmt = cDb.CreateCommand())
+            using (DbCommand stmt = UtilDB.CreateCommand(cDb))
             {
                 stmt.CommandText = sqlQry;
                 int retoure = stmt.ExecuteNonQuery();
@@ -700,7 +700,7 @@ namespace ApjCore.Bean
         public int deleteToTable(string where, DbConnection cDb)
         {
             string sqlQry = "DELETE FROM " + getNomTable() + " WHERE " + where;
-            using (DbCommand stmt = cDb.CreateCommand())
+            using (DbCommand stmt = UtilDB.CreateCommand(cDb))
             {
                 stmt.CommandText = sqlQry;
                 return stmt.ExecuteNonQuery();
@@ -710,7 +710,7 @@ namespace ApjCore.Bean
         public int deleteToTableGroupe(DbConnection cDb)
         {
             string sqlQry = "DELETE FROM " + getNomTable() + " WHERE " + CGenUtil.makeWhere(this);
-            using (DbCommand stmt = cDb.CreateCommand())
+            using (DbCommand stmt = UtilDB.CreateCommand(cDb))
             {
                 stmt.CommandText = sqlQry;
                 return stmt.ExecuteNonQuery();
@@ -771,7 +771,7 @@ namespace ApjCore.Bean
             }
             sql.Append(" WHERE ").Append(getAttributIDName()).Append(" = ?");
 
-            using (DbCommand stmt = cDb.CreateCommand())
+            using (DbCommand stmt = UtilDB.CreateCommand(cDb))
             {
                 stmt.CommandText = sql.ToString();
                 for (int i = 0; i < fieldlist.Length; i++)
@@ -792,7 +792,7 @@ namespace ApjCore.Bean
         public int updateToTable(string apresSet, DbConnection cDb)
         {
             string sqlQry = "UPDATE " + getNomTable() + " SET " + apresSet;
-            using (DbCommand stmt = cDb.CreateCommand())
+            using (DbCommand stmt = UtilDB.CreateCommand(cDb))
             {
                 stmt.CommandText = sqlQry;
                 int retour = stmt.ExecuteNonQuery();
@@ -844,7 +844,7 @@ namespace ApjCore.Bean
 
         public int updateToTableDirecte(string req, DbConnection c)
         {
-            using (DbCommand command = c.CreateCommand())
+            using (DbCommand command = UtilDB.CreateCommand(c))
             {
                 command.CommandText = req;
                 return command.ExecuteNonQuery();
@@ -853,7 +853,7 @@ namespace ApjCore.Bean
 
         public int executeWithRequete(string requete, DbConnection cDb)
         {
-            using (DbCommand command = cDb.CreateCommand())
+            using (DbCommand command = UtilDB.CreateCommand(cDb))
             {
                 command.CommandText = requete;
                 return command.ExecuteNonQuery();
@@ -915,7 +915,7 @@ namespace ApjCore.Bean
             }
             sql.Append(" ) ");
 
-            using (DbCommand stmt = cDb.CreateCommand())
+            using (DbCommand stmt = UtilDB.CreateCommand(cDb))
             {
                 stmt.CommandText = sql.ToString();
                 for (int i = 0; i < fieldlist.Length; i++)
@@ -1053,7 +1053,7 @@ namespace ApjCore.Bean
                 tableName.Equals("HISTORIQUE", StringComparison.OrdinalIgnoreCase)) return;
             try
             {
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = "INSERT INTO REQUETE_A_ENVOYER (ID,ACTION,TABLECONCERNE,REQUETE,DATY,HEURE,SERVEUR) VALUES ('RQ'||getSeqRequeteAEnvoyer,?,?,?,?,?,null)";
                     addRawParameter(cmd, "INSERT");

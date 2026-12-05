@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 3,
   "targets": {
     "net10.0": {}
   },
@@ -8,29 +8,29 @@
     "net10.0": []
   },
   "packageFolders": {
-    "/home/itu/.nuget/packages/": {}
+    "/home/bryan/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/ApjCore.csproj",
+      "projectUniqueName": "/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/ApjCore.csproj",
       "projectName": "ApjCore",
-      "projectPath": "/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/ApjCore.csproj",
-      "packagesPath": "/home/itu/.nuget/packages/",
-      "outputPath": "/home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/",
+      "projectPath": "/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/ApjCore.csproj",
+      "packagesPath": "/home/bryan/.nuget/packages/",
+      "outputPath": "/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/home/itu/.nuget/NuGet/NuGet.Config"
+        "/home/bryan/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
+        "/usr/lib/dotnet/library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net10.0": {
-          "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {}
         }
@@ -45,11 +45,10 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "10.0.100"
     },
     "frameworks": {
       "net10.0": {
-        "framework": "net10.0",
         "targetAlias": "net10.0",
         "imports": [
           "net461",
@@ -67,7 +66,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/home/itu/.dotnet/sdk/10.0.404/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/10.0.115/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

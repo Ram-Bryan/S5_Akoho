@@ -15,7 +15,7 @@ namespace ApjCore.Bean
     ///  - ResultSet -> DbDataReader ;
     ///  - java.lang.reflect.Field -> PropertyInfo.
     ///
-    /// La pagination utilise la syntaxe PostgreSQL (LIMIT/OFFSET) au lieu de ROWNUM.
+    /// La pagination reprend la syntaxe Oracle du framework Java (ROWNUM).
     /// </summary>
     public abstract class GenUtil
     {
@@ -198,7 +198,7 @@ namespace ApjCore.Bean
             {
                 c = new UtilDB().GetConn();
                 string sql = "SELECT * FROM " + getNomTable() + " WHERE " + nomColonne + " like ?";
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = sql;
                     AddParameter(cmd, type, valeur, 1);
@@ -224,7 +224,7 @@ namespace ApjCore.Bean
             string nomColonne = champ[numChamp - 1].getNomColonne();
             string type = champ[numChamp - 1].getTypeColonne();
             string param = "SELECT * FROM " + getNomTable() + " WHERE " + nomColonne + " like ?";
-            using (DbCommand cmd = c.CreateCommand())
+            using (DbCommand cmd = UtilDB.CreateCommand(c))
             {
                 cmd.CommandText = param;
                 AddParameter(cmd, type, valeur, 1);
@@ -263,7 +263,7 @@ namespace ApjCore.Bean
                 string nomColonne = champ[numChamp - 1].getNomColonne();
                 string type = champ[numChamp - 1].getTypeColonne();
                 string param = "SELECT * FROM " + getNomTable() + " WHERE " + nomColonne + " <= ? and " + nomColonne + " >= ?";
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = param;
                     AddParameter(cmd, type, valeurSupe(valeur, valeurSup, true), 1);
@@ -306,10 +306,10 @@ namespace ApjCore.Bean
             {
                 int nbParPage = Parametre.getNbParPage();
                 int indiceInf = nbParPage * (numPage - 1);
-                string param = "select " + getListeChampPage() + " from " + getNomTable()
+                string param = "select * from (select apj_page.*, rownum apj_rn from (select " + getListeChampPage() + " from " + getNomTable()
                                + " where " + makeWhere(numChamp, valeur)
                                + makeWhereIntervalle(numChampDaty, daty) + " " + apresWhere
-                               + " limit " + nbParPage + " offset " + indiceInf;
+                               + ") apj_page where rownum <= " + (indiceInf + nbParPage) + ") where apj_rn > " + indiceInf;
                 using (DbCommand cmd = preparerStatement(param, numChamp, valeur, c))
                 using (DbDataReader rs = cmd.ExecuteReader())
                 {
@@ -584,7 +584,7 @@ namespace ApjCore.Bean
 
         public DbCommand preparerStatement(string param, int[] numChamp, object[] valeur, DbConnection c)
         {
-            DbCommand st = c.CreateCommand();
+            DbCommand st = UtilDB.CreateCommand(c);
             st.CommandText = param;
             int k = 0;
             for (int j = 0; j < valeur.Length; j++)

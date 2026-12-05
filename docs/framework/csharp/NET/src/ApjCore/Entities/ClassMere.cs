@@ -8,10 +8,12 @@ namespace ApjCore.Bean
     /// <summary>
     /// Portage de bean.ClassMere : entité maîtresse avec filles typées (id/idfille/mere).
     /// </summary>
-    public abstract class ClassMere : ClassUser
+    public abstract class ClassMere : ClassEtat
     {
         private ClassFille[] fille;
         private Champ[] champsFille;
+        private string liaisonFille;
+        private string nomClasseFille;
 
         public ClassMere()
         {
@@ -20,12 +22,30 @@ namespace ApjCore.Bean
 
         public virtual string getNomTableFille() { return null; }
 
+        public string getNomClasseFille() { return nomClasseFille; }
+        public void setNomClasseFille(string nomClasseFille) { this.nomClasseFille = nomClasseFille; }
+        public string getLiaisonFille() { return liaisonFille; }
+        public void setLiaisonFille(string liaisonFille) { this.liaisonFille = liaisonFille; }
+
         public ClassFille[] getFille() { return fille; }
-        public void setFille(ClassFille[] fille) { this.fille = fille; }
+        public void setFille(ClassFille[] fille)
+        {
+            this.fille = null;
+            if (fille == null) return;
+            List<ClassFille> nouvelles = new List<ClassFille>();
+            foreach (ClassFille item in fille)
+            {
+                if (item == null) continue;
+                item.setLiaisonMere(liaisonFille);
+                item.setMere(this);
+                nouvelles.Add(item);
+            }
+            this.fille = nouvelles.ToArray();
+        }
 
         public void setFille(List<ClassFille> liste)
         {
-            fille = liste == null ? null : liste.ToArray();
+            setFille(liste == null ? null : liste.ToArray());
         }
 
         public override string[] getMotCles()
@@ -87,18 +107,16 @@ namespace ApjCore.Bean
 
         public virtual ClassFille[] getFille(string nomTable, DbConnection c, string apresWhere)
         {
-            if (string.IsNullOrEmpty(nomTable))
-            {
-                return null;
-            }
             try
             {
                 ClassFille modele = (ClassFille)Activator.CreateInstance(getTypeFille());
-                modele.setNomTable(nomTable);
+                if (!string.IsNullOrEmpty(nomTable)) modele.setNomTableSelect(nomTable);
+                modele.setLiaisonMere(liaisonFille);
                 modele.setMere(getTuppleID());
                 object[] res = CGenUtil.rechercher(modele, null, null, c, " " + apresWhere);
                 ClassFille[] filles = (ClassFille[])Array.CreateInstance(getTypeFille(), res.Length);
                 Array.Copy(res, filles, res.Length);
+                setFille(filles);
                 return filles;
             }
             catch (Exception e)
@@ -110,14 +128,11 @@ namespace ApjCore.Bean
 
         public virtual ClassFille[] getFilles(string nomTable, DbConnection c, string apresWhere)
         {
-            if (string.IsNullOrEmpty(nomTable))
-            {
-                return null;
-            }
             try
             {
                 ClassFille modele = (ClassFille)Activator.CreateInstance(getTypeFille());
-                modele.setNomTable(nomTable);
+                if (!string.IsNullOrEmpty(nomTable)) modele.setNomTableSelect(nomTable);
+                modele.setLiaisonMere(liaisonFille);
                 modele.setMere(getTuppleID());
                 object[] res = CGenUtil.rechercher(modele, null, null, c, " " + apresWhere);
                 ClassFille[] filles = (ClassFille[])Array.CreateInstance(getTypeFille(), res.Length);
@@ -133,27 +148,37 @@ namespace ApjCore.Bean
 
         protected virtual Type getTypeFille()
         {
+            if (!string.IsNullOrEmpty(nomClasseFille))
+            {
+                Type type = Type.GetType(nomClasseFille, false);
+                if (type != null && typeof(ClassFille).IsAssignableFrom(type)) return type;
+                foreach (System.Reflection.Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    type = assembly.GetType(nomClasseFille, false);
+                    if (type != null && typeof(ClassFille).IsAssignableFrom(type)) return type;
+                }
+            }
             return typeof(ClassFilleImplementation);
+        }
+
+        public override ClassMAPTable createObject(string user, DbConnection c)
+        {
+            ClassMAPTable resultat = base.createObject(user, c);
+            if (fille == null) return resultat;
+            foreach (ClassFille item in fille)
+            {
+                if (item == null) continue;
+                item.setLiaisonMere(liaisonFille);
+                item.setMere(this);
+                item.setMere(getTuppleID());
+                item.createObject(user, c);
+            }
+            return resultat;
         }
 
         public override ClassMAPTable[] createObject(DbConnection c)
         {
-            try
-            {
-                if (fille != null)
-                {
-                    foreach (ClassFille f in fille)
-                    {
-                        f.setMere(getTuppleID());
-                        f.createObject(c);
-                    }
-                }
-                return base.createObject(c);
-            }
-            catch (Exception e)
-            {
-                throw new Exception("Erreur création objet : " + e.Message, e);
-            }
+            return new ClassMAPTable[] { createObject((string)null, c) };
         }
 
         public override ClassMAPTable[] createObjectBatch(DbConnection c)
@@ -164,7 +189,9 @@ namespace ApjCore.Bean
                 {
                     foreach (ClassFille f in fille)
                     {
-                        f.setMere(getTuppleID());
+                        if (f == null) continue;
+                        f.setLiaisonMere(liaisonFille);
+                        f.setMere(this);
                     }
                 }
                 return base.createObjectBatch(c);

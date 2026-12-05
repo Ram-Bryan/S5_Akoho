@@ -9,3 +9,15 @@
 /home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/refint/ApjCore.dll
 /home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/ApjCore.pdb
 /home/itu/itu/study/Tahina/S5/projet-standard - Copie/.NET/src/ApjCore/obj/Debug/net10.0/ref/ApjCore.dll
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/bin/Debug/net10.0/ApjCore.deps.json
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/bin/Debug/net10.0/ApjCore.dll
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/bin/Debug/net10.0/ApjCore.pdb
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net10.0/ApjCore.GeneratedMSBuildEditorConfig.editorconfig
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net10.0/ApjCore.AssemblyInfoInputs.cache
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net10.0/ApjCore.AssemblyInfo.cs
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net10.0/ApjCore.csproj.CoreCompileInputs.cache
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net10.0/ApjCore.sourcelink.json
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net10.0/ApjCore.dll
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net10.0/refint/ApjCore.dll
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net10.0/ApjCore.pdb
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/Debug/net10.0/ref/ApjCore.dll

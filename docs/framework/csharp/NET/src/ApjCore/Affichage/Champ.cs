@@ -1,0 +1,108 @@
+using System;
+using System.Globalization;
+using System.Net;
+using System.Text;
+
+namespace ApjCore.Affichage
+{
+    public class Champ
+    {
+        private string nom;
+        private string libelle;
+        private string valeur;
+        private string defaut;
+        private string type = "text";
+        private string css = "form-control";
+        private string autre = string.Empty;
+        private string acClasseMapping;
+        private string acValeur;
+        private string acNomTable;
+        private string acAWhere;
+        private string champRetour;
+        private string champRetourMapping;
+        private bool visible = true;
+        private bool obligatoire;
+
+        public Champ() { }
+        public Champ(string nom) { this.nom = nom; libelle = nom; }
+        public Champ(string nom, string libelle) { this.nom = nom; this.libelle = libelle; }
+
+        public string getNom() { return nom; }
+        public void setNom(string value) { nom = value; }
+        public string getLibelle() { return libelle; }
+        public void setLibelle(string value) { libelle = value; }
+        public string getValeur() { return valeur ?? defaut ?? string.Empty; }
+        public void setValeur(string value) { valeur = value; }
+        public string getDefaut() { return defaut; }
+        public void setDefaut(string value) { defaut = value; }
+        public string getType() { return type; }
+        public void setType(string value) { type = string.IsNullOrEmpty(value) ? "text" : value; }
+        public string getCss() { return css; }
+        public void setCss(string value) { css = value; }
+        public string getAutre() { return autre; }
+        public void setAutre(string value) { autre = value ?? string.Empty; }
+        public void setPageAppelComplete(string classeMapping, string valeur, string nomTable)
+        {
+            acClasseMapping = classeMapping;
+            acValeur = valeur;
+            acNomTable = nomTable;
+        }
+        public void setPageAppelComplete(string classeMapping, string valeur, string nomTable, string champRetour, string champRetourMapping)
+        {
+            setPageAppelComplete(classeMapping, valeur, nomTable);
+            this.champRetour = champRetour;
+            this.champRetourMapping = champRetourMapping;
+        }
+        public void setPageAppelCompleteAWhere(string classeMapping, string valeur, string nomTable, string champRetour, string champRetourMapping, string aWhere)
+        {
+            setPageAppelComplete(classeMapping, valeur, nomTable, champRetour, champRetourMapping);
+            acAWhere = aWhere;
+        }
+        public bool getVisible() { return visible; }
+        public void setVisible(bool value) { visible = value; }
+        public static void setVisible(Champ[] fields, bool value)
+        {
+            if (fields == null) return;
+            foreach (Champ field in fields)
+                if (field != null) field.setVisible(value);
+        }
+        public bool getObligatoire() { return obligatoire; }
+        public void setObligatoire(bool value) { obligatoire = value; }
+
+        public virtual void makeHtml() { }
+
+        public virtual string getHtmlInsert()
+        {
+            string value = WebUtility.HtmlEncode(getValeur());
+            string name = WebUtility.HtmlEncode(nom ?? string.Empty);
+            if (!visible)
+                return "<input type='hidden' name='" + name + "' value='" + value + "' />";
+
+            string inputType = type;
+            if (inputType != "date" && inputType != "number" && inputType != "email" && inputType != "password" && inputType != "hidden")
+                inputType = "text";
+            string required = obligatoire ? " required" : string.Empty;
+            string autocomplete = string.IsNullOrEmpty(acClasseMapping) ? string.Empty
+                : " autocomplete='off' data-ac-classe='" + WebUtility.HtmlEncode(acClasseMapping)
+                    + "' data-ac-valeur='" + WebUtility.HtmlEncode(acValeur ?? string.Empty)
+                    + "' data-ac-table='" + WebUtility.HtmlEncode(acNomTable ?? string.Empty)
+                    + "' data-ac-where='" + WebUtility.HtmlEncode(acAWhere ?? string.Empty)
+                    + "' data-champ-retour='" + WebUtility.HtmlEncode(champRetour ?? string.Empty)
+                    + "' data-champ-retour-mapping='" + WebUtility.HtmlEncode(champRetourMapping ?? string.Empty) + "'";
+            return "<div class='mb-3'><label class='form-label' for='" + name + "'>"
+                + WebUtility.HtmlEncode(libelle ?? nom ?? string.Empty) + "</label><input class='"
+                + WebUtility.HtmlEncode(css ?? string.Empty) + "' id='" + name + "' name='" + name
+                + "' type='" + inputType + "' value='" + value + "'" + required + autocomplete + " " + autre + " /></div>";
+        }
+
+        public string getHtmlTableauInsert(int ligne)
+        {
+            string value = WebUtility.HtmlEncode(getValeur());
+            string name = WebUtility.HtmlEncode(nom ?? string.Empty);
+            if (!visible) return "<input type='hidden' name='" + name + "' value='" + value + "' />";
+            string inputType = type == "number" || type == "date" ? type : "text";
+            return "<input class='" + WebUtility.HtmlEncode(css ?? string.Empty) + "' name='" + name
+                + "' type='" + inputType + "' value='" + value + "' " + autre + " />";
+        }
+    }
+}

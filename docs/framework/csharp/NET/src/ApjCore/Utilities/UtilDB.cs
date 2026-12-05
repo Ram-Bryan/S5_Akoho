@@ -3,6 +3,7 @@ using System.Data;
 using System.Data.Common;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using ApjCore.Abstractions;
 
 namespace ApjCore.Utilitaire
@@ -13,8 +14,8 @@ namespace ApjCore.Utilitaire
     /// Différences assumées par rapport à Java EE :
     ///  - pas de JNDI : la connexion est créée par une factory injectée, par
     ///    DbProviderFactories, ou par chargement réflexif du provider ;
-    ///  - PostgreSQL est le SGBD cible du projet (Npgsql) ;
-    ///  - Oracle reste supporté si le provider Oracle.ManagedDataAccess est présent.
+    ///  - Oracle est le SGBD cible du projet (Oracle.ManagedDataAccess.Core) ;
+    ///  - d'autres providers ADO.NET peuvent être fournis par la factory applicative.
     /// </summary>
     public class UtilDB
     {
@@ -30,6 +31,8 @@ namespace ApjCore.Utilitaire
 
         /// <summary>Injection dédiée à GetConnFinance().</summary>
         public static Func<DbConnection> FinanceConnectionFactory { get; set; }
+
+        private static readonly ConditionalWeakTable<DbConnection, DbTransaction> ActiveTransactions = new ConditionalWeakTable<DbConnection, DbTransaction>();
 
         private DbConnection conn;
 
@@ -59,6 +62,7 @@ namespace ApjCore.Utilitaire
                 string driver = properties.GetProperty("apj.connection.driver", "oracle.jdbc.driver.OracleDriver");
                 string url = properties.GetProperty("apj.connection.url");
                 conn = ConnectionProxy.Register(CreateConnection(driver, url, user, passWOracle));
+                if (conn.State != ConnectionState.Open) conn.Open();
                 SetDefaulteDateFormat(conn);
             }
             catch (Exception ex)
@@ -107,14 +111,16 @@ namespace ApjCore.Utilitaire
                     string user = properties.GetProperty("apj.connection.user");
                     string password = properties.GetProperty("apj.connection.password");
                     connection = CreateConnection(driver, url, user, password);
-                    SetDefaulteDateFormat(connection);
                 }
             }
             catch (Exception ex)
             {
                 Console.WriteLine("Erreur etablissement connection : " + ex.Message);
             }
-            return ConnectionProxy.Register(connection);
+            if (connection != null && connection.State != ConnectionState.Open) connection.Open();
+            conn = ConnectionProxy.Register(connection);
+            if (conn != null && string.IsNullOrEmpty(properties.GetProperty("apj.datasource"))) SetDefaulteDateFormat(conn);
+            return conn;
         }
 
         public DbConnection GetConnFinance()
@@ -123,14 +129,18 @@ namespace ApjCore.Utilitaire
             {
                 if (FinanceConnectionFactory != null)
                 {
-                    return ConnectionProxy.Register(FinanceConnectionFactory());
+                    conn = ConnectionProxy.Register(FinanceConnectionFactory());
+                    if (conn != null && conn.State != ConnectionState.Open) conn.Open();
+                    return conn;
                 }
 
                 string driver = properties.GetProperty("apj.finance.connection.driver", "oracle.jdbc.driver.OracleDriver");
                 string url = properties.GetProperty("apj.finance.connection.url", "jdbc:oracle:thin:@192.168.88.18:1521:orcl");
                 string user = properties.GetProperty("apj.finance.connection.user", "financemax");
                 string password = properties.GetProperty("apj.finance.connection.password", "financemax");
-                return ConnectionProxy.Register(CreateConnection(driver, url, user, password));
+                conn = ConnectionProxy.Register(CreateConnection(driver, url, user, password));
+                if (conn.State != ConnectionState.Open) conn.Open();
+                return conn;
             }
             catch (Exception ex)
             {
@@ -175,25 +185,37 @@ namespace ApjCore.Utilitaire
 
         public void commitON()
         {
-            try
-            {
-                if (conn != null)
-                {
-                    conn.Close();
-                    // En ADO.NET, le mode auto-commit est le comportement par défaut :
-                    // on ne peut pas "réactiver" une transaction après commit.
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(" ** Erreur commit on: " + ex.Message);
-            }
+            CompleteTransaction(true);
         }
 
         public void commitOFF()
         {
-            // En ADO.NET, la transaction est explicite : BeginTransaction().
-            // On conserve la méthode pour fidélité de l'API.
+            if (conn == null) return;
+            if (conn.State != ConnectionState.Open) conn.Open();
+            if (!ActiveTransactions.TryGetValue(conn, out _))
+                ActiveTransactions.Add(conn, conn.BeginTransaction());
+        }
+
+        public static DbCommand CreateCommand(DbConnection connection)
+        {
+            DbCommand command = connection.CreateCommand();
+            if (ActiveTransactions.TryGetValue(connection, out DbTransaction transaction))
+                command.Transaction = transaction;
+            return command;
+        }
+
+        private void CompleteTransaction(bool commit)
+        {
+            if (conn == null || !ActiveTransactions.TryGetValue(conn, out DbTransaction transaction)) return;
+            try
+            {
+                if (commit) transaction.Commit(); else transaction.Rollback();
+            }
+            finally
+            {
+                ActiveTransactions.Remove(conn);
+                transaction.Dispose();
+            }
         }
 
         public void close_connection()
@@ -202,6 +224,7 @@ namespace ApjCore.Utilitaire
             {
                 if (conn != null)
                 {
+                    CompleteTransaction(false);
                     ConnectionProxy.Unregister(conn);
                     conn.Close();
                 }
@@ -214,34 +237,12 @@ namespace ApjCore.Utilitaire
 
         public void valider()
         {
-            try
-            {
-                // Les transactions .NET sont portées par DbTransaction.
-                // Compatibilité : si la connexion est déjà en transaction implicite, rien à faire.
-                if (conn != null && conn.State == ConnectionState.Closed)
-                {
-                    conn.Open();
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine(ex.Message);
-            }
+            CompleteTransaction(true);
         }
 
         public void annuler()
         {
-            try
-            {
-                if (conn != null && conn.State == ConnectionState.Open)
-                {
-                    // Sans DbTransaction explicite, rien à annuler.
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine(ex.Message);
-            }
+            CompleteTransaction(false);
         }
 
         public static DbConnection CreateConnection(string driver, string url, string user, string password)

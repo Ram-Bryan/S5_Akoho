@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
+using ApjCore.Constante;
 using ApjCore.Utilitaire;
 
 namespace ApjCore.Bean
@@ -9,6 +10,8 @@ namespace ApjCore.Bean
     public abstract class ClassFille : ClassUser
     {
         private ClassMere mere;
+        private string liaisonMere;
+        private string nomClasseMere;
         protected string idfille;
 
         public ClassFille()
@@ -20,45 +23,55 @@ namespace ApjCore.Bean
 
         public ClassMere getMere() { return mere; }
         public void setMere(ClassMere mere) { this.mere = mere; }
+        public string getLiaisonMere() { return liaisonMere; }
+        public void setLiaisonMere(string liaisonMere) { this.liaisonMere = liaisonMere; }
+        public string getNomClasseMere() { return nomClasseMere; }
+        public void setNomClasseMere(string nomClasseMere) { this.nomClasseMere = nomClasseMere; }
 
         public void setMere(string idmere)
         {
-            setValChamp("mere", idmere);
+            setValChamp(string.IsNullOrEmpty(liaisonMere) ? "mere" : liaisonMere, idmere);
         }
 
         public string getIdfille() { return idfille; }
         public void setIdfille(string idfille) { this.idfille = idfille; }
 
-        public virtual void findMere(string nomTable, DbConnection c)
+        public virtual ClassMere findMere(string nomTable, DbConnection c)
         {
-            if (string.IsNullOrEmpty(nomTable))
-            {
-                return;
-            }
+            ClassMere modele = (ClassMere)Activator.CreateInstance(getTypeMere());
+            if (!string.IsNullOrEmpty(nomTable)) modele.setNomTable(nomTable);
+            object mereValue = CGenUtil.getValeurFieldByMethod(this, liaisonMere);
+            if (mereValue == null) return null;
+
             try
             {
-                object mereValue = CGenUtil.getValeurFieldByMethod(this, "mere");
-                if (mereValue == null)
-                {
-                    return;
-                }
-                ClassMere modele = (ClassMere)Activator.CreateInstance(getTypeMere());
-                modele.setNomTable(nomTable);
                 CGenUtil.setValChamp(modele, modele.getFieldByName(modele.getAttributIDName()), mereValue.ToString());
                 object[] res = CGenUtil.rechercher(modele, null, null, c, "");
                 if (res.Length > 0)
                 {
                     mere = (ClassMere)res[0];
+                    return mere;
                 }
+                return null;
             }
             catch (Exception e)
             {
-                Console.Error.WriteLine(e.Message);
+                throw new Exception(e.Message, e);
             }
         }
 
         protected virtual Type getTypeMere()
         {
+            if (!string.IsNullOrEmpty(nomClasseMere))
+            {
+                Type type = Type.GetType(nomClasseMere, false);
+                if (type != null && typeof(ClassMere).IsAssignableFrom(type)) return type;
+                foreach (System.Reflection.Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    type = assembly.GetType(nomClasseMere, false);
+                    if (type != null && typeof(ClassMere).IsAssignableFrom(type)) return type;
+                }
+            }
             return typeof(ClassMereImplementation);
         }
 
@@ -73,15 +86,15 @@ namespace ApjCore.Bean
             return result.ToArray();
         }
 
-        public override ClassMAPTable[] createObject(DbConnection c)
+        public override ClassMAPTable createObject(string u, DbConnection c)
         {
             try
             {
                 if (mere != null)
                 {
-                    setValChamp("mere", mere.getTuppleID());
+                    setMere(mere.getTuppleID());
                 }
-                return base.createObject(c);
+                return base.createObject(u, c);
             }
             catch (Exception e)
             {
@@ -89,20 +102,23 @@ namespace ApjCore.Bean
             }
         }
 
+        public override ClassMAPTable[] createObject(DbConnection c)
+        {
+            return new ClassMAPTable[] { createObject((string)null, c) };
+        }
+
         public override ClassMAPTable[] createObjectBatch(DbConnection c)
         {
-            try
-            {
-                if (mere != null)
-                {
-                    setValChamp("mere", mere.getTuppleID());
-                }
-                return base.createObjectBatch(c);
-            }
-            catch (Exception e)
-            {
-                throw new Exception("Erreur création objet fils (batch) : " + e.Message, e);
-            }
+            return createObject(c);
+        }
+
+        public override void controlerDelete(DbConnection c) { controlerUpdate(c); }
+
+        public override void controlerUpdate(DbConnection c)
+        {
+            ClassMere m = findMere(null, c);
+            if (m != null && m.getEtat() >= ConstanteEtat.getEtatValider())
+                throw new Exception("Objet mere deja valide");
         }
     }
 

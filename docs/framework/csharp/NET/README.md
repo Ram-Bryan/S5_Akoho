@@ -3,10 +3,11 @@
 Portage du cœur des JAR `apj-core.jar` (197 classes) et `apj-core2.jar`
 (98 classes) vers **.NET 10 LTS / C# 14**.
 
-Le périmètre est le **socle P0 uniquement** : les classes de base, les
-utilitaires, l'historique, la configuration et les exceptions. Les entités
-métier (`arbiochem-ejb`), les couches web/JSP, JasperReports, Apache POI,
-l'envoi de mail, les QR codes et les EJB Java EE ne sont **pas** portés ici.
+Le périmètre couvre les classes de base, les utilitaires, l'historique, la
+configuration, les exceptions et le noyau d'affichage CRUD (champs, formulaires,
+listes, recherche, saisie multiple et fiche). Les entités métier
+(`arbiochem-ejb`), les contrôleurs web/JSP, JasperReports, Apache POI, l'envoi
+de mail, les QR codes et les EJB Java EE ne sont **pas** portés ici.
 
 ## Cible et conventions
 
@@ -21,18 +22,19 @@ l'envoi de mail, les QR codes et les EJB Java EE ne sont **pas** portés ici.
 
 ## Build
 
-Le SDK n'est pas dans le `PATH` :
+Depuis le répertoire `docs/framework/csharp/NET` :
 
 ```bash
-/home/itu/.dotnet/dotnet build .NET/ApjCore.sln
+dotnet build ApjCore.sln
 ```
 
-Aucun package NuGet n'est requis. Le provider PostgreSQL est résolu à
-l'exécution par `UtilDB` :
+Aucun provider n'est référencé en dur par le projet. La base cible est Oracle;
+`Oracle.ManagedDataAccess.Core` doit être disponible à l'exécution, ou une
+factory de connexion peut être injectée dans `UtilDB` :
 
 1. `UtilDB.ConnectionFactory` (injection applicative) ;
-2. `DbProviderFactories` (`Npgsql`) ;
-3. chargement réflexif de `Npgsql.NpgsqlConnection`.
+2. `DbProviderFactories` pour le provider Oracle configuré ;
+3. chargement réflexif de `Oracle.ManagedDataAccess.Client.OracleConnection`.
 
 ## Arborescence
 
@@ -42,7 +44,7 @@ l'exécution par `UtilDB` :
   Directory.Build.props
   src/ApjCore/
     Abstractions/     interfaces de découplage (utilisateur, config, log)
-    Affichage/        enum partagé (DashboardGraphType)
+    Affichage/        champs, formulaires et pages CRUD (recherche, saisie, fiche)
     Configuration/    CynthiaConf, Parametre, Table, ClasseEtFiche, Config
     Constants/        ConstanteEtat, ConstanteAffichage, ConstanteDashboard
     Entities/         socle bean.* (ClassMAPTable, CGenUtil, GenUtil, …)
@@ -58,7 +60,7 @@ l'exécution par `UtilDB` :
 
 ## État d'avancement
 
-### Porté (111 fichiers)
+### Porté
 
 - **Abstractions** : `IApjContracts` (`ICurrentUser`, `IUserEjb`,
   `IUserEjbBean`, `IApjConfiguration`, `IApjLogger`).
@@ -86,6 +88,9 @@ l'exécution par `UtilDB` :
   `ConstanteComptabilite`, `ConstanteRecette`, `ConstanteUser`.
 - **Constants** : `ConstanteEtat` (fusion des deux variantes),
   `ConstanteAffichage`, `ConstanteDashboard`.
+- **Affichage CRUD** : `Champ`, `Liste`, `ListeChamp`, `Formulaire`, `Page`,
+  `PageInsert`, `PageInsertMultiple`, `PageRecherche`, `PageConsulte`,
+  `TableauRecherche`.
 - **Configuration** : `CynthiaConf`, `Parametre`, `Table`, `ClasseEtFiche`,
   `Config`.
 - **Autres** : `Evenement`, `Lecture`, `Notification`, `NotificationLibelle`,
@@ -126,9 +131,9 @@ des entités métier.
 - **Dates** : `java.sql.Date`/`java.util.Date` → `DateTime?` (fidélité Java 8).
 - **Base de données** : `Connection` → `DbConnection`, `PreparedStatement` →
   `DbCommand` + `DbParameter`, `ResultSet` → `DbDataReader`.
-- **Pagination** : syntaxe PostgreSQL `LIMIT/OFFSET` (au lieu de `ROWNUM`).
-- **Métadonnées colonnes** : `DbConnection.GetSchema("Columns")` avec repli
-  `information_schema.columns` (au lieu de `USER_TAB_COLUMNS`).
+- **Pagination** : syntaxe Oracle `ROWNUM`, comme dans le framework Java.
+- **Métadonnées colonnes** : schéma du `DbDataReader` Oracle, équivalent aux
+  métadonnées de colonnes utilisées par le framework Java.
 - **`LibelleAffichage`** : émulée par `LibelleAffichageAttribute` (utilisable
   comme `[LibelleAffichage("…")]`).
 - **Enums Java** : traduits en `enum` C# + méthodes d'extension
@@ -151,8 +156,10 @@ des entités métier.
 
 ## Prochaines étapes
 
-1. Ajouter une couche `ApjCore.EFCore`/`Npgsql` optionnelle (hors P0).
-2. Porter les utilitaires à dépendance externe au fur et à mesure
+1. Ajouter les entités Cinema et le service applicatif CRUD au-dessus du cœur.
+2. Terminer les `.cshtml` Cinema et leurs contrôleurs ASP.NET Core.
+3. Vérifier les accès Oracle avec le provider `Oracle.ManagedDataAccess.Core`.
+4. Porter les utilitaires à dépendance externe au fur et à mesure
    (POI, mail, servlet) ou via des abstractions.
-3. Écrire des tests de non-régression sur `CGenUtil`, `GenUtil`, `Utilitaire`
+5. Écrire des tests de non-régression sur `CGenUtil`, `GenUtil`, `Utilitaire`
    et `ClassMAPTable` (CRUD, historique, sommes, pagination).

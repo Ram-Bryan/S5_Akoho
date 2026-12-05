@@ -10,8 +10,7 @@ namespace ApjCore.Bean
     /// Portage de bean.Table : description des colonnes d'une table.
     ///
     /// Java interrogeait USER_TAB_COLUMNS (Oracle). Le portage utilise
-    /// DbConnection.GetSchema("Columns"), portable PostgreSQL / Oracle,
-    /// avec repli sur information_schema.columns.
+    /// DbConnection.GetSchema("Columns"), avec repli sur USER_TAB_COLUMNS Oracle.
     /// </summary>
     public class Table
     {
@@ -76,7 +75,7 @@ namespace ApjCore.Bean
             List<Champ> v = new List<Champ>();
             try
             {
-                DataTable columns = c.GetSchema("Columns", new string[] { null, null, nomTable });
+                DataTable columns = c.GetSchema("Columns", new string[] { null, null, nomTable == null ? null : nomTable.ToUpperInvariant() });
                 foreach (DataRow row in columns.Rows)
                 {
                     string colName = GetString(row, "COLUMN_NAME");
@@ -99,11 +98,14 @@ namespace ApjCore.Bean
             {
                 try
                 {
-                    using (DbCommand cmd = c.CreateCommand())
+                    using (DbCommand cmd = UtilDB.CreateCommand(c))
                     {
-                        cmd.CommandText = "SELECT column_name, data_type, character_maximum_length, numeric_precision "
-                                          + "FROM information_schema.columns WHERE upper(table_name) = upper('"
-                                          + nomTable + "') ORDER BY ordinal_position";
+                        cmd.CommandText = "SELECT COLUMN_NAME, DATA_TYPE, DATA_LENGTH, DATA_PRECISION "
+                                          + "FROM USER_TAB_COLUMNS WHERE TABLE_NAME = :tableName ORDER BY COLUMN_ID";
+                        DbParameter parameter = cmd.CreateParameter();
+                        parameter.ParameterName = "tableName";
+                        parameter.Value = nomTable == null ? string.Empty : nomTable.ToUpperInvariant();
+                        cmd.Parameters.Add(parameter);
                         using (DbDataReader rs = cmd.ExecuteReader())
                         {
                             while (rs.Read())
@@ -123,7 +125,7 @@ namespace ApjCore.Bean
                 }
                 catch (Exception s)
                 {
-                    Console.Error.WriteLine("findInfoTable (information_schema) " + getNomTable() + " : " + s.Message);
+                    Console.Error.WriteLine("findInfoTable (USER_TAB_COLUMNS) " + getNomTable() + " : " + s.Message);
                 }
             }
 

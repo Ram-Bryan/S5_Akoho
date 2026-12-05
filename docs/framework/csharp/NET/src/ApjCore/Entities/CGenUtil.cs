@@ -201,7 +201,7 @@ namespace ApjCore.Bean
                     comande.Append(val == null ? " null " : "'" + val + "'");
                 }
                 comande.Append(")");
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = comande.ToString();
                     cmd.ExecuteNonQuery();
@@ -778,7 +778,7 @@ namespace ApjCore.Bean
                 {
                     Console.WriteLine("Requete select rechercher : " + comandeInterne);
                 }
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = comandeInterne;
                     dr = cmd.ExecuteReader();
@@ -824,7 +824,7 @@ namespace ApjCore.Bean
                     c = new UtilDB().GetConn();
                     ifconnnull = true;
                 }
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = req;
                     using (DbDataReader dr = cmd.ExecuteReader())
@@ -864,7 +864,7 @@ namespace ApjCore.Bean
                     c = new UtilDB().GetConn();
                     ifconnnull = true;
                 }
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = requete;
                     using (DbDataReader dr = cmd.ExecuteReader())
@@ -898,7 +898,7 @@ namespace ApjCore.Bean
                     c = new UtilDB().GetConn();
                     ifconnnull = true;
                 }
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = requete;
                     object val = cmd.ExecuteScalar();
@@ -946,7 +946,7 @@ namespace ApjCore.Bean
                 }
                 string req = "select * from " + e.getNomTableSelect()
                              + " where " + makeWherePrecis(e, c) + makeWhereIntervalle(colInt, valInt) + " " + apresWhere;
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = req;
                     using (DbDataReader dr = cmd.ExecuteReader())
@@ -977,7 +977,7 @@ namespace ApjCore.Bean
                 string req = "select * from " + e.getNomTableSelect()
                              + " where " + makeWhere(e, c) + makeWhereIntervalle(colInt, valInt)
                              + makeOr(colOr, valOr) + " " + apresWhere;
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = req;
                     using (DbDataReader dr = cmd.ExecuteReader())
@@ -1002,7 +1002,7 @@ namespace ApjCore.Bean
 
         public static void executeReq(string req, DbConnection c)
         {
-            using (DbCommand cmd = c.CreateCommand())
+            using (DbCommand cmd = UtilDB.CreateCommand(c))
             {
                 cmd.CommandText = req;
                 cmd.ExecuteNonQuery();
@@ -1029,21 +1029,28 @@ namespace ApjCore.Bean
 
         public static double[] calculSommeNombreGroupe(string selectInterne, string[] nomColSomme, DbConnection c)
         {
-            if (nomColSomme == null || nomColSomme.Length == 0)
-            {
-                return initialiserColSomme(null);
-            }
             double[] retour = initialiserColSomme(nomColSomme);
             try
             {
+                if (nomColSomme == null || nomColSomme.Length == 0)
+                {
+                    using (DbCommand countCommand = UtilDB.CreateCommand(c))
+                    {
+                        countCommand.CommandText = "select count(*) from (" + selectInterne + ") x";
+                        object count = countCommand.ExecuteScalar();
+                        retour[0] = Convert.ToDouble(count, Utilitaire.Utilitaire.INVARIANT);
+                    }
+                    return retour;
+                }
                 StringBuilder req = new StringBuilder("select ");
                 for (int i = 0; i < nomColSomme.Length; i++)
                 {
                     if (i > 0) req.Append(",");
                     req.Append("sum(").Append(nomColSomme[i]).Append("), count(").Append(nomColSomme[i]).Append(")");
                 }
+                req.Append(", count(*)");
                 req.Append(" from (").Append(selectInterne).Append(") x");
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = req.ToString();
                     using (DbDataReader dr = cmd.ExecuteReader())
@@ -1053,8 +1060,10 @@ namespace ApjCore.Bean
                             for (int i = 0; i < nomColSomme.Length; i++)
                             {
                                 retour[i] = dr.IsDBNull(2 * i) ? 0.0 : Convert.ToDouble(dr.GetValue(2 * i), Utilitaire.Utilitaire.INVARIANT);
-                                retour[nomColSomme.Length] += dr.IsDBNull(2 * i + 1) ? 0.0 : Convert.ToDouble(dr.GetValue(2 * i + 1), Utilitaire.Utilitaire.INVARIANT);
                             }
+                            retour[nomColSomme.Length] = dr.IsDBNull(2 * nomColSomme.Length)
+                                ? 0.0
+                                : Convert.ToDouble(dr.GetValue(2 * nomColSomme.Length), Utilitaire.Utilitaire.INVARIANT);
                         }
                     }
                 }
@@ -1114,11 +1123,11 @@ namespace ApjCore.Bean
                     ifconnnull = true;
                 }
                 int start = (numPage - 1) * nbPage;
-                string req = "select * from " + e.getNomTableSelect()
+                string req = "select * from (select apj_page.*, rownum apj_rn from (select * from " + e.getNomTableSelect()
                              + " where " + makeWhere(e, c) + makeWhereIntervalle(colInt, valInt) + " " + apresWhere
-                             + " limit " + nbPage + " offset " + start;
+                             + ") apj_page where rownum <= " + (start + nbPage) + ") where apj_rn > " + start;
                 object[] resultat;
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = req;
                     using (DbDataReader dr = cmd.ExecuteReader())
@@ -1171,10 +1180,11 @@ namespace ApjCore.Bean
                     ifconnnull = true;
                 }
                 int start = (numPage - 1) * nbPage;
-                string req = "select * from (" + requete + ") x where " + makeWhere(e, c) + " " + apresWhere
-                             + " limit " + nbPage + " offset " + start;
+                string req = "select * from (select apj_page.*, rownum apj_rn from (select * from (" + requete
+                             + ") x where " + makeWhere(e, c) + " " + apresWhere
+                             + ") apj_page where rownum <= " + (start + nbPage) + ") where apj_rn > " + start;
                 object[] resultat;
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = req;
                     using (DbDataReader dr = cmd.ExecuteReader())
@@ -1240,12 +1250,12 @@ namespace ApjCore.Bean
                 string colonnes = getListeChampGroupeSomme(groupe, sommeGroupe);
                 string groupBy = groupe == null ? "" : string.Join(",", groupe);
                 int start = (numPage - 1) * nppa;
-                string req = "select " + colonnes + " from " + e.getNomTableSelect()
+                string req = "select * from (select apj_page.*, rownum apj_rn from (select " + colonnes + " from " + e.getNomTableSelect()
                              + " where " + makeWhere(e, c) + makeWhereIntervalle(colInt, valInt) + " " + apresWhere
                              + " group by " + groupBy + " " + ordre
-                             + " limit " + nppa + " offset " + start;
+                             + ") apj_page where rownum <= " + (start + nppa) + ") where apj_rn > " + start;
                 object[] resultat;
-                using (DbCommand cmd = c.CreateCommand())
+                using (DbCommand cmd = UtilDB.CreateCommand(c))
                 {
                     cmd.CommandText = req;
                     using (DbDataReader dr = cmd.ExecuteReader())
