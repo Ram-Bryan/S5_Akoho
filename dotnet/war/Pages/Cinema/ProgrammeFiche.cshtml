@@ -1,30 +1,83 @@
 @page "/cinema/programme/programme-fiche"
 @{
-    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
     CinemaProgramme o = new CinemaProgramme();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche programme");
+    string id = pc.getBase().getTuppleID();
+
     pc.getChampByName("id")?.setLibelle("Id");
     pc.getChampByName("idsalle")?.setLibelle("Salle");
-    pc.getChampByName("datedebut")?.setLibelle("Date");
+    pc.getChampByName("datedebut")?.setLibelle("Date début");
     pc.getChampByName("heuredebut")?.setLibelle("Heure début");
     pc.getChampByName("prix")?.setLibelle("Prix (Ar)");
-    pc.getChampByName("etat")?.setLibelle("État");
+    pc.getChampByName("etat")?.setLibelle("&Eacute;tat");
     pc.getChampByName("iduser")?.setVisible(false);
-    pc.setOrdre(new[] { "id", "idsalle", "datedebut", "heuredebut", "prix", "etat" });
+    pc.setOrdre(new string[] { "id", "idsalle", "datedebut", "heuredebut", "prix", "etat" });
 
-    CinemaDetailProgrammeLib detail = new CinemaDetailProgrammeLib();
-    detail.setIdprogramme(pc.getBase().getTuppleID());
-    string[] libEntete = new[]{"id","filmlib","filmeduree","rang"};
-    PageRecherche pr = new PageRecherche(detail, request, Array.Empty<string>(), Array.Empty<string>(), 4, libEntete, libEntete.Length);
-    pr.setTitre("Films programmés");
-    pr.setLien(string.Empty);
-    pr.setApres("/cinema/programme/programme-fiche");
-    pr.creerObjetPage(libEntete,null);
-    pr.getTableau().setLibelleAffiche(new[]{"Id","Film","Durée","Rang"});
+    string pageRetour = "cinema/programme/programme-liste.jsp";
+    string pageActuel = "cinema/programme/programme-fiche.jsp";
+    string pageModif = "cinema/programme/programme-saisie.jsp&acte=update";
+    string classe = "cinema.CinemaProgramme";
+
+    Dictionary<string, string> map = new Dictionary<string, string>();
+    map["inc/programme-films"] = string.Empty;
+    map["inc/programme-historique-prix"] = string.Empty;
+    string tab = CinemaRequest.Get(request, "tab");
+    if (string.IsNullOrEmpty(tab)) tab = "inc/programme-films";
+    if (map.ContainsKey(tab)) map[tab] = "active";
+    else map["inc/programme-films"] = "active";
 }
-<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
-@Html.Raw(pc.getHtml())
-<h2>Films programmés</h2>
-@Html.Raw(pr.getTableau().getHtml())
-<a class="button button-primary" href="/cinema/programme/programme-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>
+<div class="content-wrapper">
+    <h1 class="box-title">
+        <a href="?but=@pageRetour"><i class="fa fa-angle-left"></i></a>
+        @pc.getTitre()
+    </h1>
+    <div class="row m-0">
+        <div class="col-md-3"></div>
+        <div class="col-md-6">
+            <div class="box-fiche"><div class="box"><div class="box-body">
+                @Html.Raw(pc.getHtml())
+                <br />
+                <div class="box-footer">
+                    <a class="btn btn-danger pull-left"
+                       href="?but=apresTarif.jsp&id=@id&acte=delete&bute=@pageRetour&classe=@classe">Supprimer</a>
+                    @if (((CinemaProgramme)pc.getBase()).getEtat() < ApjCore.Constante.ConstanteEtat.getEtatValider())
+                    {
+                        <a class="btn btn-secondary pull-right"
+                           href="?but=@pageModif&id=@id"
+                           style="margin-right:10px">Modifier</a>
+                        <a class="btn btn-primary pull-right"
+                           href="?but=apresTarif.jsp&acte=valider&classe=@classe&nomtable=cinema_programme&bute=@pageActuel&id=@id"
+                           style="margin-right:10px">Viser</a>
+                    }
+                </div>
+                <br />
+            </div></div></div>
+        </div>
+    </div>
+    <div class="row m-0">
+        <div class="col-md-12 nopadding">
+            <div class="nav-tabs-custom">
+                <ul class="nav nav-tabs">
+                    <li class="@map["inc/programme-films"]">
+                        <a href="?but=@pageActuel&id=@id&tab=inc/programme-films">Films</a>
+                    </li>
+                    <li class="@map["inc/programme-historique-prix"]">
+                        <a href="?but=@pageActuel&id=@id&tab=inc/programme-historique-prix">Historique prix</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    @if (tab == "inc/programme-historique-prix")
+                    {
+                        @await Html.PartialAsync("~/Pages/Cinema/ProgrammeHistoriquePrix.cshtml")
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("~/Pages/Cinema/ProgrammeFilms.cshtml")
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,23 +1,36 @@
 @page "/cinema/facture/facture-liste"
 @{
-    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); 
-    FactureClient o=new FactureClient();
-    string[] c=new[]{"id","idclient","idreservationcinema","daty","etat"};
-    PageRecherche pr=new PageRecherche(o,req,new[]{"id","idclient","idreservationcinema","daty"},new[]{"daty"},4,c,c.Length);
-    pr.setTitre("Liste des factures"); 
-    pr.setLien(string.Empty); 
-    pr.setApres("/cinema/facture/facture-liste"); 
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    FactureClient o = new FactureClient();
+    string[] listeCrt = { "id", "idclient", "idreservationcinema", "daty" };
+    string[] listeInt = { "daty" };
+    string[] libEntete = { "id", "idclient", "idreservationcinema", "daty", "etat" };
+    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
+    pr.setTitre("Liste des factures");
+    pr.setLien(string.Empty);
+    pr.setApres("cinema/facture/facture-liste.jsp");
+
     pr.getFormu().getChamp("id")?.setLibelle("Id");
     pr.getFormu().getChamp("idclient")?.setLibelle("Client");
     pr.getFormu().getChamp("idreservationcinema")?.setLibelle("Réservation");
     pr.getFormu().getChamp("daty1")?.setLibelle("Date min");
     pr.getFormu().getChamp("daty2")?.setLibelle("Date max");
-    pr.creerObjetPage(c,null); 
-    pr.getTableau().setLien(new[]{"/cinema/facture/facture-fiche"}); 
-    pr.getTableau().setColonneLien(new[]{"id"}); 
-    pr.getTableau().setAttLien(new[]{"id"}); 
-    pr.getTableau().setLibelleAffiche(new[]{"Numéro","Client","Réservation","Date","État"});
+
+    pr.creerObjetPage(libEntete, null);
+
+    pr.getTableau().setLien(new string[] { "?but=cinema/facture/facture-fiche.jsp" });
+    pr.getTableau().setColonneLien(new string[] { "id" });
+    pr.getTableau().setAttLien(new string[] { "id" });
+    pr.getTableau().setLibelleAffiche(new string[] { "Numéro", "Client", "Réservation", "Date", "État" });
 }
-<h1>@pr.getTitre()</h1>
-@Html.Raw(pr.getTableau().getHtml())
-@Html.Raw(pr.getBasPage())
+<div class="content-wrapper">
+    <section class="content-header"><h1>@pr.getTitre()</h1></section>
+    <section class="content">
+        <form action="?but=@pr.getApres()" method="post">
+            @Html.Raw(pr.getFormu().getHtmlEnsemble())
+        </form>
+        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
+        @Html.Raw(pr.getTableau().getHtml())
+        @Html.Raw(pr.getBasPage())
+    </section>
+</div>

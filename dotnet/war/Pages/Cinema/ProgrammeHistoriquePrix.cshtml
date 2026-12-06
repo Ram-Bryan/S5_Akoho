@@ -1,12 +1,20 @@
-@page "/cinema/programme/inc/programme-historique-prix"
 @{
-    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaHistoriquePrixProgramme o = new CinemaHistoriquePrixProgramme();
-    string[] c = new[]{"id","prix","datedebut"};
-    PageRecherche pr = new PageRecherche(o, request, Array.Empty<string>(), Array.Empty<string>(), 3, c, c.Length);
-    pr.setTitre("Historique des prix");
-    pr.setAWhere(" and idprogramme = '" + Request.Query["id"].ToString().Replace("'", "''") + "' ");
-    pr.setApres("/cinema/programme/inc/programme-historique-prix"); pr.creerObjetPage(c,null); pr.getTableau().setLibelleAffiche(new[]{"Id","Prix","Date début"});
+    string idprogramme = Context.Request.Query["id"].ToString();
+    CinemaHistoriquePrixProgramme critere = new CinemaHistoriquePrixProgramme();
+    string[] libEntete = new[] { "id", "prix", "datedebut" };
+    PageRecherche pr = new PageRecherche(critere, CinemaRequest.Merge(Context.Request), Array.Empty<string>(), Array.Empty<string>(), 3, libEntete, libEntete.Length);
+    if (!string.IsNullOrWhiteSpace(idprogramme))
+        pr.setAWhere(" and idprogramme = '" + idprogramme.Replace("'", "''") + "' ");
+    pr.creerObjetPage(libEntete, null);
+    pr.getTableau().setLibelleAffiche(new[] { "Id", "Prix", "Date début" });
 }
-<section class="page-heading"><div><h1>@pr.getTitre()</h1></div></section>
-@Html.Raw(pr.getTableau().getHtml())
+<div class="box-body">
+    @if (pr.getListe() != null && pr.getListe().Length > 0)
+    {
+        @Html.Raw(pr.getTableau().getHtml())
+    }
+    else
+    {
+        <center><h4>Aucun prix enregistré pour ce programme</h4></center>
+    }
+</div>

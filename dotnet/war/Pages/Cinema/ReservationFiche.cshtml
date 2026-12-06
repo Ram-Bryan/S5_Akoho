@@ -1,27 +1,93 @@
 @page "/cinema/reservation/reservation-fiche"
 @{
-    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaReservation o = new CinemaReservation();
-    PageConsulte pc = new PageConsulte(o, request, null);
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    CinemaReservation f = new CinemaReservation();
+    PageConsulte pc = new PageConsulte(f, request, null);
+    string lien = string.Empty;
     pc.setTitre("Fiche réservation");
+    pc.getBase();
+    string id = pc.getBase().getTuppleID();
+
     pc.getChampByName("id")?.setLibelle("Id");
     pc.getChampByName("idclient")?.setLibelle("Client");
-    pc.getChampByName("iddetailprogramme")?.setLibelle("Séance");
-    pc.getChampByName("datereservation")?.setLibelle("Date");
+    pc.getChampByName("iddetailprogramme")?.setLibelle("Film programmé");
+    pc.getChampByName("datereservation")?.setLibelle("Date de réservation");
     pc.getChampByName("idstatutreservation")?.setLibelle("Statut");
+    pc.getChampByName("etat")?.setLibelle("&Eacute;tat");
+    pc.getChampByName("iduser")?.setVisible(false);
 
-    CinemaDetailReservationCpl detail = new CinemaDetailReservationCpl();
-    detail.setIdreservation(pc.getBase().getTuppleID());
-    string[] libEntete = new[]{"id","placelib","sallelib","rangelib","prix"};
-    PageRecherche pr = new PageRecherche(detail, request, new[]{"id"}, Array.Empty<string>(), 4, libEntete, libEntete.Length);
-    pr.setTitre("Détails");
-    pr.setLien(string.Empty);
-    pr.setApres("/cinema/reservation/reservation-fiche");
-    pr.creerObjetPage(libEntete,null);
-    pr.getTableau().setLibelleAffiche(new[]{"Id","Place","Salle","Range","Prix unitaire"});
+    string pageActuel = "cinema/reservation/reservation-fiche.jsp";
+    string pageModif = "cinema/reservation/reservation-saisie.jsp";
+    string pageListe = "cinema/reservation/reservation-liste.jsp";
+    string classe = "cinema.CinemaReservation";
+
+    string tab = Request.Query["tab"].ToString();
+    if (string.IsNullOrWhiteSpace(tab))
+    {
+        tab = "inc/reservation-det";
+    }
+
+    CinemaReservation res = (CinemaReservation)pc.getBase();
+    int etat = res.getEtat();
 }
-<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
-@Html.Raw(pc.getHtml())
-<h2>Détails</h2>
-@Html.Raw(pr.getTableau().getHtml())
-<a class="button button-primary" href="/cinema/reservation/reservation-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>
+
+<div class="content-wrapper">
+    <h1 class="box-title">
+        <a href="?but=@pageListe"><i class="fa fa-angle-left"></i></a>
+        @pc.getTitre()
+    </h1>
+
+    <div class="row m-0">
+        <div class="col-md-3"></div>
+        <div class="col-md-6">
+            <div class="box-fiche">
+                <div class="box">
+                    <div class="box-body">
+                        @Html.Raw(pc.getHtml())
+                        <br />
+                        <div class="box-footer">
+                            @if (etat < 11)
+                            {
+                                @* Bouton PAYER / VALIDER (uniquement si statut = reserve) *@
+                                @if (cinema.ConstanteCinema.STATUTRESERVE.Equals(res.getIdstatutreservation()))
+                                {
+                                    <a class="btn btn-primary pull-right"
+                                       href="?but=apresTarif.jsp&acte=custom&acteDetail=payer&id=@id&bute=@pageActuel&classe=@classe"
+                                       style="margin-right: 10px">
+                                        Payer / Valider
+                                    </a>
+                                    <a class="btn btn-secondary pull-right"
+                                       href="?but=@pageModif&id=@id&acte=update"
+                                       style="margin-right: 10px">Modifier</a>
+                                }
+
+                                @* Bouton SUPPRIMER (uniquement si statut = reserve) *@
+                                @if (cinema.ConstanteCinema.STATUTRESERVE.Equals(res.getIdstatutreservation()))
+                                {
+                                    <a class="btn btn-danger pull-left"
+                                       href="?but=apresTarif.jsp&acte=delete&id=@id&bute=@pageListe&classe=@classe">Supprimer</a>
+                                }
+                            }
+                        </div>
+                        <br />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row m-0">
+        <div class="col-md-12 nopadding">
+            <div class="nav-tabs-custom">
+                <ul class="nav nav-tabs">
+                    <li class="@(tab == "inc/reservation-det" ? "active" : "")">
+                        <a href="?but=@pageActuel&id=@id&tab=inc/reservation-det">Détails</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    @await Html.PartialAsync("~/Pages/Cinema/ReservationDetails.cshtml")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

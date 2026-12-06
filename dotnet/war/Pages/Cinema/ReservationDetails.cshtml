@@ -1,17 +1,35 @@
-@page "/cinema/reservation/inc/reservation-det"
 @{
-    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaDetailReservationCpl o = new CinemaDetailReservationCpl();
-    string[] c = new[]{"id","placelib","rangelib","sallelib","prix"};
-    PageRecherche pr = new PageRecherche(o, request, Array.Empty<string>(), Array.Empty<string>(), 3, c, c.Length);
-    pr.setTitre("Détails de la réservation");
-    pr.setAWhere(" and idreservation='" + Request.Query["id"].ToString().Replace("'", "''") + "' order by placelib");
-    pr.setApres("/cinema/reservation/inc/reservation-det"); pr.creerObjetPage(c,null); pr.getTableau().setLibelleAffiche(new[]{"ID","Place","Range","Salle","Prix (Ar)"});
-    double total = pr.getListe() == null ? 0 : AdminGen.calculSommeDouble(pr.getListe(), "prix");
+    string idreservation = Context.Request.Query["id"].ToString();
+    CinemaDetailReservationCpl critere = new CinemaDetailReservationCpl();
+    critere.setNomTable("cinema_detail_reservation_cpl");
+    string[] libEntete = new[] { "id", "placelib", "rangelib", "sallelib", "prix" };
+    PageRecherche pr = new PageRecherche(critere, CinemaRequest.Merge(Context.Request), Array.Empty<string>(), Array.Empty<string>(), 3, libEntete, libEntete.Length);
+    if (!string.IsNullOrWhiteSpace(idreservation))
+        pr.setAWhere(" and idreservation='" + idreservation.Replace("'", "''") + "' order by placelib");
+    pr.creerObjetPage(libEntete, null);
+    pr.getTableau().setLibelleAffiche(new[] { "ID", "Place", "Range", "Salle", "Prix (Ar)" });
+    ClassMAPTable[] lignes = pr.getListe();
+    double total = lignes == null || lignes.Length == 0 ? 0 : AdminGen.calculSommeDouble(lignes, "prix");
 }
-<section class="page-heading"><div><h1>@pr.getTitre()</h1></div></section>
-@Html.Raw(pr.getTableau().getHtml())
-@if (pr.getListe() != null && pr.getListe().Length > 0)
-{
-    <div class="detail-total"><span>Nombre de places : <b>@pr.getListe().Length</b></span><span>Total à payer : <b>@Utilitaire.formaterAr(total) Ar</b></span></div>
-}
+<div class="box-body">
+    @if (pr.getListe() != null && pr.getListe().Length > 0)
+    {
+        @Html.Raw(pr.getTableau().getHtml())
+        <div class="w-100" style="display: flex; flex-direction: row-reverse;">
+            <table style="width: 30%" class="table">
+                <tr>
+                    <td><b>Nombre de places :</b></td>
+                    <td><b>@pr.getListe().Length</b></td>
+                </tr>
+                <tr>
+                    <td><b>Total &agrave; payer :</b></td>
+                    <td><b>@Utilitaire.formaterAr(total) Ar</b></td>
+                </tr>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div style="text-align: center;"><h4>Aucune place réservée</h4></div>
+    }
+</div>

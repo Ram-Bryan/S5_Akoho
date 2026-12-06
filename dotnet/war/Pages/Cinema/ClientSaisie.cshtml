@@ -1,16 +1,33 @@
 @page "/cinema/client/client-saisie"
 @{
-    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    string mapping = "cinema.CinemaClient";
+    string nomTable = "cinema_client";
+    string apres = "cinema/client/client-fiche.jsp";
+
     CinemaClient o = new CinemaClient();
     PageInsert pi = new PageInsert(o, request);
-    pi.setTitre("Saisie d'un client");
+    pi.setLien(string.Empty);
+    pi.setTitre("Saisie client");
+
     pi.getFormu().getChamp("nom")?.setLibelle("Nom");
+
+    string acte = CinemaRequest.Get(request, "acte");
+    if (acte != null && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
+    {
+        pi.setTitre("Modification client");
+    }
+
     pi.preparerDataFormu();
     pi.getFormu().makeHtmlInsertTabIndex();
 }
-<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
-<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
-    <input type="hidden" name="acte" value="insert" /><input type="hidden" name="classe" value="cinema.CinemaClient" />
-    <input type="hidden" name="bute" value="/cinema/client/client-fiche" />
-    @Html.Raw(pi.getFormu().getHtmlInsert())
-</form>
+<div class="content-wrapper">
+    <h1>@pi.getTitre()</h1>
+    <form action="?but=apresTarif.jsp" method="post" name="@nomTable" id="@nomTable">
+        @Html.Raw(pi.getFormu().getHtmlInsert())
+        <input name="acte" type="hidden" value="insert">
+        <input name="bute" type="hidden" value="@apres">
+        <input name="classe" type="hidden" value="@mapping">
+        <input name="nomtable" type="hidden" value="@nomTable">
+    </form>
+</div>

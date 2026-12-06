@@ -1,11 +1,43 @@
 @page "/cinema/client/client-fiche"
 @{
-    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
     CinemaClient o = new CinemaClient();
     PageConsulte pc = new PageConsulte(o, request, null);
-    pc.setTitre("Fiche client"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("nom")?.setLibelle("Nom");
-    pc.setOrdre(new[] { "id", "nom" });
+    pc.setTitre("Fiche client");
+    string id = pc.getBase().getTuppleID();
+
+    pc.getChampByName("id")?.setLibelle("Id");
+    pc.getChampByName("nom")?.setLibelle("Nom");
+
+    string[] ordre = { "id", "nom" };
+    pc.setOrdre(ordre);
+
+    string pageRetour = "cinema/client/client-liste.jsp";
+    string pageActuel = "cinema/client/client-fiche.jsp";
+    string pageModif = "cinema/client/client-saisie.jsp&acte=update";
+    string pageApresDelete = "cinema/client/client-liste.jsp";
+    string classe = "cinema.CinemaClient";
 }
-<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
-@Html.Raw(pc.getHtml())
-<a class="button button-primary" href="/cinema/client/client-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>
+<div class="content-wrapper">
+    <h1 class="box-title">
+        <a href="?but=@pageRetour"><i class="fa fa-angle-left"></i></a>
+        @pc.getTitre()
+    </h1>
+    <div class="row m-0">
+        <div class="col-md-3"></div>
+        <div class="col-md-6">
+            <div class="box-fiche"><div class="box"><div class="box-body">
+                @Html.Raw(pc.getHtml())
+                <br />
+                <div class="box-footer">
+                    <a class="btn btn-danger pull-left"
+                       href="?but=apresTarif.jsp&id=@id&acte=delete&bute=@pageApresDelete&classe=@classe">Supprimer</a>
+                    <a class="btn btn-secondary pull-right"
+                       href="?but=@pageModif&id=@id"
+                       style="margin-right:10px">Modifier</a>
+                </div>
+                <br />
+            </div></div></div>
+        </div>
+    </div>
+</div>

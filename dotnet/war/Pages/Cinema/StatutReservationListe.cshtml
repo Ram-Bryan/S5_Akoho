@@ -1,3 +1,33 @@
 @page "/cinema/statutReservation/statutReservation-liste"
-@{ var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaStatutReservation o=new CinemaStatutReservation(); string[] c=new[]{"id","libelle"}; PageRecherche pr=new PageRecherche(o,req,c,Array.Empty<string>(),4,c,c.Length); pr.setTitre("Statuts réservation"); pr.setLien(string.Empty); pr.setApres("/cinema/statutReservation/statutReservation-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/statutReservation/statutReservation-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Libellé"}); }
-<h1>@pr.getTitre()</h1>@Html.Raw(pr.getTableau().getHtml())@Html.Raw(pr.getBasPage())
+@{
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    CinemaStatutReservation o = new CinemaStatutReservation();
+    string[] listeCrt = { "id", "libelle" };
+    string[] listeInt = { };
+    string[] libEntete = { "id", "libelle" };
+    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
+    pr.setTitre("Liste des statuts de réservation");
+    pr.setLien(string.Empty);
+    pr.setApres("cinema/statutReservation/statutReservation-liste.jsp");
+
+    pr.getFormu().getChamp("id")?.setLibelle("Id");
+    pr.getFormu().getChamp("libelle")?.setLibelle("Libellé");
+
+    pr.creerObjetPage(libEntete, null);
+
+    pr.getTableau().setLien(new string[] { "?but=cinema/statutReservation/statutReservation-fiche.jsp" });
+    pr.getTableau().setColonneLien(new string[] { "id" });
+    pr.getTableau().setAttLien(new string[] { "id" });
+    pr.getTableau().setLibelleAffiche(new string[] { "Id", "Libellé" });
+}
+<div class="content-wrapper">
+    <section class="content-header"><h1>@pr.getTitre()</h1></section>
+    <section class="content">
+        <form action="?but=@pr.getApres()" method="post">
+            @Html.Raw(pr.getFormu().getHtmlEnsemble())
+        </form>
+        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
+        @Html.Raw(pr.getTableau().getHtml())
+        @Html.Raw(pr.getBasPage())
+    </section>
+</div>

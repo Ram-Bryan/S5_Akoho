@@ -1,3 +1,42 @@
 @page "/cinema/paiement/paiement-liste"
-@{ var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaPaiement o=new CinemaPaiement(); string[] c=new[]{"id","idfacture","daty","montant"}; PageRecherche pr=new PageRecherche(o,req,c,new[]{"daty"},4,c,c.Length); pr.setTitre("Liste des paiements"); pr.setLien(string.Empty); pr.setApres("/cinema/paiement/paiement-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/paiement/paiement-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Facture","Date","Montant"}); }
-<h1>@pr.getTitre()</h1>@Html.Raw(pr.getTableau().getHtml())@Html.Raw(pr.getBasPage())
+@{
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    CinemaPaiement o = new CinemaPaiement();
+    string[] listeCrt = { "id", "idfacture", "daty" };
+    string[] listeInt = { "daty" };
+    string[] libEntete = { "id", "idfacture", "daty", "montant", "idmodepaiement" };
+
+    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 10, libEntete, libEntete.Length);
+    pr.setTitre("Liste des paiements");
+    pr.setLien(string.Empty);
+    pr.setApres("cinema/paiement/paiement-liste.jsp");
+
+    pr.getFormu().getChamp("id")?.setLibelle("Id");
+    pr.getFormu().getChamp("idfacture")?.setLibelle("Facture");
+    pr.getFormu().getChamp("daty1")?.setLibelle("Date min");
+    pr.getFormu().getChamp("daty2")?.setLibelle("Date max");
+
+    pr.creerObjetPage(libEntete, null);
+
+    pr.getFormu().setAnotherButton(
+        "<a class=\"btn-secondary btn-bg-white btn btn-small\" " +
+        "href=\"?but=cinema/paiement/paiement-saisie.jsp\">" +
+        "<i class='material-symbols-rounded'>add</i> Saisie</a>"
+    );
+
+    pr.getTableau().setLien(new string[] { "?but=cinema/paiement/paiement-fiche.jsp" });
+    pr.getTableau().setColonneLien(new string[] { "id" });
+    pr.getTableau().setAttLien(new string[] { "id" });
+    pr.getTableau().setLibelleAffiche(new string[] { "Id", "Facture", "Date", "Montant (Ar)", "Mode de paiement" });
+}
+<div class="content-wrapper">
+    <section class="content-header"><h1>@pr.getTitre()</h1></section>
+    <section class="content">
+        <form action="?but=@pr.getApres()" method="post">
+            @Html.Raw(pr.getFormu().getHtmlEnsemble())
+        </form>
+        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
+        @Html.Raw(pr.getTableau().getHtml())
+        @Html.Raw(pr.getBasPage())
+    </section>
+</div>

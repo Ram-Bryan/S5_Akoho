@@ -1,0 +1,127 @@
+@page "/cinema/salle/ui/salle-saisie-visuelle"
+@{
+    ViewData["Title"] = "Création visuelle d'une Salle";
+    CinemaCategorieRange[] categories = Array.Empty<CinemaCategorieRange>();
+    try
+    {
+        using DbConnection connection = new UtilDB().GetConn();
+        categories = CGenUtil.rechercher(new CinemaCategorieRange(), null, null, connection, string.Empty) as CinemaCategorieRange[]
+            ?? Array.Empty<CinemaCategorieRange>();
+    }
+    catch (Exception exception)
+    {
+        Console.Error.WriteLine("SalleSaisieVisuelle: " + exception.Message);
+    }
+}
+<style>
+    .custom-box-body { padding: 30px 40px !important; }
+    .custom-box-footer { padding: 15px 40px 25px 40px !important; background-color: transparent !important; border-top: 1px solid #f4f4f4; }
+    .range-table th { background-color: #f9fafc; color: #555; text-transform: uppercase; font-size: 12px; letter-spacing: .5px; padding: 12px 15px !important; border-bottom: 2px solid #eaeaea !important; }
+    .range-table td { vertical-align: middle !important; padding: 12px 15px !important; border-top: 1px solid #f0f0f0 !important; }
+    .range-table .form-control { border: 1px solid #ddd; box-shadow: none; border-radius: 4px; height: 38px; }
+    .range-table .form-control:focus { border-color: #3c8dbc; box-shadow: 0 0 5px rgba(60,141,188,.3); }
+    .input-salle-nom { font-size: 18px; height: 45px !important; border: 1px solid #ddd; box-shadow: none; border-radius: 4px; max-width: 400px; }
+    .input-salle-nom:focus { border-color: #3c8dbc; box-shadow: 0 0 5px rgba(60,141,188,.3); }
+</style>
+
+<div class="content-wrapper">
+    <h1 class="box-title" style="margin-bottom: 20px;">
+        <a href="?but=cinema/salle/salle-saisie.jsp"><i class="fa fa-angle-left"></i></a>
+        Création visuelle d'une Salle
+    </h1>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-primary" style="border-top-color: #3c8dbc;">
+                <form action="?but=cinema/salle/ui/apresSalleVisuelle.jsp" method="post" id="salleForm">
+                    <div class="box-body custom-box-body">
+                        <div class="form-group" style="margin-bottom: 40px;">
+                            <label style="font-weight: 600; margin-bottom: 8px; display: block;">Nom de la Salle</label>
+                            <input type="text" name="libelle" class="form-control input-salle-nom" required placeholder="Ex: Salle 1">
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover range-table" id="rangesTable" style="margin-bottom: 20px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 25%;">Nom de la Range (ex: A)</th>
+                                        <th style="width: 35%;">Catégorie</th>
+                                        <th style="width: 20%;">Nombre de places</th>
+                                        <th style="width: 20%; text-align: center;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <div class="text-center" style="margin-top: 15px;">
+                            <button type="button" class="btn btn-success btn-flat" onclick="ajouterLigne()" style="border-radius: 20px; padding: 8px 25px;">
+                                <i class="fa fa-plus"></i> Ajouter une Range
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="box-footer custom-box-footer">
+                        <button type="submit" class="btn btn-primary btn-flat pull-right" style="padding: 8px 25px;">
+                            <i class="fa fa-save"></i> Enregistrer la Salle
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<select id="categorieOptions" style="display: none;">
+    @foreach (CinemaCategorieRange categorie in categories)
+    {
+        <option value="@categorie.getId()">@categorie.getLibelle()</option>
+    }
+</select>
+
+<script>
+    let optionsCat = `<option value="">-- Sélectionner une catégorie --</option>` + document.getElementById('categorieOptions').innerHTML;
+
+    function ajouterLigne() {
+        let tbody = document.querySelector('#rangesTable tbody');
+        let tr = document.createElement('tr');
+
+        tr.innerHTML = `
+            <td>
+                <input type="text" data-field="nomrange" class="form-control" required placeholder="Ex: A">
+            </td>
+            <td>
+                <select data-field="idcategorie" class="form-control" required>
+                    \${optionsCat}
+                </select>
+            </td>
+            <td>
+                <input type="number" data-field="nbplaces" class="form-control" min="1" value="5" required>
+            </td>
+            <td class="text-center">
+                <button type="button" class="btn btn-danger btn-sm" onclick="supprimerLigne(this)" title="Supprimer">
+                    <i class="fa fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        renumeroter();
+    }
+
+    function supprimerLigne(btn) {
+        btn.closest('tr').remove();
+        renumeroter();
+    }
+
+    function renumeroter() {
+        let tbody = document.querySelector('#rangesTable tbody');
+        let rows = tbody.querySelectorAll('tr');
+        rows.forEach((tr, index) => {
+            tr.querySelector('[data-field="nomrange"]').name = 'nomrange_' + index;
+            tr.querySelector('[data-field="idcategorie"]').name = 'idcategorie_' + index;
+            tr.querySelector('[data-field="nbplaces"]').name = 'nbplaces_' + index;
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => ajouterLigne());
+</script>

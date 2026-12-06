@@ -1,9 +1,44 @@
 @page "/cinema/client/client-liste"
 @{
-    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaClient o=new CinemaClient(); string[] c=new[]{"id","nom"}; PageRecherche pr=new PageRecherche(o,req,c,Array.Empty<string>(),4,c,c.Length); pr.setTitre("Liste des clients"); pr.setLien(string.Empty); pr.setApres("/cinema/client/client-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/client/client-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Nom"}); }
-<h1>@pr.getTitre()</h1>
-<form class="search-bar" method="get" action="/cinema/client/client-liste">
-    @Html.Raw(pr.getFormu().getHtmlEnsemble())
-</form>
-@Html.Raw(pr.getTableau().getHtml())
-@Html.Raw(pr.getBasPage())
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    CinemaClient o = new CinemaClient();
+    string[] listeCrt = { "id", "nom" };
+    string[] listeInt = { };
+    string[] libEntete = { "id", "nom" };
+    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
+    pr.setTitre("Liste des clients");
+    pr.setLien(string.Empty);
+    pr.setApres("cinema/client/client-liste.jsp");
+
+    pr.getFormu().getChamp("id")?.setLibelle("Id");
+    pr.getFormu().getChamp("nom")?.setLibelle("Nom");
+
+    pr.creerObjetPage(libEntete, null);
+
+    pr.getFormu().setAnotherButton(
+        "<a class=\"btn-secondary btn-bg-white btn btn-small\" " +
+        "href=\"?but=cinema/client/client-saisie.jsp\">" +
+        "<i class='material-symbols-rounded'>add</i> Saisie</a>"
+    );
+
+    string[] lienTableau = { "?but=cinema/client/client-fiche.jsp" };
+    string[] colonneLien = { "id" };
+    string[] attributLien = { "id" };
+    pr.getTableau().setLien(lienTableau);
+    pr.getTableau().setColonneLien(colonneLien);
+    pr.getTableau().setAttLien(attributLien);
+
+    string[] libEnteteAffiche = { "Id", "Nom" };
+    pr.getTableau().setLibelleAffiche(libEnteteAffiche);
+}
+<div class="content-wrapper">
+    <section class="content-header"><h1>@pr.getTitre()</h1></section>
+    <section class="content">
+        <form action="?but=cinema/client/client-liste.jsp" method="post">
+            @Html.Raw(pr.getFormu().getHtmlEnsemble())
+        </form>
+        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
+        @Html.Raw(pr.getTableau().getHtml())
+        @Html.Raw(pr.getBasPage())
+    </section>
+</div>

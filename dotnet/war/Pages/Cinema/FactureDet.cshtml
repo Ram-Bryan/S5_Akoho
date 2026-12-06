@@ -1,0 +1,30 @@
+@{
+    string idfacture = Context.Request.Query["id"].ToString();
+    FactureClientDetails critere = new FactureClientDetails();
+    string[] libEntete = new[] { "id", "idfactureclient", "qte", "pu" };
+    PageRecherche pr = new PageRecherche(critere, CinemaRequest.Merge(Context.Request), Array.Empty<string>(), Array.Empty<string>(), 3, libEntete, libEntete.Length);
+    if (!string.IsNullOrWhiteSpace(idfacture))
+        pr.setAWhere(" and idfactureclient = '" + idfacture.Replace("'", "''") + "' ");
+    pr.creerObjetPage(libEntete, null);
+    pr.getTableau().setLibelleAffiche(new[] { "ID", "Facture", "Quantité", "Prix Unitaire" });
+    ClassMAPTable[] lignes = pr.getListe();
+    double total = lignes == null || lignes.Length == 0 ? 0 : AdminGen.calculSommeDouble(lignes, "pu");
+}
+<div class="box-body">
+    @if (pr.getListe() != null && pr.getListe().Length > 0)
+    {
+        @Html.Raw(pr.getTableau().getHtml())
+        <div class="w-100" style="display: flex; flex-direction: row-reverse;">
+            <table style="width: 30%" class="table">
+                <tr>
+                    <td><b>Total :</b></td>
+                    <td><b>@Utilitaire.formaterAr(total) Ar</b></td>
+                </tr>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div style="text-align: center;"><h4>Aucun détail pour cette facture</h4></div>
+    }
+</div>

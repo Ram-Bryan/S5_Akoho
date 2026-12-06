@@ -1,17 +1,23 @@
-@page "/cinema/salle/inc/salle-ranges"
 @{
-    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaRange o = new CinemaRange();
-    string[] c = new[]{"id","libelle","idcategorierange"};
-    PageRecherche pr = new PageRecherche(o, request, Array.Empty<string>(), Array.Empty<string>(), 4, c, c.Length);
-    pr.setTitre("Ranges de la salle");
-    pr.setAWhere(" and idsalle = '" + Request.Query["id"].ToString().Replace("'", "''") + "' ");
-    pr.setApres("/cinema/salle/inc/salle-ranges");
-    pr.creerObjetPage(c,null);
-    pr.getTableau().setLien(new[]{"/cinema/range/range-fiche"});
-    pr.getTableau().setColonneLien(new[]{"id"});
-    pr.getTableau().setAttLien(new[]{"id"});
-    pr.getTableau().setLibelleAffiche(new[]{"Id","Libellé","Catégorie"});
+    string idsalle = Context.Request.Query["id"].ToString();
+    CinemaRange critere = new CinemaRange();
+    string[] libEntete = new[] { "id", "libelle", "idcategorierange" };
+    PageRecherche pr = new PageRecherche(critere, CinemaRequest.Merge(Context.Request), Array.Empty<string>(), Array.Empty<string>(), 4, libEntete, libEntete.Length);
+    if (!string.IsNullOrWhiteSpace(idsalle))
+        pr.setAWhere(" and idsalle = '" + idsalle.Replace("'", "''") + "' ");
+    pr.creerObjetPage(libEntete, null);
+    pr.getTableau().setLien(new[] { "?but=cinema/range/range-fiche.jsp" });
+    pr.getTableau().setColonneLien(new[] { "id" });
+    pr.getTableau().setAttLien(new[] { "id" });
+    pr.getTableau().setLibelleAffiche(new[] { "Id", "Libellé", "Catégorie" });
 }
-<section class="page-heading"><div><h1>@pr.getTitre()</h1></div></section>
-@Html.Raw(pr.getTableau().getHtml())
+<div class="box-body">
+    @if (pr.getListe() != null && pr.getListe().Length > 0)
+    {
+        @Html.Raw(pr.getTableau().getHtml())
+    }
+    else
+    {
+        <center><h4>Aucune range pour cette salle</h4></center>
+    }
+</div>

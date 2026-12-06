@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyDescriptionAttribute("Portage .NET du coeur du framework APJ (apj-core.jar / apj-core2.jar).")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d0cf20c18298e84902c6dc989a3a376e340f6a50")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6cf823108622f82d58655eff7ea551de7aab50ed")]
 [assembly: System.Reflection.AssemblyProductAttribute("ApjCore")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ApjCore")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

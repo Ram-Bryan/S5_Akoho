@@ -1,9 +1,49 @@
 @page "/cinema/categorieRange/categorieRange-liste"
 @{
-    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaCategorieRange o=new CinemaCategorieRange(); string[] c=new[]{"id","libelle","prix"}; PageRecherche pr=new PageRecherche(o,req,c,Array.Empty<string>(),4,c,c.Length); pr.setTitre("Catégories de places"); pr.setLien(string.Empty); pr.setApres("/cinema/categorieRange/categorieRange-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/categorieRange/categorieRange-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Libellé","Prix"}); }
-<h1>@pr.getTitre()</h1>
-<form class="search-bar" method="get" action="/cinema/categorieRange/categorieRange-liste">
-    @Html.Raw(pr.getFormu().getHtmlEnsemble())
-</form>
-@Html.Raw(pr.getTableau().getHtml())
-@Html.Raw(pr.getBasPage())
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    CinemaCategorieRange o = new CinemaCategorieRange();
+
+    // On ajoute "prix" aux critères si on veut pouvoir filtrer dessus
+    string[] listeCrt = { "id", "libelle", "prix" };
+    string[] listeInt = { };
+
+    // On ajoute "prix" aux colonnes affichées
+    string[] libEntete = { "id", "libelle", "prix" };
+
+    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
+    pr.setTitre("Liste des catégories de range");
+    pr.setLien(string.Empty);
+    pr.setApres("cinema/categorieRange/categorieRange-liste.jsp");
+
+    pr.getFormu().getChamp("id")?.setLibelle("Id");
+    pr.getFormu().getChamp("libelle")?.setLibelle("Libellé");
+
+    // Comme "prix" est maintenant dans listeCrt, ce getChamp ne retournera plus null
+    pr.getFormu().getChamp("prix")?.setLibelle("Supplément max");
+
+    pr.creerObjetPage(libEntete, null);
+
+    pr.getFormu().setAnotherButton(
+        "<a class=\"btn-secondary btn-bg-white btn btn-small\" " +
+        "href=\"?but=cinema/categorieRange/categorieRange-saisie.jsp\">" +
+        "<i class='material-symbols-rounded'>add</i> Saisie</a>"
+    );
+
+    pr.getTableau().setLien(new string[] { "?but=cinema/categorieRange/categorieRange-fiche.jsp" });
+    pr.getTableau().setColonneLien(new string[] { "id" });
+    pr.getTableau().setAttLien(new string[] { "id" });
+
+    // Libellés d'affichage du tableau
+    pr.getTableau().setLibelleAffiche(new string[] { "Id", "Libellé", "Supplément (Ar)" });
+}
+<div class="content-wrapper">
+    <section class="content-header"><h1>@pr.getTitre()</h1></section>
+    <section class="content">
+        <form action="?but=cinema/categorieRange/categorieRange-liste.jsp" method="post">
+            @Html.Raw(pr.getFormu().getHtmlEnsemble())
+        </form>
+        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
+        @Html.Raw(pr.getTableau().getHtml())
+        @Html.Raw(pr.getBasPage())
+    </section>
+</div>

@@ -1,0 +1,85 @@
+@{
+    string idsalle = Context.Request.Query["id"].ToString();
+    CinemaPlaceLib[] places = Array.Empty<CinemaPlaceLib>();
+    if (!string.IsNullOrWhiteSpace(idsalle))
+    {
+        try
+        {
+            using DbConnection connection = new UtilDB().GetConn();
+            CinemaPlaceLib critere = new CinemaPlaceLib();
+            places = CGenUtil.rechercher(critere, null, null, connection,
+                " AND idsalle = '" + idsalle.Replace("'", "''") + "' ORDER BY rangelib ASC, libelle ASC ") as CinemaPlaceLib[]
+                ?? Array.Empty<CinemaPlaceLib>();
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine("SallePlan: " + exception.Message);
+        }
+    }
+
+    Dictionary<string, List<CinemaPlaceLib>> ranges = new Dictionary<string, List<CinemaPlaceLib>>();
+    foreach (CinemaPlaceLib place in places)
+    {
+        string key = place.getRangelib() ?? "Autre";
+        if (!ranges.TryGetValue(key, out List<CinemaPlaceLib> liste))
+        {
+            liste = new List<CinemaPlaceLib>();
+            ranges[key] = liste;
+        }
+        liste.Add(place);
+    }
+}
+<style>
+    .plan-salle-container { background-color: #f9f9f9; padding: 40px 20px; border-radius: 8px; display: flex; flex-direction: column; align-items: flex-start; font-family: Arial, sans-serif; }
+    .range-row { display: flex; align-items: center; margin-bottom: 12px; }
+    .range-label { width: 120px; text-align: right; font-weight: bold; color: #555; margin-right: 25px; font-size: 14px; }
+    .places-group { display: flex; gap: 8px; }
+    .place-square { width: 38px; height: 38px; border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #fff; font-weight: 600; cursor: pointer; transition: transform .2s, box-shadow .2s; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+    .place-square:hover { transform: scale(1.15); box-shadow: 0 4px 8px rgba(0,0,0,.3); }
+    .place-standard { background-color: #0064a6; }
+    .place-confort { background-color: #28ad00; }
+    .place-vip { background-color: #dd8839; }
+    .place-other { background-color: #777; }
+    .legend-container { margin-top: 50px; display: flex; gap: 30px; padding-top: 20px; border-top: 1px solid #ddd; width: 100%; justify-content: flex-start; }
+    .legend-item { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #555; }
+    .legend-color { width: 20px; height: 20px; border-radius: 4px; }
+</style>
+
+<div class="box-body">
+    <div class="plan-salle-container">
+        @if (string.IsNullOrWhiteSpace(idsalle))
+        {
+            <p>ID Salle manquant</p>
+        }
+        else if (ranges.Count == 0)
+        {
+            <p style="color: #999;">Aucune place trouvée pour cette salle.</p>
+        }
+        else
+        {
+            foreach (KeyValuePair<string, List<CinemaPlaceLib>> entry in ranges)
+            {
+                <div class="range-row">
+                    <div class="range-label">@entry.Key</div>
+                    <div class="places-group">
+                        @foreach (CinemaPlaceLib place in entry.Value)
+                        {
+                            string categorie = (place.getCategorierangelib() ?? string.Empty).ToLowerInvariant();
+                            string colorClass = "place-other";
+                            if (categorie.Contains("standard")) colorClass = "place-standard";
+                            else if (categorie.Contains("confort") || categorie.Contains("premium")) colorClass = "place-confort";
+                            else if (categorie.Contains("vip")) colorClass = "place-vip";
+                            <div class="place-square @colorClass" title="@place.getLibelle() (@place.getCategorierangelib())">@place.getLibelle()</div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+
+        <div class="legend-container">
+            <div class="legend-item"><div class="legend-color place-standard"></div> Standard</div>
+            <div class="legend-item"><div class="legend-color place-confort"></div> Confort</div>
+            <div class="legend-item"><div class="legend-color place-vip"></div> VIP</div>
+        </div>
+    </div>
+</div>

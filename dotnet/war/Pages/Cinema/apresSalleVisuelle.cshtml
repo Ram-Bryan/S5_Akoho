@@ -1,0 +1,72 @@
+@page "/cinema/salle/ui/apresSalleVisuelle"
+@{
+    string error = null;
+    string createdId = null;
+    IDictionary<string, string> form = CinemaRequest.Merge(Request);
+    if (Request.Method == "POST" || form.ContainsKey("libelle"))
+    {
+        UtilDB database = new();
+        try
+        {
+            using DbConnection connection = database.GetConn();
+            if (connection == null) throw new InvalidOperationException("Connexion Oracle indisponible.");
+            database.commitOFF();
+
+            string libelleSalle = CinemaRequest.Get(form, "libelle");
+            CinemaSalle salle = new CinemaSalle();
+            salle.setLibelle(libelleSalle);
+            salle.createObject("0", connection);
+
+            int index = 0;
+            while (form.TryGetValue("nomrange_" + index, out string nomRange))
+            {
+                string idCategorie = CinemaRequest.Get(form, "idcategorie_" + index);
+                string nbPlacesValue = CinemaRequest.Get(form, "nbplaces_" + index);
+
+                if (!string.IsNullOrWhiteSpace(nomRange) && !string.IsNullOrWhiteSpace(nbPlacesValue))
+                {
+                    int nbPlaces = int.Parse(nbPlacesValue);
+
+                    CinemaRange range = new CinemaRange();
+                    range.setLibelle(nomRange);
+                    range.setIdsalle(salle.getId());
+                    range.setIdcategorierange(idCategorie);
+                    range.createObject("0", connection);
+
+                    for (int placeIndex = 1; placeIndex <= nbPlaces; placeIndex++)
+                    {
+                        CinemaPlace place = new CinemaPlace();
+                        place.setLibelle(nomRange + placeIndex);
+                        place.setIdrange(range.getId());
+                        place.createObject("0", connection);
+                    }
+                }
+
+                index++;
+            }
+
+            database.valider();
+            createdId = salle.getId();
+            Response.Redirect("/cinema/salle/salle-fiche?id=" + Uri.EscapeDataString(createdId));
+            return;
+        }
+        catch (Exception exception)
+        {
+            database.annuler();
+            error = exception.Message;
+        }
+    }
+    ViewData["Title"] = "Création visuelle d'une Salle";
+}
+@if (error != null)
+{
+    <script>
+        alert('Erreur lors de la création : @Html.Raw(error.Replace("'", "\\'"))');
+        history.back();
+    </script>
+}
+else
+{
+    <section class="page-heading"><div><h1>Création visuelle d'une Salle</h1></div></section>
+    <div class="notice notice-error" role="alert">Cette page attend la soumission du formulaire de création visuelle d'une salle.</div>
+}

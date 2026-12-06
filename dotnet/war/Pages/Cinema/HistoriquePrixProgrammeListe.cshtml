@@ -1,18 +1,44 @@
 @page "/cinema/historiquePrixProgramme/historiquePrixProgramme-liste"
 @{
-    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); 
-    CinemaHistoriquePrixProgramme o=new CinemaHistoriquePrixProgramme(); 
-    string[] c=new[]{"id","idprogramme","prix","datedebut"}; 
-    PageRecherche pr=new PageRecherche(o,req,c,new[]{"datedebut"},4,c,c.Length); 
-    pr.setTitre("Historique prix programme"); 
-    pr.setLien(string.Empty); 
-    pr.setApres("/cinema/historiquePrixProgramme/historiquePrixProgramme-liste"); 
-    pr.creerObjetPage(c,null); 
-    pr.getTableau().setLien(new[]{"/cinema/historiquePrixProgramme/historiquePrixProgramme-fiche"}); 
-    pr.getTableau().setColonneLien(new[]{"id"}); 
-    pr.getTableau().setAttLien(new[]{"id"}); 
-    pr.getTableau().setLibelleAffiche(new[]{"Id","Programme","Prix","Date"}); 
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    CinemaHistoriquePrixProgramme o = new CinemaHistoriquePrixProgramme();
+    string[] listeCrt = { "id", "idprogramme", "datedebut" };
+    string[] listeInt = { "datedebut" };
+    string[] libEntete = { "id", "idprogramme", "prix", "datedebut" };
+    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
+    pr.setTitre("Historique des prix programmes");
+    pr.setLien(string.Empty);
+    pr.setApres("cinema/historiquePrixProgramme/historiquePrixProgramme-liste.jsp");
+
+    Liste listeProg = new Liste("idprogramme", new CinemaProgramme(), "id", "id");
+    pr.getFormu().changerEnChamp(new Liste[] { listeProg });
+
+    pr.getFormu().getChamp("id")?.setLibelle("Id");
+    pr.getFormu().getChamp("idprogramme")?.setLibelle("Programme");
+    pr.getFormu().getChamp("datedebut1")?.setLibelle("Date min");
+    pr.getFormu().getChamp("datedebut2")?.setLibelle("Date max");
+
+    pr.creerObjetPage(libEntete, null);
+
+    pr.getFormu().setAnotherButton(
+        "<a class=\"btn-secondary btn-bg-white btn btn-small\" " +
+        "href=\"?but=cinema/historiquePrixProgramme/historiquePrixProgramme-saisie.jsp\">" +
+        "<i class='material-symbols-rounded'>add</i> Saisie</a>"
+    );
+
+    pr.getTableau().setLien(new string[] { "?but=cinema/historiquePrixProgramme/historiquePrixProgramme-fiche.jsp" });
+    pr.getTableau().setColonneLien(new string[] { "id" });
+    pr.getTableau().setAttLien(new string[] { "id" });
+    pr.getTableau().setLibelleAffiche(new string[] { "Id", "Programme", "Prix", "Date début" });
 }
-<h1>@pr.getTitre()</h1>
-@Html.Raw(pr.getTableau().getHtml())
-@Html.Raw(pr.getBasPage())
+<div class="content-wrapper">
+    <section class="content-header"><h1>@pr.getTitre()</h1></section>
+    <section class="content">
+        <form action="?but=cinema/historiquePrixProgramme/historiquePrixProgramme-liste.jsp" method="post">
+            @Html.Raw(pr.getFormu().getHtmlEnsemble())
+        </form>
+        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
+        @Html.Raw(pr.getTableau().getHtml())
+        @Html.Raw(pr.getBasPage())
+    </section>
+</div>

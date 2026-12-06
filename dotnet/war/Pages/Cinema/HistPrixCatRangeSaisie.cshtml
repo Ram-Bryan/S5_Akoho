@@ -1,19 +1,41 @@
 @page "/cinema/histPrixCatRange/histPrixCatRange-saisie"
 @{
-    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    string mapping = "cinema.CinemaHistoriquePrixCategorieRange";
+    string nomTable = "cinema_hist_prix_cat_range";
+    string apres = "cinema/histPrixCatRange/histPrixCatRange-fiche.jsp";
+
     CinemaHistoriquePrixCategorieRange o = new CinemaHistoriquePrixCategorieRange();
     PageInsert pi = new PageInsert(o, request);
-    pi.setTitre("Saisie historique prix catégorie");
-    pi.getFormu().getChamp("idcategorierange")?.setLibelle("Catégorie");
-    pi.getFormu().getChamp("prixsupplement")?.setLibelle("Supplément");
+    pi.setLien(string.Empty);
+    pi.setTitre("Saisie historique prix");
+
+    // 1. changerEnChamp AVANT setLibelle
+    Liste listeCatRange = new Liste("idcategorierange", new CinemaCategorieRange(), "libelle", "id");
+    pi.getFormu().changerEnChamp(new Liste[] { listeCatRange });
+
+    // 2. Libellés
+    pi.getFormu().getChamp("idcategorierange")?.setLibelle("Catégorie de range");
+    pi.getFormu().getChamp("prixsupplement")?.setLibelle("Supplément (Ar)");
     pi.getFormu().getChamp("datedebut")?.setLibelle("Date début");
+    pi.getFormu().getChamp("datedebut")?.setDefaut(ApjCore.Utilitaire.Utilitaire.dateDuJour());
+
+    string acte = CinemaRequest.Get(request, "acte");
+    if (!string.IsNullOrEmpty(acte) && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
+    {
+        pi.setTitre("Modification historique prix");
+    }
+
     pi.preparerDataFormu();
     pi.getFormu().makeHtmlInsertTabIndex();
 }
-<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
-<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
-    <input type="hidden" name="acte" value="insert" />
-    <input type="hidden" name="classe" value="cinema.CinemaHistoriquePrixCategorieRange" />
-    <input type="hidden" name="bute" value="/cinema/histPrixCatRange/histPrixCatRange-fiche" />
-    @Html.Raw(pi.getFormu().getHtmlInsert())
-</form>
+<div class="content-wrapper">
+    <h1>@pi.getTitre()</h1>
+    <form action="?but=apresTarif.jsp" method="post" name="@nomTable" id="@nomTable">
+        @Html.Raw(pi.getFormu().getHtmlInsert())
+        <input name="acte" type="hidden" value="insert">
+        <input name="bute" type="hidden" value="@apres">
+        <input name="classe" type="hidden" value="@mapping">
+        <input name="nomtable" type="hidden" value="@nomTable">
+    </form>
+</div>

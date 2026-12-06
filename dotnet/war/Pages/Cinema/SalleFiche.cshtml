@@ -1,11 +1,66 @@
 @page "/cinema/salle/salle-fiche"
 @{
-    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
     CinemaSalle o = new CinemaSalle();
     PageConsulte pc = new PageConsulte(o, request, null);
-    pc.setTitre("Fiche salle"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("libelle")?.setLibelle("Libellé");
+    pc.setTitre("Fiche salle");
+    string id = pc.getBase().getTuppleID();
+
+    pc.getChampByName("id")?.setLibelle("Id");
+    pc.getChampByName("libelle")?.setLibelle("Libellé");
     pc.setOrdre(new[] { "id", "libelle" });
+
+    string pageRetour = "cinema/salle/salle-liste.jsp";
+    string pageActuel = "cinema/salle/salle-fiche.jsp";
+    string pageModif = "cinema/salle/salle-saisie.jsp&acte=update";
+    string classe = "cinema.CinemaSalle";
+
+    string tab = Request.Query["tab"].ToString();
+    if (string.IsNullOrWhiteSpace(tab)) tab = "inc/salle-ranges";
 }
-<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
-@Html.Raw(pc.getHtml())
-<a class="button button-primary" href="/cinema/salle/salle-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>
+<div class="content-wrapper">
+    <h1 class="box-title">
+        <a href="?but=@pageRetour"><i class="fa fa-angle-left"></i></a>
+        @pc.getTitre()
+    </h1>
+    <div class="row m-0">
+        <div class="col-md-3"></div>
+        <div class="col-md-6">
+            <div class="box-fiche"><div class="box"><div class="box-body">
+                @Html.Raw(pc.getHtml())
+                <br />
+                <div class="box-footer">
+                    <a class="btn btn-danger pull-left"
+                       href="?but=apresTarif.jsp&id=@id&acte=delete&bute=@pageRetour&classe=@classe">Supprimer</a>
+                    <a class="btn btn-secondary pull-right"
+                       href="?but=@pageModif&id=@id">Modifier</a>
+                </div>
+                <br />
+            </div></div></div>
+        </div>
+    </div>
+    <div class="row m-0">
+        <div class="col-md-12 nopadding">
+            <div class="nav-tabs-custom">
+                <ul class="nav nav-tabs">
+                    <li class="@(tab == "inc/salle-ranges" ? "active" : "")">
+                        <a href="?but=@pageActuel&id=@id&tab=inc/salle-ranges">Ranges</a>
+                    </li>
+                    <li class="@(tab == "inc/salle-plan" ? "active" : "")">
+                        <a href="?but=@pageActuel&id=@id&tab=inc/salle-plan">Plan Visuel</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    @if (tab == "inc/salle-plan")
+                    {
+                        @await Html.PartialAsync("~/Pages/Cinema/SallePlan.cshtml")
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("~/Pages/Cinema/SalleRanges.cshtml")
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

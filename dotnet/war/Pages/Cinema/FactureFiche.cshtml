@@ -1,9 +1,11 @@
 @page "/cinema/facture/facture-fiche"
 @{
-    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    FactureClient o = new FactureClient();
-    PageConsulte pc = new PageConsulte(o, request, null);
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    FactureClient f = new FactureClient();
+    PageConsulte pc = new PageConsulte(f, request, null);
     pc.setTitre("Fiche facture");
+    string id = pc.getBase().getTuppleID();
+
     pc.getChampByName("id")?.setLibelle("Numéro");
     pc.getChampByName("idclient")?.setLibelle("Client");
     pc.getChampByName("daty")?.setLibelle("Date");
@@ -12,20 +14,45 @@
     pc.getChampByName("tva")?.setLibelle("TVA");
     pc.getChampByName("idreservationcinema")?.setLibelle("Réservation");
     pc.setOrdre(new[] { "id", "idclient", "daty", "designation", "etat", "tva", "idreservationcinema" });
-    FactureClientDetails detail = new FactureClientDetails();
-    string[] detailColumns = new[] { "id", "idfactureclient", "qte", "pu" };
-    PageRecherche details = new PageRecherche(detail, request, Array.Empty<string>(), Array.Empty<string>(), 3, detailColumns, detailColumns.Length);
-    details.setAWhere(" and idfactureclient = '" + pc.getBase().getTuppleID().Replace("'", "''") + "' ");
-    details.creerObjetPage(detailColumns, null);
-    details.getTableau().setLibelleAffiche(new[] { "ID", "Facture", "Quantité", "Prix Unitaire" });
-    double invoiceTotal = details.getListe() == null ? 0 : AdminGen.calculSommeDouble(details.getListe(), "pu");
+
+    string pageActuel = "cinema/facture/facture-fiche.jsp";
+    string pageListe = "cinema/facture/facture-liste.jsp";
+
+    string tab = Request.Query["tab"].ToString();
+    if (string.IsNullOrWhiteSpace(tab)) tab = "inc/facture-det";
 }
-<section class="page-heading"><div><h1>@pc.getTitre()</h1></div></section>
-@Html.Raw(pc.getHtml())
-<h2>Détails</h2>
-@Html.Raw(details.getTableau().getHtml())
-@if (details.getListe() != null && details.getListe().Length > 0)
-{
-    <div class="detail-total"><span>Total :</span><b>@Utilitaire.formaterAr(invoiceTotal) Ar</b></div>
-}
-<a class="button button-primary" href="/cinema/facture/facture-saisie?id=@pc.getBase().getTuppleID()&acte=update">Modifier</a>
+<div class="content-wrapper">
+    <h1 class="box-title">
+        <a href="?but=@pageListe"><i class="fa fa-angle-left"></i></a>
+        @pc.getTitre()
+    </h1>
+
+    <div class="row m-0">
+        <div class="col-md-3"></div>
+        <div class="col-md-6">
+            <div class="box-fiche">
+                <div class="box">
+                    <div class="box-body">
+                        @Html.Raw(pc.getHtml())
+                        <br />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row m-0">
+        <div class="col-md-12 nopadding">
+            <div class="nav-tabs-custom">
+                <ul class="nav nav-tabs">
+                    <li class="@(tab == "inc/facture-det" ? "active" : "")">
+                        <a href="?but=@pageActuel&id=@id&tab=inc/facture-det">Détails</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    @await Html.PartialAsync("~/Pages/Cinema/FactureDet.cshtml")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

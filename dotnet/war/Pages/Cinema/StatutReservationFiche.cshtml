@@ -1,3 +1,30 @@
 @page "/cinema/statutReservation/statutReservation-fiche"
-@{ var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaStatutReservation o=new CinemaStatutReservation(); PageConsulte pc=new PageConsulte(o,req,null); pc.setTitre("Fiche statut réservation"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("libelle")?.setLibelle("Libellé"); pc.setOrdre(new[]{"id","libelle"}); }
-<h1>@pc.getTitre()</h1>@Html.Raw(pc.getHtml())
+@{
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+
+    CinemaStatutReservation o = new CinemaStatutReservation();
+    PageConsulte pc = new PageConsulte(o, request, null);
+    pc.setTitre("Fiche statut de réservation");
+    string id = pc.getBase().getTuppleID();
+
+    pc.getChampByName("id")?.setLibelle("Id");
+    pc.getChampByName("libelle")?.setLibelle("Libellé");
+    pc.setOrdre(new string[] { "id", "libelle" });
+
+    string pageRetour = "cinema/statutReservation/statutReservation-liste.jsp";
+}
+<div class="content-wrapper">
+    <h1 class="box-title">
+        <a href="?but=@pageRetour"><i class="fa fa-angle-left"></i></a>
+        @pc.getTitre()
+    </h1>
+    <div class="row m-0">
+        <div class="col-md-3"></div>
+        <div class="col-md-6">
+            <div class="box-fiche"><div class="box"><div class="box-body">
+                @Html.Raw(pc.getHtml())
+                <br />
+            </div></div></div>
+        </div>
+    </div>
+</div>
