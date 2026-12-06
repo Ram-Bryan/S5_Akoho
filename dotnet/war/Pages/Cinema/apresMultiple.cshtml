@@ -3,42 +3,117 @@
     string error = null;
     if (Request.Method == "POST")
     {
-        var form = await Request.ReadFormAsync();
+        var form = Request.Form.Keys.ToDictionary(key => key, key => Request.Form[key].ToString(), StringComparer.OrdinalIgnoreCase);
+        UtilDB database = new();
         try
         {
-            ClassMere parent = CreateParent(form["entity"].ToString());
-            ClassFille child = CreateChild(form["entity"].ToString());
-            Dictionary<string, string> values = form.Keys.ToDictionary(key => key, key => form[key].ToString(), StringComparer.OrdinalIgnoreCase);
-            int rowCount = int.TryParse(form["nombreLigne"], out int parsed) ? Math.Clamp(parsed, 1, 200) : 10;
-            PageInsertMultiple page = new(parent, child, values, rowCount);
-            parent = (ClassMere)page.getObjectAvecValeur();
-            ClassFille[] children = page.getObjectFilleAvecValeur().Cast<ClassFille>().ToArray();
-
-            UtilDB database = new();
-            using var connection = database.GetConn();
+            using DbConnection connection = database.GetConn();
+            if (connection == null) throw new InvalidOperationException("Connexion Oracle indisponible.");
             database.commitOFF();
-            string operation = form["acte"].ToString();
-            if (operation.Equals("update", StringComparison.OrdinalIgnoreCase))
+
+            string classe = GetForm(form, "classe");
+            string classeFille = GetForm(form, "classefille");
+            string colonneMere = GetForm(form, "colonneMere");
+            string nomtable = GetForm(form, "nomtable");
+            string acte = GetForm(form, "acte");
+            string id = GetForm(form, "id");
+            string bute = GetForm(form, "bute");
+            int nombreLigne = int.TryParse(GetForm(form, "nombreLigne"), out int parsed) ? parsed : 10;
+
+            if (string.IsNullOrWhiteSpace(classe) || string.IsNullOrWhiteSpace(classeFille))
+                throw new InvalidOperationException("Classe mère ou classe fille requise.");
+
+            ClassMere mere = (ClassMere)Activator.CreateInstance(ResolveType(classe));
+            ClassFille fille = (ClassFille)Activator.CreateInstance(ResolveType(classeFille));
+            if (!string.IsNullOrWhiteSpace(nomtable)) fille.setNomTable(nomtable);
+
+            if (string.Equals(acte, "insert", StringComparison.OrdinalIgnoreCase)
+                && !string.IsNullOrWhiteSpace(GetForm(form, mere.getAttributIDName())))
+                acte = "updateInsert";
+
+            if (string.Equals(acte, "insert", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(acte, "insertSansControle", StringComparison.OrdinalIgnoreCase))
             {
-                parent.updateObject("0", connection);
-                foreach (ClassFille row in children)
+                PageInsertMultiple page = new(mere, fille, form, nombreLigne);
+                ClassMere parentValue = (ClassMere)page.getObjectAvecValeur();
+                ClassFille[] childValues = page.getObjectFilleAvecValeurSansControle()
+                    .Cast<ClassFille>().ToArray();
+                foreach (ClassFille child in childValues)
                 {
-                    row.setMere(parent.getTuppleID());
-                    if (string.IsNullOrWhiteSpace(row.getTuppleID())) row.createObject("0", connection);
-                    else row.updateObject("0", connection);
+                    child.setNomTable(nomtable ?? fille.getNomTable());
+                    child.setLiaisonMere(colonneMere);
                 }
+                parentValue.setFille(childValues);
+                ClassMAPTable result = parentValue.createObject("0", connection);
+                id = result.getTuppleID();
+            }
+            else if (string.Equals(acte, "updateInsert", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(acte, "updateSansControle", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(acte, "update", StringComparison.OrdinalIgnoreCase))
+            {
+                PageInsertMultiple page = new(mere, fille, form, nombreLigne);
+                ClassMere parentValue = (ClassMere)page.getObjectAvecValeur();
+                ClassFille[] childValues = page.getObjectFilleAvecValeurSansControle()
+                    .Cast<ClassFille>().ToArray();
+                parentValue.updateObject("0", connection);
+                foreach (ClassFille child in childValues)
+                {
+                    child.setNomTable(nomtable ?? fille.getNomTable());
+                    child.setLiaisonMere(colonneMere);
+                    child.setMere(parentValue.getTuppleID());
+                    if (string.IsNullOrWhiteSpace(child.getTuppleID())) child.createObject("0", connection);
+                    else child.updateObject("0", connection);
+                }
+                id = parentValue.getTuppleID();
+            }
+            else if (string.Equals(acte, "delete", StringComparison.OrdinalIgnoreCase))
+            {
+                mere.setValChamp(mere.getAttributIDName(), id);
+                mere.deleteToTableWithHisto("0", connection);
+            }
+            else if (string.Equals(acte, "insertFille", StringComparison.OrdinalIgnoreCase))
+            {
+                string parentId = GetForm(form, "idMere");
+                if (string.IsNullOrWhiteSpace(parentId)) throw new InvalidOperationException("Id mere not provided");
+                PageInsertMultiple page = new(mere, fille, form, nombreLigne);
+                foreach (ClassFille child in page.getObjectFilleAvecValeur().Cast<ClassFille>())
+                {
+                    child.setNomTable(nomtable ?? fille.getNomTable());
+                    child.setLiaisonMere(colonneMere);
+                    child.setMere(parentId);
+                    child.createObject("0", connection);
+                }
+                id = parentId;
+            }
+            else if (string.Equals(acte, "insertFilleSeul", StringComparison.OrdinalIgnoreCase))
+            {
+                PageInsertMultiple page = new(mere, fille, form, nombreLigne);
+                foreach (ClassFille child in page.getObjectFilleAvecValeur().Cast<ClassFille>())
+                {
+                    child.setNomTable(nomtable ?? fille.getNomTable());
+                    child.createObject("0", connection);
+                }
+            }
+            else if (string.Equals(acte, "valider", StringComparison.OrdinalIgnoreCase))
+            {
+                mere.setValChamp(mere.getAttributIDName(), id);
+                if (mere is ClassEtat state) state.validerObject("0", connection);
+                else throw new InvalidOperationException("La classe mère n'est pas une ClassEtat.");
             }
             else
             {
-                parent.setFille(children);
-                parent.createObject("0", connection);
+                throw new InvalidOperationException("Action apresMultiple non prise en charge: " + acte);
             }
+
             database.valider();
-            Response.Redirect(SafeReturnUrl(form["returnUrl"].ToString()));
+            string returnUrl = TranslateJavaReturnUrl(bute);
+            if (!string.IsNullOrWhiteSpace(id)) returnUrl = AppendQuery(returnUrl, mere.getAttributIDName(), id);
+            Response.Redirect(returnUrl);
             return;
         }
         catch (Exception exception)
         {
+            database.annuler();
             error = exception.Message;
         }
     }
@@ -48,22 +123,38 @@
 <div class="notice notice-error" role="alert">@(error ?? "Cette page attend une action POST provenant d’un formulaire mère-fille.")</div>
 <a class="button button-quiet" href="/">Retour</a>
 @functions {
-    private static ClassMere CreateParent(string entity) => entity switch
+    private static string GetForm(IReadOnlyDictionary<string, string> form, string name)
     {
-        "range" => new CinemaRange(),
-        "programme" => new CinemaProgramme(),
-        "reservation" => new CinemaReservation(),
-        _ => throw new InvalidOperationException("Entité mère-fille non autorisée.")
-    };
+        form.TryGetValue(name, out string value);
+        return value ?? string.Empty;
+    }
 
-    private static ClassFille CreateChild(string entity) => entity switch
+    private static Type ResolveType(string classe)
     {
-        "range" => new CinemaPlace(),
-        "programme" => new CinemaDetailProgramme(),
-        "reservation" => new CinemaDetailReservation(),
-        _ => throw new InvalidOperationException("Entité fille non autorisée.")
-    };
+        Type type = Type.GetType(classe);
+        if (type == null)
+        {
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                type = assembly.GetType(classe, false);
+                if (type != null) break;
+            }
+        }
+        return type ?? throw new InvalidOperationException("Classe inconnue: " + classe);
+    }
 
-    private static string SafeReturnUrl(string value) =>
-        value.StartsWith("/cinema/", StringComparison.Ordinal) ? value : "/";
+    private static string TranslateJavaReturnUrl(string bute)
+    {
+        if (string.IsNullOrWhiteSpace(bute)) return "/";
+        if (bute.StartsWith("/", StringComparison.Ordinal)) return bute;
+        string route = bute.Split('&', 2)[0].Replace(".jsp", string.Empty);
+        return "/" + route.TrimStart('/');
+    }
+
+    private static string AppendQuery(string url, string name, string id)
+    {
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(id)) return url;
+        char separator = url.Contains('?') ? '&' : '?';
+        return url + separator + name + "=" + Uri.EscapeDataString(id);
+    }
 }

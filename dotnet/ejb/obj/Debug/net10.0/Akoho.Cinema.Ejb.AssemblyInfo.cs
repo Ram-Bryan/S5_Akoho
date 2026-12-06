@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Akoho.Cinema.Ejb")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+883b7396dee425fb16b328839b75c5d71ae2b54f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d0cf20c18298e84902c6dc989a3a376e340f6a50")]
 [assembly: System.Reflection.AssemblyProductAttribute("Akoho.Cinema.Ejb")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Akoho.Cinema.Ejb")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

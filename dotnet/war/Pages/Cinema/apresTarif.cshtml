@@ -3,45 +3,112 @@
     string error = null;
     if (Request.Method == "POST")
     {
-        var form = await Request.ReadFormAsync();
-        string acte = form["acte"].ToString();
-        string classe = form["classe"].ToString();
-        string id = form["id"].ToString();
-        string bute = form["bute"].ToString();
-        ClassMAPTable objectToSave = CreateModel(classe);
+        var form = Request.Form.Keys.ToDictionary(key => key, key => Request.Form[key].ToString(), StringComparer.OrdinalIgnoreCase);
+        UtilDB database = new();
         try
         {
-            UtilDB database = new();
-            using var connection = database.GetConn();
+            using DbConnection connection = database.GetConn();
+            if (connection == null) throw new InvalidOperationException("Connexion Oracle indisponible.");
             database.commitOFF();
 
-            if (acte.Equals("delete", StringComparison.OrdinalIgnoreCase))
+            string classe = GetForm(form, "classe");
+            string acte = GetForm(form, "acte");
+            string nomtable = GetForm(form, "nomtable");
+            string id = GetForm(form, "id");
+            string acteDetail = GetForm(form, "acteDetail");
+            string bute = GetForm(form, "bute");
+            if (string.IsNullOrWhiteSpace(classe)) throw new InvalidOperationException("Classe requis.");
+
+            ClassMAPTable model = (ClassMAPTable)Activator.CreateInstance(ResolveType(classe))
+                ?? throw new InvalidOperationException("Impossible d'instancier " + classe);
+
+            if (string.Equals(acte, "insert", StringComparison.OrdinalIgnoreCase)
+                && !string.IsNullOrWhiteSpace(GetForm(form, model.getAttributIDName())))
+                acte = "update";
+
+            if (string.Equals(acte, "insert", StringComparison.OrdinalIgnoreCase))
             {
-                ClassMAPTable existing = objectToSave.getById(id, objectToSave.getNomTable(), connection);
-                if (existing == null) throw new KeyNotFoundException("Enregistrement introuvable.");
-                existing.deleteToTableWithHisto("0", connection);
+                PageInsert page = new(model, form);
+                ClassMAPTable value = page.getObjectAvecValeur();
+                if (!string.IsNullOrWhiteSpace(nomtable)) value.setNomTable(nomtable);
+                value.createObject("0", connection);
+            }
+            else if (string.Equals(acte, "update", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(acte, "updateInsert", StringComparison.OrdinalIgnoreCase))
+            {
+                Page page = new(model, form);
+                ClassMAPTable value = page.getObjectAvecValeur();
+                if (!string.IsNullOrWhiteSpace(nomtable)) value.setNomTable(nomtable);
+                value.updateObject("0", connection);
+                id = value.getTuppleID();
+            }
+            else if (string.Equals(acte, "delete", StringComparison.OrdinalIgnoreCase))
+            {
+                model.setValChamp(model.getAttributIDName(), id);
+                if (!string.IsNullOrWhiteSpace(nomtable)) model.setNomTable(nomtable);
+                model.deleteToTableWithHisto("0", connection);
+            }
+            else if (string.Equals(acte, "deleteFille", StringComparison.OrdinalIgnoreCase))
+            {
+                model.setValChamp(model.getAttributIDName(), id);
+                model.deleteToTableWithHisto("0", connection);
+            }
+            else if (string.Equals(acte, "valider", StringComparison.OrdinalIgnoreCase))
+            {
+                model.setValChamp(model.getAttributIDName(), id);
+                if (!string.IsNullOrWhiteSpace(nomtable)) model.setNomTable(nomtable);
+                if (model is ClassEtat state) model = state.validerObject("0", connection);
+                else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
+                id = model.getTuppleID();
+            }
+            else if (string.Equals(acte, "cloturer", StringComparison.OrdinalIgnoreCase)
+                && model is ClassEtat cloture)
+            {
+                model.setValChamp(model.getAttributIDName(), id);
+                cloture.cloturerObject("0", connection);
+            }
+            else if (string.Equals(acte, "payer", StringComparison.OrdinalIgnoreCase)
+                && model is ClassEtat payment)
+            {
+                model.setValChamp(model.getAttributIDName(), id);
+                payment.payerObject("0", connection);
+            }
+            else if (string.Equals(acte, "annuler", StringComparison.OrdinalIgnoreCase)
+                && model is ClassEtat cancellation)
+            {
+                model.setValChamp(model.getAttributIDName(), id);
+                cancellation.annulerObject("0", connection);
+            }
+            else if (string.Equals(acte, "finaliser", StringComparison.OrdinalIgnoreCase)
+                && model is ClassEtat finalisation)
+            {
+                model.setValChamp(model.getAttributIDName(), id);
+                finalisation.finaliserObject("0", connection);
+            }
+            else if (string.Equals(acte, "custom", StringComparison.OrdinalIgnoreCase)
+                && model is ClassEtat custom)
+            {
+                model.setValChamp(model.getAttributIDName(), id);
+                if (!string.IsNullOrWhiteSpace(nomtable)) model.setNomTable(nomtable);
+                custom.changeState(acteDetail, "0", connection);
             }
             else
             {
-                foreach (string key in form.Keys)
-                {
-                    if (key is "id" or "acte" or "classe" or "bute" or "entity" or "operation" or "returnUrl" or "nombreLigne" or "colonneMere") continue;
-                    PropertyInfo field = objectToSave.getFieldByName(key);
-                    if (field != null) objectToSave.setValChamp(field, form[key].ToString());
-                }
-                if (acte.Equals("update", StringComparison.OrdinalIgnoreCase) || acte.Equals("updateInsert", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (!string.IsNullOrEmpty(id)) objectToSave.setTuppleId(id);
-                    objectToSave.updateObject("0", connection);
-                }
-                else objectToSave.createObject("0", connection);
+                throw new InvalidOperationException("Action apresTarif non prise en charge: " + acte);
             }
 
             database.valider();
-            Response.Redirect(string.IsNullOrEmpty(bute) ? "/" : bute);
+            string returnUrl = TranslateJavaReturnUrl(bute);
+            if (!string.IsNullOrWhiteSpace(id))
+                returnUrl = AppendQuery(returnUrl, model.getAttributIDName(), id);
+            Response.Redirect(returnUrl);
             return;
         }
-        catch (Exception exception) { error = exception.Message; }
+        catch (Exception exception)
+        {
+            database.annuler();
+            error = exception.Message;
+        }
     }
     ViewData["Title"] = "Traitement Cinema";
 }
@@ -49,24 +116,38 @@
 <div class="notice notice-error" role="alert">@(error ?? "Cette page attend une action POST provenant d’un formulaire Cinema.")</div>
 <a class="button button-quiet" href="/">Retour</a>
 @functions {
-    private static ClassMAPTable CreateModel(string classe) => classe switch
+    private static string GetForm(IReadOnlyDictionary<string, string> form, string name)
     {
-        "cinema.CinemaCategorie" => new CinemaCategorie(),
-        "cinema.CinemaClassification" => new CinemaClassification(),
-        "cinema.CinemaFilm" => new CinemaFilm(),
-        "cinema.CinemaCategorieRange" => new CinemaCategorieRange(),
-        "cinema.CinemaSalle" => new CinemaSalle(),
-        "cinema.CinemaClient" => new CinemaClient(),
-        "cinema.CinemaRange" => new CinemaRange(),
-        "cinema.CinemaPlace" => new CinemaPlace(),
-        "cinema.CinemaProgramme" => new CinemaProgramme(),
-        "cinema.CinemaReservation" => new CinemaReservation(),
-        "cinema.CinemaHistoriquePrixProgramme" => new CinemaHistoriquePrixProgramme(),
-        "cinema.CinemaHistoriquePrixCategorieRange" => new CinemaHistoriquePrixCategorieRange(),
-        "cinema.CinemaRemise" => new CinemaRemise(),
-        "cinema.CinemaStatutReservation" => new CinemaStatutReservation(),
-        "cinema.CinemaFactureClient" => new CinemaFactureClient(),
-        "cinema.CinemaPaiement" => new CinemaPaiement(),
-        _ => throw new InvalidOperationException("Classe Cinema non autorisée: " + classe)
-    };
+        form.TryGetValue(name, out string value);
+        return value ?? string.Empty;
+    }
+
+    private static Type ResolveType(string classe)
+    {
+        Type type = Type.GetType(classe);
+        if (type == null)
+        {
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                type = assembly.GetType(classe, false);
+                if (type != null) break;
+            }
+        }
+        return type ?? throw new InvalidOperationException("Classe inconnue: " + classe);
+    }
+
+    private static string TranslateJavaReturnUrl(string bute)
+    {
+        if (string.IsNullOrWhiteSpace(bute)) return "/";
+        if (bute.StartsWith("/", StringComparison.Ordinal)) return bute;
+        string route = bute.Split('&', 2)[0].Replace(".jsp", string.Empty);
+        return "/" + route.TrimStart('/');
+    }
+
+    private static string AppendQuery(string url, string name, string id)
+    {
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(id)) return url;
+        char separator = url.Contains('?') ? '&' : '?';
+        return url + separator + name + "=" + Uri.EscapeDataString(id);
+    }
 }

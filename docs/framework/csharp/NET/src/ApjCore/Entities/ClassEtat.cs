@@ -137,5 +137,51 @@ namespace ApjCore.Bean
                 throw new Exception("Impossible d annuler le Visa, superieur valide");
             }
         }
+
+        public virtual ClassMAPTable validerObject(string user, DbConnection connection)
+        {
+            setMode("modif");
+            controlerUpdate(connection);
+            if (etat > 0 && etat < ConstanteEtat.getEtatValider() && !getIsHierarchique() && getRoleValidation() == null)
+                setEtat(ConstanteEtat.getEtatValider());
+            setActionValidation("Validation");
+            updateToTableWithHisto(user, connection);
+            return this;
+        }
+
+        public virtual ClassMAPTable cloturerObject(string user, DbConnection connection)
+        {
+            setMode("modif");
+            setEtat(ConstanteEtat.getEtatCloture());
+            controler(connection);
+            updateToTableWithHisto(user, connection);
+            return this;
+        }
+
+        public virtual ClassMAPTable payerObject(string user, DbConnection connection)
+        {
+            setMode("modif");
+            setEtat(19);
+            controler(connection);
+            updateToTableWithHisto(user, connection);
+            return this;
+        }
+
+        public virtual int annulerObject(string user, DbConnection connection)
+        {
+            controleAnnuler(connection);
+            setMode("modif");
+            setEtat(ConstanteEtat.getEtatAnnuler());
+            return updateToTableWithHisto(user, connection);
+        }
+
+        public virtual ClassMAPTable finaliserObject(string user, DbConnection connection)
+        {
+            setMode("modif");
+            setEtat(ConstanteEtat.getConstanteEtatFinaliser());
+            controler(connection);
+            updateToTableWithHisto(user, connection);
+            return this;
+        }
     }
 }
