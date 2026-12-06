@@ -1,6 +1,6 @@
 @page "/cinema/salle/salle-fiche"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaSalle o = new CinemaSalle();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche salle");

@@ -1,6 +1,6 @@
 @page "/cinema/statutReservation/statutReservation-fiche"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
 
     CinemaStatutReservation o = new CinemaStatutReservation();
     PageConsulte pc = new PageConsulte(o, request, null);

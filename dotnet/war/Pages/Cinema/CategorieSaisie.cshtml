@@ -1,6 +1,6 @@
 @page "/cinema/categorie/categorie-saisie"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string mapping = "cinema.CinemaCategorie";
     string nomTable = "cinema_categorie";
     string apres = "cinema/categorie/categorie-fiche.jsp";
@@ -12,7 +12,7 @@
 
     pi.getFormu().getChamp("libelle")?.setLibelle("Libellé");
 
-    string acte = CinemaRequest.Get(request, "acte");
+    string acte = request.TryGetValue("acte", out string acteValue) ? acteValue : string.Empty;
     if (acte != null && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
     {
         pi.setTitre("Modification catégorie");

@@ -1,7 +1,7 @@
 @page "/cinema/salle/salle-saisie"
 @{
     ViewData["Title"] = "Saisie salle";
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string mapping = "cinema.CinemaSalle";
     string nomTable = "cinema_salle";
     string apres = "cinema/salle/salle-fiche.jsp";
@@ -12,7 +12,7 @@
     pi.setTitre("Saisie salle");
     pi.getFormu().getChamp("libelle")?.setLibelle("Libellé");
 
-    string acte = CinemaRequest.Get(request, "acte");
+    string acte = request.TryGetValue("acte", out string acteValue) ? acteValue : string.Empty;
     if (string.Equals(acte, "update", StringComparison.OrdinalIgnoreCase)) pi.setTitre("Modification salle");
 
     pi.preparerDataFormu();

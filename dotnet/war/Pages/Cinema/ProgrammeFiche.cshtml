@@ -1,6 +1,6 @@
 @page "/cinema/programme/programme-fiche"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaProgramme o = new CinemaProgramme();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche programme");
@@ -23,7 +23,7 @@
     Dictionary<string, string> map = new Dictionary<string, string>();
     map["inc/programme-films"] = string.Empty;
     map["inc/programme-historique-prix"] = string.Empty;
-    string tab = CinemaRequest.Get(request, "tab");
+    string tab = request.TryGetValue("tab", out string tabValue) ? tabValue : string.Empty;
     if (string.IsNullOrEmpty(tab)) tab = "inc/programme-films";
     if (map.ContainsKey(tab)) map[tab] = "active";
     else map["inc/programme-films"] = "active";

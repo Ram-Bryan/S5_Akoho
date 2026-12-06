@@ -1,6 +1,8 @@
 @page "/cinema/range/range-saisie"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    string acte = request.TryGetValue("acte", out string acteValue) ? acteValue : string.Empty;
+
     string classeMere = "cinema.CinemaRange";
     string classeFille = "cinema.CinemaPlace";
     string nomTableFille = "cinema_place";
@@ -38,7 +40,6 @@
     string[] colOrdre = { "libelle" };
     pi.getFormufle().setColOrdre(colOrdre);
 
-    string acte = CinemaRequest.Get(request, "acte");
     if (!string.IsNullOrEmpty(acte) && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
     {
         pi.setTitre("Modification d'une range");

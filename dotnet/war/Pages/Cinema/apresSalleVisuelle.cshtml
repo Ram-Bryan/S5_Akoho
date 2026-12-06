@@ -2,7 +2,12 @@
 @{
     string error = null;
     string createdId = null;
-    IDictionary<string, string> form = CinemaRequest.Merge(Request);
+
+    Dictionary<string, string> form = Request.Query
+        .Concat(Request.HasFormContentType ? Request.Form : Enumerable.Empty<KeyValuePair<string, Microsoft.Extensions.Primitives.StringValues>>())
+        .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+        .ToDictionary(group => group.Key, group => group.First().Value.ToString(), StringComparer.OrdinalIgnoreCase);
+
     if (Request.Method == "POST" || form.ContainsKey("libelle"))
     {
         UtilDB database = new();
@@ -12,16 +17,16 @@
             if (connection == null) throw new InvalidOperationException("Connexion Oracle indisponible.");
             database.commitOFF();
 
-            string libelleSalle = CinemaRequest.Get(form, "libelle");
+            form.TryGetValue("libelle", out string libelleSalle);
             CinemaSalle salle = new CinemaSalle();
-            salle.setLibelle(libelleSalle);
+            salle.setLibelle(libelleSalle ?? string.Empty);
             salle.createObject("0", connection);
 
             int index = 0;
             while (form.TryGetValue("nomrange_" + index, out string nomRange))
             {
-                string idCategorie = CinemaRequest.Get(form, "idcategorie_" + index);
-                string nbPlacesValue = CinemaRequest.Get(form, "nbplaces_" + index);
+                form.TryGetValue("idcategorie_" + index, out string idCategorie);
+                form.TryGetValue("nbplaces_" + index, out string nbPlacesValue);
 
                 if (!string.IsNullOrWhiteSpace(nomRange) && !string.IsNullOrWhiteSpace(nbPlacesValue))
                 {

@@ -202,7 +202,7 @@ namespace ApjCore.Bean
 
         public string getMode() { return mode; }
         public void setMode(string value) { mode = value; }
-        public string getNomTableSelect() { return nomTableSelect; }
+        public string getNomTableSelect() { return string.IsNullOrEmpty(nomTableSelect) ? getNomTable() : nomTableSelect; }
         public void setNomTableSelect(string value) { nomTableSelect = value; }
         public string getNomProcedureSequence() { return nomProcedureSequence; }
         public void setNomProcedureSequence(string seq) { nomProcedureSequence = seq; }

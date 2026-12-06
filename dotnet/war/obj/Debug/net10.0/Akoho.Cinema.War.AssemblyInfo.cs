@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Akoho.Cinema.War")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b65a3981efca12ec4d89eca3af08b6d905db8cba")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7dec268b56f0f854f14adf37f370ebac8f751788")]
 [assembly: System.Reflection.AssemblyProductAttribute("Akoho.Cinema.War")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Akoho.Cinema.War")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

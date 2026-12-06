@@ -1,6 +1,6 @@
 @page "/cinema/film/film-fiche"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaFilmLib o = new CinemaFilmLib();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche film");
@@ -24,7 +24,7 @@
     string pageCat = "cinema/film/film-categorie.jsp";
     string classe = "cinema.CinemaFilm";
 
-    string tab = CinemaRequest.Get(request, "tab");
+    string tab = request.TryGetValue("tab", out string tabValue) ? tabValue : string.Empty;
     if (string.IsNullOrEmpty(tab)) tab = "inc/film-categories";
 }
 <div class="content-wrapper">

@@ -58,6 +58,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL0NhdGVnb3JpZVNhaXNpZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/CinemaTest.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL0NpbmVtYVRlc3QuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/Pages/Cinema/ClientFiche.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvQ2luZW1hL0NsaWVudEZpY2hlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 

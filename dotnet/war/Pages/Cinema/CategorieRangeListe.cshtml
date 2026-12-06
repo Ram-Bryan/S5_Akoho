@@ -1,6 +1,6 @@
 @page "/cinema/categorieRange/categorieRange-liste"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaCategorieRange o = new CinemaCategorieRange();
 
     // On ajoute "prix" aux critères si on veut pouvoir filtrer dessus

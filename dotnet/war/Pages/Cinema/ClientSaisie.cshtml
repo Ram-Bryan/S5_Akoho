@@ -1,6 +1,6 @@
 @page "/cinema/client/client-saisie"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string mapping = "cinema.CinemaClient";
     string nomTable = "cinema_client";
     string apres = "cinema/client/client-fiche.jsp";
@@ -12,7 +12,7 @@
 
     pi.getFormu().getChamp("nom")?.setLibelle("Nom");
 
-    string acte = CinemaRequest.Get(request, "acte");
+    string acte = request.TryGetValue("acte", out string acteValue) ? acteValue : string.Empty;
     if (acte != null && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
     {
         pi.setTitre("Modification client");

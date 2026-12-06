@@ -1,0 +1,203 @@
+@page "/cinema/cinema-test"
+@{
+    string message = null;
+    string error = null;
+    string createdReservationId = null;
+    string createdDetailId = null;
+
+    CinemaReservation[] reservations = Array.Empty<CinemaReservation>();
+    CinemaDetailReservation[] details = Array.Empty<CinemaDetailReservation>();
+
+    string action = Request.Query["action"].ToString();
+    string reservationId = Request.Query["id"].ToString();
+
+    UtilDB database = new UtilDB();
+    try
+    {
+        using DbConnection connection = database.GetConn();
+        if (connection == null)
+            throw new InvalidOperationException("Connexion Oracle indisponible.");
+
+        if (!string.IsNullOrWhiteSpace(action))
+        {
+            database.commitOFF();
+
+            if (action == "insert")
+            {
+                CinemaClient[] clients = (CinemaClient[])CGenUtil.rechercher(new CinemaClient(), null, null, connection, " order by id ");
+                CinemaDetailProgramme[] programmes = (CinemaDetailProgramme[])CGenUtil.rechercher(new CinemaDetailProgramme(), null, null, connection, " order by id ");
+                CinemaPlace[] places = (CinemaPlace[])CGenUtil.rechercher(new CinemaPlace(), null, null, connection, " and etat <> 0 order by id ");
+
+                if (clients == null || clients.Length == 0)
+                    throw new InvalidOperationException("Aucun cinema_client trouvé. Chargez alea-data.sql.");
+                if (programmes == null || programmes.Length == 0)
+                    throw new InvalidOperationException("Aucun cinema_detail_programme trouvé. Chargez alea-data.sql.");
+                if (places == null || places.Length < 2)
+                    throw new InvalidOperationException("Au moins deux cinema_place sont nécessaires.");
+
+                CinemaReservation reservation = new CinemaReservation();
+                reservation.setIdclient(clients[0].getId());
+                reservation.setIddetailprogramme(programmes[0].getId());
+                reservation.setDatereservation(DateTime.Today);
+                reservation.setIdstatutreservation(ConstanteCinema.STATUTRESERVE);
+
+                CinemaDetailReservation child1 = new CinemaDetailReservation();
+                child1.setIdplace(places[0].getId());
+                child1.setPrixunitaire(0);
+
+                CinemaDetailReservation child2 = new CinemaDetailReservation();
+                child2.setIdplace(places[1].getId());
+                child2.setPrixunitaire(0);
+
+                reservation.setFille(new ClassFille[] { child1, child2 });
+                reservation.createObject("0", connection);
+
+                createdReservationId = reservation.getId();
+                CinemaDetailReservation[] insertedDetails = (CinemaDetailReservation[])CGenUtil.rechercher(
+                    new CinemaDetailReservation(), null, null, connection,
+                    " and idreservation = '" + createdReservationId.Replace("'", "''") + "' order by id ");
+
+                if (insertedDetails != null && insertedDetails.Length > 0)
+                    createdDetailId = insertedDetails[0].getId();
+
+                database.valider();
+                message = "INSERT réussi : réservation " + createdReservationId + " avec "
+                    + (insertedDetails == null ? 0 : insertedDetails.Length) + " filles.";
+            }
+            else if (action == "update" && !string.IsNullOrWhiteSpace(reservationId))
+            {
+                CinemaReservation criterion = new CinemaReservation();
+                criterion.setId(reservationId);
+                CinemaReservation[] found = (CinemaReservation[])CGenUtil.rechercher(criterion, null, null, connection, "");
+                if (found == null || found.Length == 0)
+                    throw new InvalidOperationException("Réservation introuvable : " + reservationId);
+
+                CinemaReservation reservation = found[0];
+                reservation.setDatereservation(DateTime.Today.AddDays(1));
+                reservation.updateObject("0", connection);
+
+                CinemaDetailReservation detailCriterion = new CinemaDetailReservation();
+                CinemaDetailReservation[] foundDetails = (CinemaDetailReservation[])CGenUtil.rechercher(
+                    detailCriterion, null, null, connection,
+                    " and idreservation = '" + reservationId.Replace("'", "''") + "' order by id ");
+
+                if (foundDetails == null || foundDetails.Length == 0)
+                    throw new InvalidOperationException("Aucune fille trouvée pour la réservation " + reservationId);
+
+                CinemaPlace[] places = (CinemaPlace[])CGenUtil.rechercher(new CinemaPlace(), null, null, connection, " and etat <> 0 order by id ");
+                if (places == null || places.Length == 0)
+                    throw new InvalidOperationException("Aucune place disponible pour l'UPDATE fille.");
+
+                foundDetails[0].setIdplace(places[places.Length - 1].getId());
+                foundDetails[0].updateObject("0", connection);
+
+                database.valider();
+                message = "UPDATE réussi : réservation " + reservationId + " et une fille mise à jour.";
+            }
+            else if (action == "delete" && !string.IsNullOrWhiteSpace(reservationId))
+            {
+                CinemaDetailReservation detailCriterion = new CinemaDetailReservation();
+                CinemaDetailReservation[] foundDetails = (CinemaDetailReservation[])CGenUtil.rechercher(
+                    detailCriterion, null, null, connection,
+                    " and idreservation = '" + reservationId.Replace("'", "''") + "' order by id ");
+
+                int deletedDetails = 0;
+                if (foundDetails != null)
+                {
+                    foreach (CinemaDetailReservation detail in foundDetails)
+                    {
+                        deletedDetails += detail.deleteToTableWithHisto("0", connection);
+                    }
+                }
+
+                CinemaReservation reservationCriterion = new CinemaReservation();
+                reservationCriterion.setId(reservationId);
+                CinemaReservation[] found = (CinemaReservation[])CGenUtil.rechercher(reservationCriterion, null, null, connection, "");
+
+                if (found == null || found.Length == 0)
+                    throw new InvalidOperationException("Réservation introuvable : " + reservationId);
+
+                int deletedReservation = found[0].deleteToTableWithHisto("0", connection);
+                database.valider();
+                message = "DELETE réussi : " + deletedDetails + " filles et " + deletedReservation + " réservation supprimée.";
+            }
+        }
+
+        using (DbConnection readConnection = database.GetConn())
+        {
+            CinemaReservation[] all = (CinemaReservation[])CGenUtil.rechercher(new CinemaReservation(), null, null, readConnection, " order by id desc ");
+            reservations = all ?? Array.Empty<CinemaReservation>();
+
+            if (!string.IsNullOrWhiteSpace(reservationId))
+            {
+                CinemaDetailReservation criterion = new CinemaDetailReservation();
+                CinemaDetailReservation[] allDetails = (CinemaDetailReservation[])CGenUtil.rechercher(
+                    criterion, null, null, readConnection,
+                    " and idreservation = '" + reservationId.Replace("'", "''") + "' order by id ");
+                details = allDetails ?? Array.Empty<CinemaDetailReservation>();
+            }
+        }
+    }
+    catch (Exception exception)
+    {
+        try { database.annuler(); } catch { }
+        error = exception.Message;
+    }
+}
+
+<h1>Test mère-fille Cinema</h1>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div style="color:#b00020"><strong>Erreur :</strong> @error</div>
+}
+@if (!string.IsNullOrEmpty(message))
+{
+    <div style="color:#137333"><strong>@message</strong></div>
+}
+
+<p>
+    <a href="/cinema/cinema-test?action=insert">INSERT mère + 2 filles</a>
+</p>
+
+<table border="1" cellpadding="6">
+    <thead>
+        <tr><th>ID réservation</th><th>Client</th><th>Détail programme</th><th>Date</th><th>Statut</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        @foreach (CinemaReservation reservation in reservations)
+        {
+            <tr>
+                <td>@reservation.getId()</td>
+                <td>@reservation.getIdclient()</td>
+                <td>@reservation.getIddetailprogramme()</td>
+                <td>@reservation.getDatereservation()</td>
+                <td>@reservation.getIdstatutreservation()</td>
+                <td>
+                    <a href="/cinema/cinema-test?id=@reservation.getId()">Lire filles</a>
+                    | <a href="/cinema/cinema-test?action=update&id=@reservation.getId()">UPDATE mère + fille</a>
+                    | <a href="/cinema/cinema-test?action=delete&id=@reservation.getId()">DELETE filles + mère</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!string.IsNullOrWhiteSpace(reservationId))
+{
+    <h2>Filles de @reservationId</h2>
+    <table border="1" cellpadding="6">
+        <thead><tr><th>ID détail</th><th>ID réservation</th><th>Place</th><th>Prix unitaire</th></tr></thead>
+        <tbody>
+            @foreach (CinemaDetailReservation detail in details)
+            {
+                <tr>
+                    <td>@detail.getId()</td>
+                    <td>@detail.getIdreservation()</td>
+                    <td>@detail.getIdplace()</td>
+                    <td>@detail.getPrixunitaire()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

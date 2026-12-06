@@ -1,6 +1,6 @@
 @page "/cinema/categorieRange/categorieRange-saisie"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string mapping = "cinema.CinemaCategorieRange";
     string nomTable = "cinema_categorie_range";
     string apres = "cinema/categorieRange/categorieRange-fiche.jsp";
@@ -14,7 +14,7 @@
     pi.getFormu().getChamp("prix")?.setLibelle("Supplément (Ar)");
     pi.getFormu().getChamp("prix")?.setDefaut("0");
 
-    string acte = CinemaRequest.Get(request, "acte");
+    string acte = request.TryGetValue("acte", out string acteValue) ? acteValue : string.Empty;
     if (acte != null && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
     {
         pi.setTitre("Modification catégorie de range");

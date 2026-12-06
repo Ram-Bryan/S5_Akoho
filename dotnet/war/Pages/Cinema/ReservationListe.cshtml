@@ -1,6 +1,6 @@
 @page "/cinema/reservation/reservation-liste"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaReservation o = new CinemaReservation();
     string[] listeCrt = { "id", "idclient", "iddetailprogramme", "datereservation" };
     string[] listeInt = { "datereservation" };

@@ -1,6 +1,6 @@
 @page "/cinema/paiement/paiement-saisie"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string mapping = "cinema.CinemaPaiement";
     string nomTable = "cinema_paiement";
     string apres = "cinema/paiement/paiement-fiche.jsp";
