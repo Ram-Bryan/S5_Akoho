@@ -16,6 +16,7 @@ public sealed class FactureClient : ClassMere
     public string idclient { get; set; }
     public DateTime? daty { get; set; }
     public string designation { get; set; }
+    public new int etat { get; set; }
     public double tva { get; set; }
     public string idreservationcinema { get; set; }
 
@@ -35,6 +36,8 @@ public sealed class FactureClient : ClassMere
     public void setDaty(DateTime? value) => daty = value;
     public string getDesignation() => designation;
     public void setDesignation(string value) => designation = value;
+    public new int getEtat() => etat;
+    public new void setEtat(int value) => etat = value;
     public double getTva() => tva;
     public void setTva(double value) => tva = value;
     public string getIdreservationcinema() => idreservationcinema;

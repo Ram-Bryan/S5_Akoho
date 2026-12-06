@@ -32,7 +32,6 @@
 /home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/obj/Release/net10.0/rjsmrazor.dswa.cache.json
 /home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/obj/Release/net10.0/rjsmcshtml.dswa.cache.json
 /home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/obj/Release/net10.0/scopedcss/bundle/Akoho.Cinema.War.styles.css
-/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/obj/Release/net10.0/compressed/fhihhjgeen-{0}-3xxvld5za4-3xxvld5za4.gz
 /home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/obj/Release/net10.0/compressed/6lhadk4rrw-{0}-61n19gt1b8-61n19gt1b8.gz
 /home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/obj/Release/net10.0/compressed/mmljo37fy8-{0}-fr7q2aak1r-fr7q2aak1r.gz
 /home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/obj/Release/net10.0/compressed/12a811ewzd-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -107,3 +106,4 @@
 /home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/obj/Release/net10.0/ref/Akoho.Cinema.War.dll
 /home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/bin/Release/net10.0/ApjCore.dll
 /home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/bin/Release/net10.0/ApjCore.pdb
+/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/dotnet/war/obj/Release/net10.0/compressed/fhihhjgeen-{0}-14ai271xoi-14ai271xoi.gz

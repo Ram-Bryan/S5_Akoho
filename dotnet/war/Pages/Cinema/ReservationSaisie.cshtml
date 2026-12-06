@@ -13,7 +13,7 @@
     CinemaDetailProgrammeLib[] detailProgrammes = null;
     try
     {
-        c = new ApjCore.UtilDB.UtilDB().GetConn();
+        c = new UtilDB().GetConn();
         places = (CinemaPlaceLib[])ApjCore.Bean.CGenUtil.rechercher(new CinemaPlaceLib(), null, null, c, " order by sallelib, libelle ");
         detailProgrammes = (CinemaDetailProgrammeLib[])ApjCore.Bean.CGenUtil.rechercher(new CinemaDetailProgrammeLib(), null, null, c, " order by idprogramme, filmlib ");
     }
@@ -53,10 +53,10 @@
     pi.getFormufle().changerEnChamp(new Liste[] { listePlace });
     pi.getFormufle().getChamp("idplace_0")?.setLibelle("Place");
 
-    Champ.setVisible(pi.getFormufle().getChampMulitple("id").getListeChamp(), false);
-    Champ.setVisible(pi.getFormufle().getChampMulitple("idreservation").getListeChamp(), false);
-    Champ.setVisible(pi.getFormufle().getChampMulitple("etat").getListeChamp(), false);
-    Champ.setVisible(pi.getFormufle().getChampMulitple("iduser").getListeChamp(), false);
+    ApjCore.Affichage.Champ.setVisible(pi.getFormufle().getChampMulitple("id").getListeChamp(), false);
+    ApjCore.Affichage.Champ.setVisible(pi.getFormufle().getChampMulitple("idreservation").getListeChamp(), false);
+    ApjCore.Affichage.Champ.setVisible(pi.getFormufle().getChampMulitple("etat").getListeChamp(), false);
+    ApjCore.Affichage.Champ.setVisible(pi.getFormufle().getChampMulitple("iduser").getListeChamp(), false);
 
     string[] colOrdre = { "idplace" };
     pi.getFormufle().setColOrdre(colOrdre);

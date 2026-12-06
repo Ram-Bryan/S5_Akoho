@@ -10,7 +10,7 @@
 
     try
     {
-        c = new ApjCore.UtilDB.UtilDB().GetConn();
+        c = new UtilDB().GetConn();
         places = (CinemaPlaceLib[])ApjCore.Bean.CGenUtil.rechercher(new CinemaPlaceLib(), null, null, c, " order by sallelib, rangelib, libelle ");
         detailProgrammes = (CinemaDetailProgrammeLib[])ApjCore.Bean.CGenUtil.rechercher(new CinemaDetailProgrammeLib(), null, null, c, " order by idprogramme, filmlib ");
 

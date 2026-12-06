@@ -91,21 +91,19 @@ namespace ApjCore.Utilitaire
             DbConnection connection = null;
             try
             {
-                string datasource = properties.GetProperty("apj.datasource");
-                if (!string.IsNullOrEmpty(datasource))
+                if (ConnectionFactory != null)
                 {
-                    if (ConnectionFactory != null)
-                    {
-                        connection = ConnectionFactory();
-                    }
-                    else
+                    connection = ConnectionFactory();
+                }
+                else
+                {
+                    string datasource = properties.GetProperty("apj.datasource");
+                    if (!string.IsNullOrEmpty(datasource))
                     {
                         throw new InvalidOperationException(
                             "JNDI n'existe pas en .NET. Configurez UtilDB.ConnectionFactory pour la datasource '" + datasource + "'.");
                     }
-                }
-                else
-                {
+
                     string driver = properties.GetProperty("apj.connection.driver", "oracle.jdbc.driver.OracleDriver");
                     string url = properties.GetProperty("apj.connection.url");
                     string user = properties.GetProperty("apj.connection.user");
@@ -119,7 +117,7 @@ namespace ApjCore.Utilitaire
             }
             if (connection != null && connection.State != ConnectionState.Open) connection.Open();
             conn = ConnectionProxy.Register(connection);
-            if (conn != null && string.IsNullOrEmpty(properties.GetProperty("apj.datasource"))) SetDefaulteDateFormat(conn);
+            if (conn != null) SetDefaulteDateFormat(conn);
             return conn;
         }
 
@@ -198,6 +196,9 @@ namespace ApjCore.Utilitaire
 
         public static DbCommand CreateCommand(DbConnection connection)
         {
+            if (connection == null)
+                throw new InvalidOperationException("Connexion à la base de données indisponible. Vérifiez CINEMA_ORACLE_CONNECTION_STRING.");
+
             DbCommand command = connection.CreateCommand();
             if (ActiveTransactions.TryGetValue(connection, out DbTransaction transaction))
                 command.Transaction = transaction;
