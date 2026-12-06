@@ -1,6 +1,6 @@
 @page "/cinema/apresTarif.cshtml"
 @{
-    string? error = null;
+    string error = null;
     if (Request.Method == "POST")
     {
         var form = await Request.ReadFormAsync();
@@ -26,7 +26,7 @@
                 foreach (string key in form.Keys)
                 {
                     if (key is "id" or "acte" or "classe" or "bute" or "entity" or "operation" or "returnUrl" or "nombreLigne" or "colonneMere") continue;
-                    PropertyInfo? field = objectToSave.getFieldByName(key);
+                    PropertyInfo field = objectToSave.getFieldByName(key);
                     if (field != null) objectToSave.setValChamp(field, form[key].ToString());
                 }
                 if (acte.Equals("update", StringComparison.OrdinalIgnoreCase) || acte.Equals("updateInsert", StringComparison.OrdinalIgnoreCase))

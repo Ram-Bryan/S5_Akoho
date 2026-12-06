@@ -28,7 +28,7 @@ public sealed class CinemaHistoriquePrixProgramme : ClassMAPTable
     public DateTime? getDatedebut() => datedebut;
     public void setDatedebut(DateTime? datedebut) => this.datedebut = datedebut;
 
-    public int updateToTableWithHisto(string refUser, DbConnection c)
+    public new int updateToTableWithHisto(string refUser, DbConnection c)
     {
         setId(null);
         construirePK(c);

@@ -1,6 +1,6 @@
 @page "/cinema/apresMultiple.cshtml"
 @{
-    string? error = null;
+    string error = null;
     if (Request.Method == "POST")
     {
         var form = await Request.ReadFormAsync();

@@ -43,6 +43,11 @@ public sealed class MenuDynamique : ClassMAPTable
     public string getDescription() => description;
     public void setDescription(string value) => description = value;
 
+    public bool estFeuille()
+    {
+        return href != null || href == string.Empty;
+    }
+
     public static MenuDynamique[] getElementMenu(DbConnection connection)
     {
         const string query = "SELECT MENUDYNAMIQUE.* FROM MENUDYNAMIQUE "
