@@ -1,17 +1,16 @@
 using System;
+using System.Collections.Generic;
 using System.Data.Common;
-using ApjCore.Constante;
 using ApjCore.Utilitaire;
 
 namespace ApjCore.Bean
 {
     /// <summary>Portage de bean.ClassFille : entité fille rattachée à une mère par 'mere'.</summary>
-    public abstract class ClassFille : ClassEtat
+    public abstract class ClassFille : ClassUser
     {
         private ClassMere mere;
-        private string liaisonMere;
-        private string nomClasseMere;
         protected string idfille;
+        private string liaisonMere;
 
         public ClassFille()
         {
@@ -21,68 +20,85 @@ namespace ApjCore.Bean
         public virtual string getNomTableMere() { return null; }
 
         public ClassMere getMere() { return mere; }
-        public void setMere(ClassMere mere) { this.mere = mere; }
-        public string getLiaisonMere() { return liaisonMere; }
-        public void setLiaisonMere(string liaisonMere) { this.liaisonMere = liaisonMere; }
-        public string getNomClasseMere() { return nomClasseMere; }
-        public void setNomClasseMere(string nomClasseMere) { this.nomClasseMere = nomClasseMere; }
+        public void setMere(ClassMere mere)
+        {
+            this.mere = mere;
+            if (mere != null)
+            {
+                setValChamp(LiaisonMere, mere.getTuppleID());
+            }
+        }
 
         public void setMere(string idmere)
         {
-            setValChamp(string.IsNullOrEmpty(liaisonMere) ? "mere" : liaisonMere, idmere);
+            setValChamp(LiaisonMere, idmere);
         }
 
         public string getIdfille() { return idfille; }
         public void setIdfille(string idfille) { this.idfille = idfille; }
 
-        public virtual ClassMere findMere(string nomTable, DbConnection c)
+        public string LiaisonMere
         {
-            ClassMere modele = (ClassMere)Activator.CreateInstance(getTypeMere());
-            if (!string.IsNullOrEmpty(nomTable)) modele.setNomTable(nomTable);
-            string mereValue = getValInsert(liaisonMere);
-            if (mereValue == null) return null;
+            get { return string.IsNullOrEmpty(liaisonMere) ? "mere" : liaisonMere; }
+            set { liaisonMere = value; }
+        }
 
+        public string getLiaisonMere() { return LiaisonMere; }
+        public void setLiaisonMere(string value) { LiaisonMere = value; }
+
+        public virtual void findMere(string nomTable, DbConnection c)
+        {
+            if (string.IsNullOrEmpty(nomTable))
+            {
+                return;
+            }
             try
             {
-                modele.setValChamp(getAttributIDName(), mereValue);
+                object mereValue = CGenUtil.getValeurFieldByMethod(this, "mere");
+                if (mereValue == null)
+                {
+                    return;
+                }
+                ClassMere modele = (ClassMere)Activator.CreateInstance(getTypeMere());
+                modele.setNomTable(nomTable);
+                CGenUtil.setValChamp(modele, modele.getFieldByName(modele.getAttributIDName()), mereValue.ToString());
                 object[] res = CGenUtil.rechercher(modele, null, null, c, "");
                 if (res.Length > 0)
                 {
                     mere = (ClassMere)res[0];
-                    return mere;
                 }
-                return null;
             }
             catch (Exception e)
             {
-                throw new Exception(e.Message, e);
+                Console.Error.WriteLine(e.Message);
             }
         }
 
         protected virtual Type getTypeMere()
         {
-            if (!string.IsNullOrEmpty(nomClasseMere))
-            {
-                Type type = Type.GetType(nomClasseMere, false);
-                if (type != null && typeof(ClassMere).IsAssignableFrom(type)) return type;
-                foreach (System.Reflection.Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-                {
-                    type = assembly.GetType(nomClasseMere, false);
-                    if (type != null && typeof(ClassMere).IsAssignableFrom(type)) return type;
-                }
-            }
             return typeof(ClassMereImplementation);
         }
 
-        public override ClassMAPTable createObject(string u, DbConnection c)
+        public Champ[] getChamps()
+        {
+            List<Champ> result = new List<Champ>();
+            Champ[] propres = ListeColonneTable.getFromListe(this, null);
+            if (propres != null)
+            {
+                result.AddRange(propres);
+            }
+            return result.ToArray();
+        }
+
+        public override ClassMAPTable[] createObject(DbConnection c)
         {
             try
             {
                 if (mere != null)
                 {
-                    setMere(mere.getTuppleID());
+                    setValChamp("mere", mere.getTuppleID());
                 }
-                return base.createObject(u, c);
+                return base.createObject(c);
             }
             catch (Exception e)
             {
@@ -90,23 +106,47 @@ namespace ApjCore.Bean
             }
         }
 
-        public override ClassMAPTable[] createObject(DbConnection c)
-        {
-            return new ClassMAPTable[] { createObject((string)null, c) };
-        }
-
         public override ClassMAPTable[] createObjectBatch(DbConnection c)
         {
-            return createObject(c);
+            try
+            {
+                if (mere != null)
+                {
+                    setValChamp("mere", mere.getTuppleID());
+                }
+                return base.createObjectBatch(c);
+            }
+            catch (Exception e)
+            {
+                throw new Exception("Erreur création objet fils (batch) : " + e.Message, e);
+            }
         }
 
-        public override void controlerDelete(DbConnection c) { controlerUpdate(c); }
-
-        public override void controlerUpdate(DbConnection c)
+        public override ClassMAPTable createObject(string u, DbConnection c)
         {
-            ClassMere m = findMere(null, c);
-            if (m != null && m.getEtat() >= ConstanteEtat.getEtatValider())
-                throw new Exception("Objet mere deja valide");
+            if (mere != null)
+            {
+                setValChamp(LiaisonMere, mere.getTuppleID());
+            }
+            controler(c);
+            if (string.IsNullOrEmpty(getTuppleID()) || getTuppleID().Equals("0", StringComparison.OrdinalIgnoreCase))
+            {
+                construirePK(c);
+            }
+            insertToTable(c);
+            return this;
+        }
+
+        public override int updateObject(string u, DbConnection c)
+        {
+            controlerUpdate(c);
+            return updateToTable(c);
+        }
+
+        public virtual int deleteObject(string u, DbConnection c)
+        {
+            controlerDelete(c);
+            return deleteToTable(c);
         }
     }
 
