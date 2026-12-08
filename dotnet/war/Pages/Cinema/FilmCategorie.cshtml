@@ -1,22 +1,37 @@
 @page "/cinema/film/film-categorie"
 @{
-    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    var request = cinema.CinemaRequest.Merge(Request);
+    string mapping = "cinema.CinemaCategorieFilm";
+    string nomTable = "cinema_categorie_film";
+    string apres = "cinema/film/film-fiche.jsp";
+
+    string idfilmParam = CinemaRequest.Get(request, "idfilm");
+
     CinemaCategorieFilm o = new CinemaCategorieFilm();
     PageInsert pi = new PageInsert(o, request);
-    pi.setTitre("Catégories du film");
-    pi.getFormu().changerEnChamp(new[]{
-        new Liste("idcategorie", new CinemaCategorie(), "libelle", "id"),
-        new Liste("idfilm", new CinemaFilm(), "titre", "id")
-    });
+    pi.setLien(string.Empty);
+    pi.setTitre("Ajouter catégorie au film");
+
+    // 1. changerEnChamp AVANT setLibelle
+    Liste listeCategorie = new Liste("idcategorie", new CinemaCategorie(), "libelle", "id");
+    pi.getFormu().changerEnChamp(new[] { listeCategorie });
+
+    // 2. Libellés
     pi.getFormu().getChamp("idcategorie")?.setLibelle("Catégorie");
-    pi.getFormu().getChamp("idfilm")?.setLibelle("Film");
+
+    // 3. Cacher le champ idfilm + le pré-remplir
+    pi.getFormu().getChamp("idfilm")?.setVisible(false);
+    if (!string.IsNullOrEmpty(idfilmParam))
+        pi.getFormu().getChamp("idfilm")?.setDefaut(idfilmParam);
+
     pi.preparerDataFormu();
     pi.getFormu().makeHtmlInsertTabIndex();
 }
 <section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
-<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
-    <input type="hidden" name="acte" value="insert" />
-    <input type="hidden" name="classe" value="cinema.CinemaCategorieFilm" />
-    <input type="hidden" name="bute" value="/cinema/film/film-fiche" />
+<form class="form-shell" method="post" action="?but=apresTarif.jsp" name="@nomTable" id="@nomTable">
     @Html.Raw(pi.getFormu().getHtmlInsert())
+    <input name="acte" type="hidden" value="insert">
+    <input name="bute" type="hidden" value="@(apres)&id=@idfilmParam">
+    <input name="classe" type="hidden" value="@mapping">
+    <input name="nomtable" type="hidden" value="@nomTable">
 </form>

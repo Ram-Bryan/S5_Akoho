@@ -1,5 +1,39 @@
 @page "/cinema/salle/salle-liste"
 @{
- var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaSalle o=new CinemaSalle(); string[] c=new[]{"id","libelle"}; PageRecherche pr=new PageRecherche(o,req,c,Array.Empty<string>(),4,c,c.Length); pr.setTitre("Liste des salles"); pr.setLien(string.Empty); pr.setApres("/cinema/salle/salle-liste"); pr.getFormu().getChamp("id")?.setLibelle("Id"); pr.getFormu().getChamp("libelle")?.setLibelle("Libellé"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/salle/salle-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Libellé"});
+    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    CinemaSalle o = new CinemaSalle();
+    string[] listeCrt = { "id", "libelle" };
+    string[] listeInt = { };
+    string[] libEntete = { "id", "libelle" };
+    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
+    pr.setTitre("Liste des salles");
+    pr.setLien(string.Empty);
+    pr.setApres("cinema/salle/salle-liste.jsp");
+
+    pr.getFormu().getChamp("id")?.setLibelle("Id");
+    pr.getFormu().getChamp("libelle")?.setLibelle("Libellé");
+
+    pr.creerObjetPage(libEntete, null);
+
+    pr.getFormu().setAnotherButton(
+        "<a class=\"btn-secondary btn-bg-white btn btn-small\" " +
+        "href=\"?but=cinema/salle/salle-saisie.jsp\">" +
+        "<i class='material-symbols-rounded'>add</i> Saisie</a>"
+    );
+
+    pr.getTableau().setLien(new string[] { "?but=cinema/salle/salle-fiche.jsp" });
+    pr.getTableau().setColonneLien(new string[] { "id" });
+    pr.getTableau().setAttLien(new string[] { "id" });
+    pr.getTableau().setLibelleAffiche(new string[] { "Id", "Libellé" });
 }
-<h1>@pr.getTitre()</h1><form class="search-bar" method="get" action="/cinema/salle/salle-liste">@Html.Raw(pr.getFormu().getHtmlEnsemble())</form>@Html.Raw(pr.getTableau().getHtml())@Html.Raw(pr.getBasPage())
+<div class="content-wrapper">
+    <section class="content-header"><h1>@pr.getTitre()</h1></section>
+    <section class="content">
+        <form action="?but=cinema/salle/salle-liste.jsp" method="post">
+            @Html.Raw(pr.getFormu().getHtmlEnsemble())
+        </form>
+        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
+        @Html.Raw(pr.getTableau().getHtml())
+        @Html.Raw(pr.getBasPage())
+    </section>
+</div>

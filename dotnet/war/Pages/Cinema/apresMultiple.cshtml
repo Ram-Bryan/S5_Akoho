@@ -1,160 +1,372 @@
-@page "/cinema/apresMultiple.cshtml"
+@page "/cinema/apresMultiple"
 @{
+    IDictionary<string, string> request = CinemaRequest.Merge(Request);
     string error = null;
-    if (Request.Method == "POST")
+    string acte = CinemaRequest.Get(request, "acte");
+
+    if (!string.IsNullOrWhiteSpace(acte))
     {
-        var form = Request.Form.Keys.ToDictionary(key => key, key => Request.Form[key].ToString(), StringComparer.OrdinalIgnoreCase);
         UtilDB database = new();
+        DbConnection connection = null;
         try
         {
-            using DbConnection connection = database.GetConn();
+            connection = database.GetConn();
             if (connection == null) throw new InvalidOperationException("Connexion Oracle indisponible.");
             database.commitOFF();
 
-            string classe = GetForm(form, "classe");
-            string classeFille = GetForm(form, "classefille");
-            string colonneMere = GetForm(form, "colonneMere");
-            string nomtable = GetForm(form, "nomtable");
-            string acte = GetForm(form, "acte");
-            string id = GetForm(form, "id");
-            string bute = GetForm(form, "bute");
-            int nombreLigne = int.TryParse(GetForm(form, "nombreLigne"), out int parsed) ? parsed : 10;
+            string nomtable = CinemaRequest.Get(request, "nomtable");
+            string typeBoutton = CinemaRequest.Get(request, "type");
+            string bute = CinemaRequest.Get(request, "bute");
+            string classe = CinemaRequest.Get(request, "classe");
+            string classeFille = CinemaRequest.Get(request, "classefille");
+            string colonneMere = CinemaRequest.Get(request, "colonneMere");
+            string id = CinemaRequest.Get(request, "id");
+            string idmere = CinemaRequest.Get(request, "idmere");
+            string tempRajout = CinemaRequest.Get(request, "rajoutLien");
+            string[] tId = ReadValues(Request, "ids");
+            int nbLine = int.TryParse(CinemaRequest.Get(request, "nombreLigne"), out int parsedLigne) ? parsedLigne : 10;
+            if (nbLine <= 0) nbLine = 10;
+            if (string.IsNullOrWhiteSpace(typeBoutton)) typeBoutton = "3";
+            if (string.IsNullOrWhiteSpace(bute)) bute = "/";
 
-            if (string.IsNullOrWhiteSpace(classe) || string.IsNullOrWhiteSpace(classeFille))
-                throw new InvalidOperationException("Classe mère ou classe fille requise.");
+            string rajoutLie = string.Empty;
+            if (!string.IsNullOrWhiteSpace(tempRajout))
+            {
+                foreach (string name in tempRajout.Split('-', StringSplitOptions.RemoveEmptyEntries))
+                    rajoutLie += "&" + name + "=" + CinemaRequest.Get(request, name);
+            }
 
-            ClassMere mere = (ClassMere)Activator.CreateInstance(ResolveType(classe));
-            ClassFille fille = (ClassFille)Activator.CreateInstance(ResolveType(classeFille));
-            if (!string.IsNullOrWhiteSpace(nomtable)) fille.setNomTable(nomtable);
+            if (string.IsNullOrWhiteSpace(classe)) throw new InvalidOperationException("Classe requise.");
+            ClassMAPTable mere = (ClassMAPTable)Activator.CreateInstance(ResolveType(classe));
 
+            // Comme dans apresMultiple.jsp : un insert portant déjà un id devient un updateInsert.
             if (string.Equals(acte, "insert", StringComparison.OrdinalIgnoreCase)
-                && !string.IsNullOrWhiteSpace(GetForm(form, mere.getAttributIDName())))
+                && !string.IsNullOrWhiteSpace(CinemaRequest.Get(request, mere.getAttributIDName())))
+            {
                 acte = "updateInsert";
+            }
 
-            if (string.Equals(acte, "insert", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(acte, "insertSansControle", StringComparison.OrdinalIgnoreCase))
+            string val = string.Empty;
+            string earlyRedirect = null;
+            ClassMAPTable fille = null;
+            if (!string.IsNullOrWhiteSpace(classeFille))
             {
-                PageInsertMultiple page = new(mere, fille, form, nombreLigne);
-                ClassMere parentValue = (ClassMere)page.getObjectAvecValeur();
-                ClassFille[] childValues = page.getObjectFilleAvecValeurSansControle()
-                    .Cast<ClassFille>().ToArray();
-                foreach (ClassFille child in childValues)
+                fille = (ClassMAPTable)Activator.CreateInstance(ResolveType(classeFille));
+                if (!string.IsNullOrWhiteSpace(nomtable)) fille.setNomTable(nomtable);
+            }
+
+            switch (acte.ToLowerInvariant())
+            {
+                case "insertsanscontrole":
+                case "insert":
                 {
-                    child.setNomTable(nomtable ?? fille.getNomTable());
-                    child.setLiaisonMere(colonneMere);
+                    RequireFille(fille, classeFille);
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    ClassMere mereValue = (ClassMere)page.getObjectAvecValeur();
+                    ClassMAPTable[] filles = string.Equals(acte, "insertsanscontrole", StringComparison.OrdinalIgnoreCase)
+                        ? page.getObjectFilleAvecValeurSansControle()
+                        : page.getObjectFilleAvecValeur();
+                    foreach (ClassMAPTable child in filles)
+                        if (!string.IsNullOrWhiteSpace(nomtable)) child.setNomTable(nomtable);
+
+                    if (mereValue is ClassEtat etatMere)
+                    {
+                        etatMere.setEtat(ApjCore.Constante.ConstanteEtat.getEtatCreer());
+                        mereValue.setValChamp("iduser", "0");
+                    }
+
+                    ClassMAPTable created;
+                    if (!string.IsNullOrWhiteSpace(mereValue.getLiaisonFille()))
+                    {
+                        mereValue.setFille(filles.Cast<ClassFille>().ToArray());
+                        created = mereValue.createObject("0", connection);
+                    }
+                    else
+                    {
+                        created = mereValue.createObject("0", connection);
+                        foreach (ClassMAPTable child in filles)
+                        {
+                            child.setValChamp(colonneMere, created.getTuppleID());
+                            child.createObject("0", connection);
+                        }
+                    }
+                    idmere = created.getTuppleID();
+                    earlyRedirect = CinemaRequest.AppendQuery(CinemaRequest.TranslateJavaReturnUrl(bute), "id", idmere);
+                    break;
                 }
-                parentValue.setFille(childValues);
-                ClassMAPTable result = parentValue.createObject("0", connection);
-                id = result.getTuppleID();
-            }
-            else if (string.Equals(acte, "updateInsert", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(acte, "updateSansControle", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(acte, "update", StringComparison.OrdinalIgnoreCase))
-            {
-                PageInsertMultiple page = new(mere, fille, form, nombreLigne);
-                ClassMere parentValue = (ClassMere)page.getObjectAvecValeur();
-                ClassFille[] childValues = page.getObjectFilleAvecValeurSansControle()
-                    .Cast<ClassFille>().ToArray();
-                parentValue.updateObject("0", connection);
-                foreach (ClassFille child in childValues)
+
+                case "updateinsert":
+                case "updatesanscontrole":
+                case "interview":
                 {
-                    child.setNomTable(nomtable ?? fille.getNomTable());
-                    child.setLiaisonMere(colonneMere);
-                    child.setMere(parentValue.getTuppleID());
-                    if (string.IsNullOrWhiteSpace(child.getTuppleID())) child.createObject("0", connection);
-                    else child.updateObject("0", connection);
+                    RequireFille(fille, classeFille);
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    ClassMere mereValue = (ClassMere)page.getObjectAvecValeur();
+                    ClassMAPTable[] filles = string.Equals(acte, "updatesanscontrole", StringComparison.OrdinalIgnoreCase)
+                        ? page.getObjectFilleAvecValeurSansControle()
+                        : page.getObjectFilleAvecValeur();
+
+                    if (string.Equals(acte, "interview", StringComparison.OrdinalIgnoreCase) && mereValue is ClassEtat etatMere)
+                        etatMere.setEtat(ApjCore.Constante.ConstanteEtat.getEtatInterviewe());
+
+                    mereValue.updateObject("0", connection);
+                    idmere = mereValue.getTuppleID();
+
+                    foreach (ClassMAPTable child in filles)
+                    {
+                        if (!string.IsNullOrWhiteSpace(nomtable)) child.setNomTable(nomtable);
+                        child.setValChamp(colonneMere, idmere);
+                        if (string.IsNullOrWhiteSpace(child.getTuppleID())) child.createObject("0", connection);
+                        else child.updateObject("0", connection);
+                    }
+                    earlyRedirect = CinemaRequest.AppendQuery(CinemaRequest.TranslateJavaReturnUrl(bute), "id", idmere);
+                    break;
                 }
-                id = parentValue.getTuppleID();
-            }
-            else if (string.Equals(acte, "delete", StringComparison.OrdinalIgnoreCase))
-            {
-                mere.setValChamp(mere.getAttributIDName(), id);
-                mere.deleteToTableWithHisto("0", connection);
-            }
-            else if (string.Equals(acte, "insertFille", StringComparison.OrdinalIgnoreCase))
-            {
-                string parentId = GetForm(form, "idMere");
-                if (string.IsNullOrWhiteSpace(parentId)) throw new InvalidOperationException("Id mere not provided");
-                PageInsertMultiple page = new(mere, fille, form, nombreLigne);
-                foreach (ClassFille child in page.getObjectFilleAvecValeur().Cast<ClassFille>())
+
+                case "insertfille":
                 {
-                    child.setNomTable(nomtable ?? fille.getNomTable());
-                    child.setLiaisonMere(colonneMere);
-                    child.setMere(parentId);
-                    child.createObject("0", connection);
+                    RequireFille(fille, classeFille);
+                    string parentId = CinemaRequest.Get(request, "idMere");
+                    if (string.IsNullOrWhiteSpace(parentId)) throw new Exception("Id mere not provided");
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    foreach (ClassMAPTable child in page.getObjectFilleAvecValeur())
+                    {
+                        if (!string.IsNullOrWhiteSpace(nomtable)) child.setNomTable(nomtable);
+                        child.setValChamp(colonneMere, parentId);
+                        child.createObject("0", connection);
+                    }
+                    earlyRedirect = CinemaRequest.AppendQuery(CinemaRequest.TranslateJavaReturnUrl(bute), "id", parentId);
+                    break;
                 }
-                id = parentId;
-            }
-            else if (string.Equals(acte, "insertFilleSeul", StringComparison.OrdinalIgnoreCase))
-            {
-                PageInsertMultiple page = new(mere, fille, form, nombreLigne);
-                foreach (ClassFille child in page.getObjectFilleAvecValeur().Cast<ClassFille>())
+
+                case "insertfilleseul":
                 {
-                    child.setNomTable(nomtable ?? fille.getNomTable());
-                    child.createObject("0", connection);
+                    RequireFille(fille, classeFille);
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    foreach (ClassMAPTable child in page.getObjectFilleAvecValeur())
+                        child.createObject("0", connection);
+                    earlyRedirect = CinemaRequest.TranslateJavaReturnUrl(bute);
+                    break;
                 }
-            }
-            else if (string.Equals(acte, "valider", StringComparison.OrdinalIgnoreCase))
-            {
-                mere.setValChamp(mere.getAttributIDName(), id);
-                if (mere is ClassEtat state) state.validerObject("0", connection);
-                else throw new InvalidOperationException("La classe mère n'est pas une ClassEtat.");
-            }
-            else
-            {
-                throw new InvalidOperationException("Action apresMultiple non prise en charge: " + acte);
+
+                case "deletefille":
+                {
+                    RequireFille(fille, classeFille);
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    ClassMere mereValue = (ClassMere)page.getObjectAvecValeur();
+                    if (mereValue.getEtat() >= ApjCore.Constante.ConstanteEtat.getEtatValider())
+                        throw new Exception("Objet deja viser non modifiable");
+                    foreach (ClassMAPTable child in page.getObjectFilleAvecValeur())
+                    {
+                        if (!string.IsNullOrWhiteSpace(nomtable)) child.setNomTable(nomtable);
+                        ((ClassFille)child).setLiaisonMere(colonneMere);
+                        child.deleteToTableWithHisto("0", connection);
+                    }
+                    break;
+                }
+
+                case "update":
+                {
+                    Page page = new Page(mere, request);
+                    ClassMAPTable value = page.getObjectAvecValeur();
+                    if (!string.IsNullOrWhiteSpace(nomtable)) value.setNomTable(nomtable);
+                    value.updateObject("0", connection);
+                    break;
+                }
+
+                case "delete":
+                {
+                    mere.setValChamp(mere.getAttributIDName(), id);
+                    if (!string.IsNullOrWhiteSpace(nomtable)) mere.setNomTable(nomtable);
+                    ClassMAPTable target = Reload(mere, id, nomtable, connection);
+                    if (target == null) throw new Exception("Erreur durant la suppression, Objet introuvable");
+                    target.deleteToTableWithHisto("0", connection);
+                    break;
+                }
+
+                case "valider":
+                {
+                    mere.setValChamp(mere.getAttributIDName(), id);
+                    ClassMAPTable loaded = Reload(mere, id, null, connection);
+                    if (loaded is ClassEtat state)
+                    {
+                        ClassMAPTable validated = state.validerObject("0", connection);
+                        val = validated.getTuppleID();
+                    }
+                    else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
+                    earlyRedirect = BuildIdRedirect(bute, rajoutLie, val);
+                    break;
+                }
+
+                case "validermultiple":
+                {
+                    foreach (string currentId in tId)
+                    {
+                        ClassMAPTable loaded = Reload((ClassMAPTable)Activator.CreateInstance(mere.GetType()), currentId, null, connection);
+                        if (loaded is ClassEtat state)
+                        {
+                            state.setEtat(ApjCore.Constante.ConstanteEtat.getEtatValider());
+                            state.validerObject("0", connection);
+                        }
+                    }
+                    earlyRedirect = BuildIdRedirect(bute, rajoutLie, val);
+                    break;
+                }
+
+                case "deletemultiple":
+                {
+                    foreach (string currentId in tId)
+                    {
+                        ClassMAPTable loaded = Reload((ClassMAPTable)Activator.CreateInstance(mere.GetType()), currentId, null, connection);
+                        if (loaded != null) loaded.deleteToTableWithHisto("0", connection);
+                    }
+                    earlyRedirect = CinemaRequest.TranslateJavaReturnUrl(bute);
+                    break;
+                }
+
+                case "attacher":
+                {
+                    foreach (string currentId in tId)
+                    {
+                        ClassMAPTable loaded = Reload((ClassMAPTable)Activator.CreateInstance(mere.GetType()), currentId, null, connection);
+                        if (loaded is ClassEtat state) state.validerObject("0", connection);
+                    }
+                    break;
+                }
+
+                case "debaucher":
+                {
+                    mere.setValChamp(mere.getAttributIDName(), CinemaRequest.Get(request, "idpers"));
+                    if (!string.IsNullOrWhiteSpace(nomtable)) mere.setNomTable(nomtable);
+                    mere.createObject("0", connection);
+                    earlyRedirect = CinemaRequest.TranslateJavaReturnUrl(bute);
+                    break;
+                }
+
+                case "annuler":
+                {
+                    mere.setValChamp(mere.getAttributIDName(), id);
+                    ClassMAPTable loaded = Reload(mere, id, null, connection);
+                    if (loaded is ClassEtat state) state.annulerObject("0", connection);
+                    else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
+                    break;
+                }
+
+                case "annulervisa":
+                {
+                    mere.setValChamp(mere.getAttributIDName(), id);
+                    ClassMAPTable loaded = Reload(mere, id, null, connection);
+                    if (loaded is ClassEtat state) state.annulerVisa("0", connection);
+                    else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
+                    break;
+                }
+
+                case "cloturer":
+                {
+                    mere.setValChamp(mere.getAttributIDName(), id);
+                    ClassMAPTable loaded = Reload(mere, id, null, connection);
+                    if (loaded is ClassEtat state) state.cloturerObject("0", connection);
+                    else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
+                    break;
+                }
+
+                case "finaliser":
+                {
+                    // UserEJB.finaliser ne fait que passer l'objet en mode "modif" (méthode dépréciée).
+                    mere.setMode("modif");
+                    break;
+                }
+
+                default:
+                    throw new InvalidOperationException("Action apresMultiple non prise en charge: " + acte);
             }
 
             database.valider();
-            string returnUrl = TranslateJavaReturnUrl(bute);
-            if (!string.IsNullOrWhiteSpace(id)) returnUrl = AppendQuery(returnUrl, mere.getAttributIDName(), id);
+
+            if (!string.IsNullOrWhiteSpace(earlyRedirect))
+            {
+                Response.Redirect(earlyRedirect);
+                return;
+            }
+
+            string returnUrl = BuildReturnUrl(bute, rajoutLie, val, id);
             Response.Redirect(returnUrl);
             return;
         }
         catch (Exception exception)
         {
-            database.annuler();
+            try { database.annuler(); } catch { }
             error = exception.Message;
+        }
+        finally
+        {
+            if (connection != null)
+            {
+                try { database.annuler(); } catch { }
+                try { connection.Close(); } catch { }
+            }
         }
     }
     ViewData["Title"] = "Traitement multi-lignes Cinema";
 }
 <section class="page-heading"><div><p class="eyebrow">Cinema · Traitement mère-fille</p><h1>Enregistrement non effectué</h1></div></section>
-<div class="notice notice-error" role="alert">@(error ?? "Cette page attend une action POST provenant d’un formulaire mère-fille.")</div>
+<div class="notice notice-error" role="alert">@(error ?? "Cette page attend une action provenant d’un formulaire mère-fille.")</div>
 <a class="button button-quiet" href="/">Retour</a>
 @functions {
-    private static string GetForm(IReadOnlyDictionary<string, string> form, string name)
+    private static string[] ReadValues(Microsoft.AspNetCore.Http.HttpRequest request, string name)
     {
-        form.TryGetValue(name, out string value);
-        return value ?? string.Empty;
+        List<string> values = new List<string>();
+        foreach (string value in request.Query[name]) values.Add(value);
+        if (request.HasFormContentType)
+        {
+            foreach (string value in request.Form[name]) values.Add(value);
+        }
+        return values.ToArray();
     }
 
     private static Type ResolveType(string classe)
     {
         Type type = Type.GetType(classe);
-        if (type == null)
+        if (type != null) return type;
+
+        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
-            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                type = assembly.GetType(classe, false);
-                if (type != null) break;
-            }
+            type = assembly.GetType(classe, false);
+            if (type != null) return type;
         }
+
+        // Les pages de traitement n'accèdent aux modèles que par reflexion : force
+        // le chargement de l'assembly métier pour que le type soit trouvable.
+        try { type = Assembly.Load("Akoho.Cinema.Ejb").GetType(classe, false); }
+        catch { }
+
         return type ?? throw new InvalidOperationException("Classe inconnue: " + classe);
     }
 
-    private static string TranslateJavaReturnUrl(string bute)
+    private static void RequireFille(ClassMAPTable fille, string classeFille)
     {
-        if (string.IsNullOrWhiteSpace(bute)) return "/";
-        if (bute.StartsWith("/", StringComparison.Ordinal)) return bute;
-        string route = bute.Split('&', 2)[0].Replace(".jsp", string.Empty);
-        return "/" + route.TrimStart('/');
+        if (fille == null)
+            throw new InvalidOperationException("Classe fille requise (" + classeFille + ").");
     }
 
-    private static string AppendQuery(string url, string name, string id)
+    private static ClassMAPTable Reload(ClassMAPTable model, string id, string nomtable, DbConnection connection)
     {
-        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(id)) return url;
-        char separator = url.Contains('?') ? '&' : '?';
-        return url + separator + name + "=" + Uri.EscapeDataString(id);
+        if (string.IsNullOrWhiteSpace(id)) return null;
+        return model.getById(id, string.IsNullOrWhiteSpace(nomtable) ? null : nomtable, connection);
+    }
+
+    private static string BuildIdRedirect(string bute, string rajoutLie, string id)
+    {
+        string url = CinemaRequest.TranslateJavaReturnUrl(bute + rajoutLie);
+        return CinemaRequest.AppendQuery(url, "id", id);
+    }
+
+    private static string BuildReturnUrl(string bute, string rajoutLie, string val, string id)
+    {
+        string url = CinemaRequest.TranslateJavaReturnUrl(bute + rajoutLie);
+        url = CinemaRequest.AppendQuery(url, "valeur", val ?? string.Empty);
+        if (!string.IsNullOrWhiteSpace(id) && !CinemaRequest.HasQueryKey(url, "id"))
+            url = CinemaRequest.AppendQuery(url, "id", id);
+        return url;
     }
 }

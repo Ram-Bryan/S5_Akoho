@@ -95,7 +95,7 @@ namespace ApjCore.Affichage
                 + "' type='" + inputType + "' value='" + value + "'" + required + autocomplete + " " + autre + " /></div>";
         }
 
-        public string getHtmlTableauInsert(int ligne)
+        public virtual string getHtmlTableauInsert(int ligne)
         {
             string value = WebUtility.HtmlEncode(getValeur());
             string name = WebUtility.HtmlEncode(nom ?? string.Empty);

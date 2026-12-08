@@ -1,6 +1,6 @@
 @page "/cinema/programme/programme-fiche"
 @{
-    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
     CinemaProgramme o = new CinemaProgramme();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche programme");

@@ -65,3 +65,14 @@ __pycache__/
 # ============================================================
 *.jasper
 arbiochem-war/web/dateBuild.txt
+
+# ============================================================
+# C# / .NET build artifacts
+# ============================================================
+**/bin/
+**/obj/
+dotnet/publish/
+**/*.dll
+**/*.pdb
+**/*.cache
+**/*.staticwebassets.endpoints.json

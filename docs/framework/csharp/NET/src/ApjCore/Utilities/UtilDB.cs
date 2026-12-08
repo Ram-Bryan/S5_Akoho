@@ -202,6 +202,14 @@ namespace ApjCore.Utilitaire
             DbCommand command = connection.CreateCommand();
             if (ActiveTransactions.TryGetValue(connection, out DbTransaction transaction))
                 command.Transaction = transaction;
+
+            // Oracle n'accepte pas les marqueurs positionnels '?' : on les
+            // convertit en paramètres ':0', ':1', ... comme le faisait le
+            // framework Java via JDBC.
+            string typeName = connection.GetType().FullName ?? string.Empty;
+            if (typeName.IndexOf("Oracle", StringComparison.OrdinalIgnoreCase) >= 0)
+                command = new OraclePlaceholderCommand(command);
+
             return command;
         }
 

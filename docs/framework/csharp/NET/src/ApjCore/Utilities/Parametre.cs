@@ -35,7 +35,7 @@ namespace ApjCore.Utilitaire
             try
             {
                 c = new UtilDB().GetConn();
-                using (DbCommand st = c.CreateCommand())
+                using (DbCommand st = UtilDB.CreateCommand(c))
                 {
                     st.CommandText = "SELECT * FROM parametre WHERE ref LIKE ?";
                     DbParameter p = st.CreateParameter();
@@ -67,7 +67,7 @@ namespace ApjCore.Utilitaire
             try
             {
                 c = new UtilDB().GetConn();
-                using (DbCommand st = c.CreateCommand())
+                using (DbCommand st = UtilDB.CreateCommand(c))
                 {
                     st.CommandText = "update parametre set reductionTrafic=?, nbPage=? where ref LIKE ?";
                     Add(st, reductionTrafic);

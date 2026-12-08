@@ -1,6 +1,6 @@
 @page "/cinema/categorieRange/categorieRange-fiche"
 @{
-    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    var request = cinema.CinemaRequest.Merge(Request);
     CinemaCategorieRange o = new CinemaCategorieRange();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche catégorie de range");

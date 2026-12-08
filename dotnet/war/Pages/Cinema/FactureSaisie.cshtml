@@ -1,6 +1,6 @@
 @page "/cinema/facture/facture-saisie"
 @{
-    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
     string mapping = "cinema.CinemaFactureClient";
     string nomTable = "cinema_facture_client";
     string apres = "cinema/facture/facture-fiche.jsp";

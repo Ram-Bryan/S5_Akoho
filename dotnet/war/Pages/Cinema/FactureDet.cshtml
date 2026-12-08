@@ -2,7 +2,7 @@
     string idfacture = Context.Request.Query["id"].ToString();
     FactureClientDetails critere = new FactureClientDetails();
     string[] libEntete = new[] { "id", "idfactureclient", "qte", "pu" };
-    PageRecherche pr = new PageRecherche(critere, Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase), Array.Empty<string>(), Array.Empty<string>(), 3, libEntete, libEntete.Length);
+    PageRecherche pr = new PageRecherche(critere, cinema.CinemaRequest.Merge(Context.Request), Array.Empty<string>(), Array.Empty<string>(), 3, libEntete, libEntete.Length);
     if (!string.IsNullOrWhiteSpace(idfacture))
         pr.setAWhere(" and idfactureclient = '" + idfacture.Replace("'", "''") + "' ");
     pr.creerObjetPage(libEntete, null);

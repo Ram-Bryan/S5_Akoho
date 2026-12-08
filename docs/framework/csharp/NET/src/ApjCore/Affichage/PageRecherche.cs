@@ -85,8 +85,20 @@ namespace ApjCore.Affichage
         public void creerObjetPage(string[] libEntete, string[] colSomme)
         {
             entetes = libEntete ?? new string[0];
-            Page parser = new Page(critere, getReq());
-            parser.getObjectAvecValeur();
+            // Comme PageRecherche.makeCritere() en Java : seuls les champs du
+            // formulaire de recherche alimentent le critère. Il ne faut PAS
+            // recopier tous les paramètres de la requête sur l'objet critère :
+            // un "id" de fiche (ex. fiche programme) écraserait sinon la colonne
+            // "id" du critère et filtrerait à tort les lignes filles.
+            foreach (Champ champ in formu.getListeChamp())
+            {
+                if (champ == null || string.IsNullOrEmpty(champ.getNom())) continue;
+                PropertyInfo property = FindProperty(critere, champ.getNom());
+                if (property == null || !property.CanWrite) continue;
+                string valeur = getParamSansNull(champ.getNom());
+                if (valeur == null) continue;
+                CGenUtil.setValChamp(critere, property, ConvertValue(valeur, property.PropertyType));
+            }
 
             List<string> values = new List<string>();
             foreach (string column in colonnesIntervalle)

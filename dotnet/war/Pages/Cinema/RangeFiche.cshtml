@@ -1,6 +1,6 @@
 @page "/cinema/range/range-fiche"
 @{
-    var request = Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    var request = cinema.CinemaRequest.Merge(Request);
     CinemaRange o = new CinemaRange();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche range"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("libelle")?.setLibelle("Libellé"); pc.getChampByName("idsalle")?.setLibelle("Salle"); pc.getChampByName("idcategorierange")?.setLibelle("Catégorie");

@@ -1,6 +1,6 @@
 @page "/cinema/categorieRange/categorieRange-saisie"
 @{
-    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
     string mapping = "cinema.CinemaCategorieRange";
     string nomTable = "cinema_categorie_range";
     string apres = "cinema/categorieRange/categorieRange-fiche.jsp";

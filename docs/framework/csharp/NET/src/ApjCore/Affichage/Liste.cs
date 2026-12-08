@@ -65,5 +65,28 @@ namespace ApjCore.Affichage
             html.Append("</select></div>");
             return html.ToString();
         }
+
+        // Portage de Liste.makeHtmlTabInsert : dans un tableau multi-lignes (fille),
+        // le champ doit rester une liste déroulante et non un simple <input>.
+        // Le nom porte déjà le suffixe de ligne (ex. "idfilm_0") : on le réutilise tel quel.
+        public override string getHtmlTableauInsert(int ligne)
+        {
+            string name = WebUtility.HtmlEncode(getNom() ?? string.Empty);
+            if (!getVisible()) return "<input type='hidden' name='" + name + "' value='" + WebUtility.HtmlEncode(getValeur()) + "' />";
+            StringBuilder html = new StringBuilder();
+            html.Append("<select class='")
+                .Append(WebUtility.HtmlEncode(getCss() ?? string.Empty)).Append("' id='").Append(name)
+                .Append("' name='").Append(name).Append("'><option value=''></option>");
+            foreach (ClassMAPTable option in baseListe)
+            {
+                string text = Convert.ToString(CGenUtil.getValeurFieldByMethod(option, colAffiche)) ?? string.Empty;
+                string value = Convert.ToString(CGenUtil.getValeurFieldByMethod(option, colValeur)) ?? string.Empty;
+                html.Append("<option value='").Append(WebUtility.HtmlEncode(value)).Append("'");
+                if (string.Equals(value, getValeur(), StringComparison.OrdinalIgnoreCase)) html.Append(" selected");
+                html.Append('>').Append(WebUtility.HtmlEncode(text)).Append("</option>");
+            }
+            html.Append("</select>");
+            return html.ToString();
+        }
     }
 }

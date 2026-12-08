@@ -1,6 +1,6 @@
 @page "/cinema/reservation/reservation-saisie"
 @{
-    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
     string classeMere = "cinema.CinemaReservation";
     string classeFille = "cinema.CinemaDetailReservation";
     string nomTableFille = "cinema_detail_reservation";

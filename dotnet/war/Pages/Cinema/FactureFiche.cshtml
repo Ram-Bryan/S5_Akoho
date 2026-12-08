@@ -1,6 +1,6 @@
 @page "/cinema/facture/facture-fiche"
 @{
-    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
     FactureClient f = new FactureClient();
     PageConsulte pc = new PageConsulte(f, request, null);
     pc.setTitre("Fiche facture");

@@ -1,6 +1,6 @@
 @page "/cinema/client/client-liste"
 @{
-    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
     CinemaClient o = new CinemaClient();
     string[] listeCrt = { "id", "nom" };
     string[] listeInt = { };

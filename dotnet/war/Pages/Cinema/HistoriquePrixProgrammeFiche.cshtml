@@ -1,6 +1,6 @@
 @page "/cinema/historiquePrixProgramme/historiquePrixProgramme-fiche"
 @{
-    IDictionary<string, string> request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
     CinemaHistoriquePrixProgramme o = new CinemaHistoriquePrixProgramme();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche prix programme");
