@@ -1,6 +1,5 @@
-@page "/cinema/salle/salle-fiche"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaSalle o = new CinemaSalle();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche salle");
@@ -15,7 +14,7 @@
     string pageModif = "cinema/salle/salle-saisie.jsp&acte=update";
     string classe = "cinema.CinemaSalle";
 
-    string tab = Request.Query["tab"].ToString();
+    string tab = Context.Request.Query["tab"].ToString();
     if (string.IsNullOrWhiteSpace(tab)) tab = "inc/salle-ranges";
 }
 <div class="content-wrapper">

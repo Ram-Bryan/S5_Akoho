@@ -2,7 +2,7 @@
     string idprogramme = Context.Request.Query["id"].ToString();
     CinemaDetailProgrammeLib critere = new CinemaDetailProgrammeLib();
     string[] libEntete = new[] { "id", "filmlib", "filmeduree", "rang" };
-    PageRecherche pr = new PageRecherche(critere, cinema.CinemaRequest.Merge(Context.Request), Array.Empty<string>(), Array.Empty<string>(), 4, libEntete, libEntete.Length);
+    PageRecherche pr = new PageRecherche(critere, Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase), Array.Empty<string>(), Array.Empty<string>(), 4, libEntete, libEntete.Length);
     if (!string.IsNullOrWhiteSpace(idprogramme))
         pr.setAWhere(" and idprogramme = '" + idprogramme.Replace("'", "''") + "' ");
     pr.creerObjetPage(libEntete, null);

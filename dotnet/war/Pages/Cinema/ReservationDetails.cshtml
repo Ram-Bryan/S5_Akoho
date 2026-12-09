@@ -3,7 +3,7 @@
     CinemaDetailReservationCpl critere = new CinemaDetailReservationCpl();
     critere.setNomTable("cinema_detail_reservation_cpl");
     string[] libEntete = new[] { "id", "placelib", "rangelib", "sallelib", "prix" };
-    PageRecherche pr = new PageRecherche(critere, cinema.CinemaRequest.Merge(Context.Request), Array.Empty<string>(), Array.Empty<string>(), 3, libEntete, libEntete.Length);
+    PageRecherche pr = new PageRecherche(critere, Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase), Array.Empty<string>(), Array.Empty<string>(), 3, libEntete, libEntete.Length);
     if (!string.IsNullOrWhiteSpace(idreservation))
         pr.setAWhere(" and idreservation='" + idreservation.Replace("'", "''") + "' order by placelib");
     pr.creerObjetPage(libEntete, null);

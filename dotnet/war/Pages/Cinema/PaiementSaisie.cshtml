@@ -1,6 +1,5 @@
-@page "/cinema/paiement/paiement-saisie"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string mapping = "cinema.CinemaPaiement";
     string nomTable = "cinema_paiement";
     string apres = "cinema/paiement/paiement-fiche.jsp";
@@ -27,7 +26,7 @@
     // Java: u.getUser().getTuppleID() ; pas d'utilisateur injecté ici, on garde la valeur par défaut/issue de request.
     pi.getFormu().getChamp("iduser")?.setDefaut("0");
 
-    string acte = Request.Query["acte"].ToString();
+    string acte = Context.Request.Query["acte"].ToString();
     if (!string.IsNullOrWhiteSpace(acte) && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
     {
         pi.setTitre("Modification d'un paiement");

@@ -1,6 +1,5 @@
-@page "/cinema/facture/facture-fiche"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     FactureClient f = new FactureClient();
     PageConsulte pc = new PageConsulte(f, request, null);
     pc.setTitre("Fiche facture");
@@ -18,7 +17,7 @@
     string pageActuel = "cinema/facture/facture-fiche.jsp";
     string pageListe = "cinema/facture/facture-liste.jsp";
 
-    string tab = Request.Query["tab"].ToString();
+    string tab = Context.Request.Query["tab"].ToString();
     if (string.IsNullOrWhiteSpace(tab)) tab = "inc/facture-det";
 }
 <div class="content-wrapper">

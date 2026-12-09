@@ -1,11 +1,12 @@
-@page "/cinema/film/film-categorie"
 @{
-    var request = cinema.CinemaRequest.Merge(Request);
+    var request = Context.Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    if (Context.Request.HasFormContentType) foreach (var item in Context.Request.Form) if (!request.ContainsKey(item.Key)) request[item.Key] = item.Value.ToString();
+    string Get(string name) => request.TryGetValue(name, out string value) ? value : string.Empty;
     string mapping = "cinema.CinemaCategorieFilm";
     string nomTable = "cinema_categorie_film";
     string apres = "cinema/film/film-fiche.jsp";
 
-    string idfilmParam = CinemaRequest.Get(request, "idfilm");
+    string idfilmParam = Get("idfilm");
 
     CinemaCategorieFilm o = new CinemaCategorieFilm();
     PageInsert pi = new PageInsert(o, request);

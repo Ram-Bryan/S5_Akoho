@@ -1,6 +1,6 @@
-@page "/cinema/place/place-liste"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    if (Context.Request.HasFormContentType) foreach (var item in Context.Request.Form) if (!request.ContainsKey(item.Key)) request[item.Key] = item.Value.ToString();
     CinemaPlace o = new CinemaPlace();
     string[] listeCrt = { "id", "libelle", "idrange" };
     string[] listeInt = { };

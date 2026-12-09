@@ -1,6 +1,5 @@
-@page "/cinema/programme/programme-saisie"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string acte = request.TryGetValue("acte", out string acteValue) ? acteValue : string.Empty;
 
     string classeMere = "cinema.CinemaProgramme";

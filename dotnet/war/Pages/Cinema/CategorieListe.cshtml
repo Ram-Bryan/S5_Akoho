@@ -1,6 +1,5 @@
-@page "/cinema/categorie/categorie-liste"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaCategorie o = new CinemaCategorie();
     string[] listeCrt = { "id", "libelle" };
     string[] listeInt = { };

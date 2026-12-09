@@ -1,8 +1,14 @@
-@page "/cinema/apresTarif"
 @{
-    IDictionary<string, string> request = CinemaRequest.Merge(Request);
+    Dictionary<string, string> request = Context.Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    if (Context.Request.HasFormContentType)
+    {
+        foreach (var item in Context.Request.Form)
+            if (!request.ContainsKey(item.Key)) request[item.Key] = item.Value.ToString();
+    }
+    string Get(string name) => request.TryGetValue(name, out string value) ? value : string.Empty;
+    UserEJBBean userEJB = new UserEJBBean();
     string error = null;
-    string acte = CinemaRequest.Get(request, "acte");
+    string acte = Get("acte");
 
     if (!string.IsNullOrWhiteSpace(acte))
     {
@@ -14,17 +20,17 @@
             if (connection == null) throw new InvalidOperationException("Connexion Oracle indisponible.");
             database.commitOFF();
 
-            string nomtable = CinemaRequest.Get(request, "nomtable");
-            string typeBoutton = CinemaRequest.Get(request, "type");
-            string bute = CinemaRequest.Get(request, "bute");
-            string action = CinemaRequest.Get(request, "action");
-            string classe = CinemaRequest.Get(request, "classe");
-            string id = CinemaRequest.Get(request, "id");
-            string acteDetail = CinemaRequest.Get(request, "acteDetail");
-            string tempRajout = CinemaRequest.Get(request, "rajoutLien");
-            string tempRajoutFormu = CinemaRequest.Get(request, "rajoutLienFormu");
+            string nomtable = Get("nomtable");
+            string typeBoutton = Get("type");
+            string bute = Get("bute");
+            string action = Get("action");
+            string classe = Get("classe");
+            string id = Get("id");
+            string acteDetail = Get("acteDetail");
+            string tempRajout = Get("rajoutLien");
+            string tempRajoutFormu = Get("rajoutLienFormu");
             bool hasChampUrl = request.ContainsKey("champUrl");
-            string champUrl = CinemaRequest.Get(request, "champUrl");
+            string champUrl = Get("champUrl");
             if (string.IsNullOrWhiteSpace(typeBoutton)) typeBoutton = "3";
             if (hasChampUrl) bute = "popup/apresPopup.jsp";
 
@@ -33,7 +39,7 @@
             if (!string.IsNullOrWhiteSpace(tempRajout))
             {
                 foreach (string name in tempRajout.Split('-', StringSplitOptions.RemoveEmptyEntries))
-                    rajoutLie += "&" + name + "=" + CinemaRequest.Get(request, name);
+                    rajoutLie += "&" + name + "=" + Get(name);
             }
 
             string rajoutLieFormu = string.Empty;
@@ -49,7 +55,7 @@
 
             // Comme dans apresTarif.jsp : un insert portant déjà un id devient un update.
             if (string.Equals(acte, "insert", StringComparison.OrdinalIgnoreCase)
-                && !string.IsNullOrWhiteSpace(CinemaRequest.Get(request, idAttributeName)))
+                && !string.IsNullOrWhiteSpace(Get(idAttributeName)))
             {
                 acte = "update";
             }
@@ -65,7 +71,7 @@
                     PageInsert page = new PageInsert(model, request);
                     ClassMAPTable value = page.getObjectAvecValeur();
                     if (!string.IsNullOrWhiteSpace(nomtable)) value.setNomTable(nomtable);
-                    ClassMAPTable created = value.createObject("0", connection);
+                    ClassMAPTable created = (ClassMAPTable)userEJB.createObject(value, connection);
                     if (created != null) id = created.getTuppleID();
                     break;
                 }
@@ -76,7 +82,7 @@
                     Page page = new Page(model, request);
                     ClassMAPTable value = page.getObjectAvecValeur();
                     if (!string.IsNullOrWhiteSpace(nomtable)) value.setNomTable(nomtable);
-                    value.updateObject("0", connection);
+                    userEJB.updateObject(value, connection);
                     id = value.getTuppleID();
                     break;
                 }
@@ -87,10 +93,10 @@
                     Page page = new Page(model, request);
                     ClassMAPTable value = page.getObjectAvecValeur();
                     if (!string.IsNullOrWhiteSpace(nomtable)) value.setNomTable(nomtable);
-                    value.updateObject("0", connection);
+                    userEJB.updateObject(value, connection);
                     id = value.getTuppleID();
                     ClassMAPTable loaded = Reload(model, id, nomtable, connection);
-                    if (loaded is ClassEtat state) state.validerObject("0", connection);
+                    if (loaded is ClassEtat state) userEJB.validerObject(state, connection);
                     else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
                     break;
                 }
@@ -100,15 +106,15 @@
                     PageInsert page = new PageInsert(model, request);
                     ClassMAPTable value = page.getObjectAvecValeur();
                     if (!string.IsNullOrWhiteSpace(nomtable)) value.setNomTable(nomtable);
-                    ClassMAPTable created = value.createObject("0", connection);
+                    ClassMAPTable created = (ClassMAPTable)userEJB.createObject(value, connection);
                     val = created.getTuppleID();
 
                     ClassMAPTable target = (ClassMAPTable)Activator.CreateInstance(model.GetType());
-                    target.setValChamp(idAttributeName, CinemaRequest.Get(request, "id"));
+                    target.setValChamp(idAttributeName, Get("id"));
                     if (!string.IsNullOrWhiteSpace(nomtable)) target.setNomTable(nomtable);
-                    ClassMAPTable loaded = Reload(target, CinemaRequest.Get(request, "id"),
+                    ClassMAPTable loaded = Reload(target, Get("id"),
                         string.IsNullOrWhiteSpace(nomtable) ? null : nomtable, connection);
-                    if (loaded is ClassEtat state) state.validerObject("0", connection);
+                    if (loaded is ClassEtat state) userEJB.validerObject(state, connection);
                     else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
                     earlyRedirect = BuildIdRedirect(bute, rajoutLie, val);
                     break;
@@ -121,7 +127,7 @@
                     if (target != null)
                     {
                         // Comme UserEJB.deleteObjetFille : les erreurs sont avalées.
-                        try { target.deleteToTableWithHisto("0", connection); }
+                        try { userEJB.deleteObjetFille(target, connection); }
                         catch (Exception exception) { Console.Error.WriteLine(exception.Message); }
                     }
                     break;
@@ -134,8 +140,8 @@
                     ClassMAPTable target = Reload(model, id,
                         string.IsNullOrWhiteSpace(nomtable) ? null : nomtable, connection);
                     if (target == null) throw new Exception("Erreur durant la suppression, Objet introuvable");
-                    target.deleteToTableWithHisto("0", connection);
-                    earlyRedirect = CinemaRequest.TranslateJavaReturnUrl(bute + rajoutLie + rajoutLieFormu);
+                    userEJB.deleteObject(target, connection);
+                    earlyRedirect = BuildModuleReturn(bute + rajoutLie + rajoutLieFormu);
                     break;
                 }
 
@@ -147,7 +153,7 @@
                         string.IsNullOrWhiteSpace(nomtable) ? null : nomtable, connection);
                     if (loaded is ClassEtat state)
                     {
-                        ClassMAPTable validated = state.validerObject("0", connection);
+                        ClassMAPTable validated = (ClassMAPTable)userEJB.validerObject(state, connection);
                         val = validated.getTuppleID();
                     }
                     else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
@@ -161,7 +167,7 @@
                     if (!string.IsNullOrWhiteSpace(nomtable)) model.setNomTable(nomtable);
                     ClassMAPTable loaded = Reload(model, id,
                         string.IsNullOrWhiteSpace(nomtable) ? null : nomtable, connection);
-                    if (loaded is ClassEtat state) state.cloturerObject("0", connection);
+                    if (loaded is ClassEtat state) userEJB.cloturerObject(state, connection);
                     else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
                     break;
                 }
@@ -174,7 +180,7 @@
                         string.IsNullOrWhiteSpace(nomtable) ? null : nomtable, connection);
                     if (loaded is ClassEtat state)
                     {
-                        ClassMAPTable paid = state.payerObject("0", connection);
+                        ClassMAPTable paid = (ClassMAPTable)userEJB.payerObject(state, connection);
                         if (paid != null) id = paid.getTuppleID();
                     }
                     else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
@@ -185,7 +191,7 @@
                 {
                     model.setValChamp(idAttributeName, id);
                     ClassMAPTable loaded = Reload(model, id, null, connection);
-                    if (loaded is ClassEtat state) state.annulerObject("0", connection);
+                    if (loaded is ClassEtat state) userEJB.annulerObject(state, connection);
                     else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
                     break;
                 }
@@ -196,15 +202,14 @@
                     if (!string.IsNullOrWhiteSpace(nomtable)) model.setNomTable(nomtable);
                     ClassMAPTable loaded = Reload(model, id,
                         string.IsNullOrWhiteSpace(nomtable) ? null : nomtable, connection);
-                    if (loaded is ClassEtat state) state.annulerVisa("0", connection);
+                    if (loaded is ClassEtat state) userEJB.annulerVisa(state, connection);
                     else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
                     break;
                 }
 
                 case "finaliser":
                 {
-                    // UserEJB.finaliser ne fait que passer l'objet en mode "modif" (méthode dépréciée).
-                    model.setMode("modif");
+                    userEJB.finaliser(model, connection);
                     break;
                 }
 
@@ -214,7 +219,7 @@
                     if (!string.IsNullOrWhiteSpace(nomtable)) model.setNomTable(nomtable);
                     ClassMAPTable loaded = Reload(model, id,
                         string.IsNullOrWhiteSpace(nomtable) ? null : nomtable, connection);
-                    if (loaded is ClassEtat state) state.changeState(acteDetail, "0", connection);
+                    if (loaded is ClassEtat state) userEJB.changeState(state, acteDetail, connection);
                     else throw new InvalidOperationException("La classe n'est pas une ClassEtat.");
                     break;
                 }
@@ -227,12 +232,12 @@
 
             if (!string.IsNullOrWhiteSpace(earlyRedirect))
             {
-                Response.Redirect(earlyRedirect);
+                Context.Response.Redirect(earlyRedirect);
                 return;
             }
 
             string returnUrl = BuildReturnUrl(bute, rajoutLie, val, id, idAttributeName);
-            Response.Redirect(returnUrl);
+            Context.Response.Redirect(returnUrl);
             return;
         }
         catch (Exception exception)
@@ -283,16 +288,36 @@
 
     private static string BuildIdRedirect(string bute, string rajoutLie, string id)
     {
-        string url = CinemaRequest.TranslateJavaReturnUrl(bute + rajoutLie);
-        return CinemaRequest.AppendQuery(url, "id", id);
+        string url = BuildModuleReturn(bute + rajoutLie);
+        return AppendModuleQuery(url, "id", id);
     }
 
     private static string BuildReturnUrl(string bute, string rajoutLie, string val, string id, string idAttributeName)
     {
-        string url = CinemaRequest.TranslateJavaReturnUrl(bute + rajoutLie);
-        url = CinemaRequest.AppendQuery(url, "valeur", val ?? string.Empty);
-        if (!string.IsNullOrWhiteSpace(id) && !CinemaRequest.HasQueryKey(url, idAttributeName))
-            url = CinemaRequest.AppendQuery(url, idAttributeName, id);
+        string url = BuildModuleReturn(bute + rajoutLie);
+        url = AppendModuleQuery(url, "valeur", val ?? string.Empty);
+        if (!string.IsNullOrWhiteSpace(id) && !HasModuleQueryKey(url, idAttributeName))
+            url = AppendModuleQuery(url, idAttributeName, id);
         return url;
+    }
+
+    private static string BuildModuleReturn(string target)
+    {
+        if (string.IsNullOrWhiteSpace(target)) return "/module.jsp";
+        string[] parts = target.TrimStart('/').Split('&', StringSplitOptions.RemoveEmptyEntries);
+        string url = "/module.jsp?but=" + Uri.EscapeDataString(parts[0]);
+        foreach (string part in parts.Skip(1)) url += "&" + part;
+        return url;
+    }
+
+    private static string AppendModuleQuery(string url, string name, string value)
+    {
+        return url + "&" + Uri.EscapeDataString(name) + "=" + Uri.EscapeDataString(value ?? string.Empty);
+    }
+
+    private static bool HasModuleQueryKey(string url, string name)
+    {
+        return url.Split('?', 2).Skip(1).SelectMany(query => query.Split('&'))
+            .Any(pair => string.Equals(pair.Split('=', 2)[0], name, StringComparison.OrdinalIgnoreCase));
     }
 }

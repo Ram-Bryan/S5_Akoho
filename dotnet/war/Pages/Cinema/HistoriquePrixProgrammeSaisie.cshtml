@@ -1,6 +1,5 @@
-@page "/cinema/historiquePrixProgramme/historiquePrixProgramme-saisie"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string mapping = "cinema.CinemaHistoriquePrixProgramme";
     string nomTable = "cinema_hist_prix_programme";
     string apres = "cinema/historiquePrixProgramme/historiquePrixProgramme-fiche.jsp";
@@ -13,9 +12,9 @@
     Liste listeProg = new Liste("idprogramme", new CinemaProgramme(), "id", "id");
     pi.getFormu().changerEnChamp(new Liste[] { listeProg });
 
-    if (!string.IsNullOrEmpty(Request.Query["idprogramme"]))
+    if (!string.IsNullOrEmpty(Context.Request.Query["idprogramme"]))
     {
-        pi.getFormu().getChamp("idprogramme")?.setDefaut(Request.Query["idprogramme"]);
+        pi.getFormu().getChamp("idprogramme")?.setDefaut(Context.Request.Query["idprogramme"]);
     }
 
     pi.getFormu().getChamp("idprogramme")?.setLibelle("Programme");
@@ -23,7 +22,7 @@
     pi.getFormu().getChamp("datedebut")?.setLibelle("Date d'effet");
     pi.getFormu().getChamp("datedebut")?.setDefaut(ApjCore.Utilitaire.Utilitaire.dateDuJour());
 
-    string acte = Request.Query["acte"];
+    string acte = Context.Request.Query["acte"];
     if (!string.IsNullOrEmpty(acte) && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
     {
         pi.setTitre("Modification prix programme");

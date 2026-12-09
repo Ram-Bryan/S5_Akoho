@@ -1,6 +1,5 @@
-@page "/cinema/paiement/paiement-liste"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaPaiement o = new CinemaPaiement();
     string[] listeCrt = { "id", "idfacture", "daty" };
     string[] listeInt = { "daty" };

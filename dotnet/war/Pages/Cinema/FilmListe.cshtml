@@ -1,6 +1,5 @@
-@page "/cinema/film/film-liste"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaFilmLib o = new CinemaFilmLib();
 
     string[] listeCrt = { "id", "titre", "duree", "realisateur", "idclassification" };

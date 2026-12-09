@@ -1,6 +1,5 @@
-@page "/cinema/reservation/reservation-saisie"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string classeMere = "cinema.CinemaReservation";
     string classeFille = "cinema.CinemaDetailReservation";
     string nomTableFille = "cinema_detail_reservation";
@@ -61,7 +60,7 @@
     string[] colOrdre = { "idplace" };
     pi.getFormufle().setColOrdre(colOrdre);
 
-    string acte = Request.Query["acte"].ToString();
+    string acte = Context.Request.Query["acte"].ToString();
     if (!string.IsNullOrWhiteSpace(acte) && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
     {
         pi.setTitre("Modification d'une réservation");
@@ -83,7 +82,7 @@
     <form id="formId" class='container' action="?but=apresMultiple.jsp" method="post">
         @Html.Raw(pi.getFormu().getHtmlInsert())
         @Html.Raw(pi.getFormufle().getHtmlTableauInsert())
-        <input name="acte" type="hidden" value="insert">
+        <input name="acte" type="hidden" value="@(string.Equals(Context.Request.Query["acte"].ToString(), "update", StringComparison.OrdinalIgnoreCase) ? "updateInsert" : "insert")">
         <input name="bute" type="hidden" value="cinema/reservation/reservation-fiche.jsp">
         <input name="classe" type="hidden" value="cinema.CinemaReservation">
         <input name="classefille" type="hidden" value="cinema.CinemaDetailReservation">

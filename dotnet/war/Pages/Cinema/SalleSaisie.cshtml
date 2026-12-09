@@ -1,7 +1,6 @@
-@page "/cinema/salle/salle-saisie"
 @{
     ViewData["Title"] = "Saisie salle";
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string mapping = "cinema.CinemaSalle";
     string nomTable = "cinema_salle";
     string apres = "cinema/salle/salle-fiche.jsp";

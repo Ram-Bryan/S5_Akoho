@@ -1,6 +1,5 @@
-@page "/cinema/facture/facture-saisie"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     string mapping = "cinema.CinemaFactureClient";
     string nomTable = "cinema_facture_client";
     string apres = "cinema/facture/facture-fiche.jsp";
@@ -33,7 +32,7 @@
     );
     pi.getFormu().getChamp("idreservation")?.setLibelle("Reservation");
 
-    string acte = Request.Query["acte"].ToString();
+    string acte = Context.Request.Query["acte"].ToString();
     if (!string.IsNullOrWhiteSpace(acte) && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
     {
         pi.setTitre("Modification facture");

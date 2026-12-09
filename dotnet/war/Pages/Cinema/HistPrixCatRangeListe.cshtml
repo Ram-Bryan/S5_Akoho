@@ -1,6 +1,5 @@
-@page "/cinema/histPrixCatRange/histPrixCatRange-liste"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaHistoriquePrixCategorieRange o = new CinemaHistoriquePrixCategorieRange();
     string[] listeCrt = { "id", "idcategorierange", "datedebut" };
     string[] listeInt = { "datedebut" };

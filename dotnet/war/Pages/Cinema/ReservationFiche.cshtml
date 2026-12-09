@@ -1,6 +1,5 @@
-@page "/cinema/reservation/reservation-fiche"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaReservation f = new CinemaReservation();
     PageConsulte pc = new PageConsulte(f, request, null);
     string lien = string.Empty;
@@ -21,7 +20,7 @@
     string pageListe = "cinema/reservation/reservation-liste.jsp";
     string classe = "cinema.CinemaReservation";
 
-    string tab = Request.Query["tab"].ToString();
+    string tab = Context.Request.Query["tab"].ToString();
     if (string.IsNullOrWhiteSpace(tab))
     {
         tab = "inc/reservation-det";

@@ -1,6 +1,7 @@
-@page "/cinema/film/film-saisie"
 @{
-    var request = cinema.CinemaRequest.Merge(Request);
+    var request = Context.Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    if (Context.Request.HasFormContentType) foreach (var item in Context.Request.Form) if (!request.ContainsKey(item.Key)) request[item.Key] = item.Value.ToString();
+    string Get(string name) => request.TryGetValue(name, out string value) ? value : string.Empty;
     string mapping = "cinema.CinemaFilm";
     string nomTable = "cinema_film";
     string apres = "cinema/film/film-fiche.jsp";
@@ -16,7 +17,7 @@
     pi.getFormu().getChamp("realisateur")?.setLibelle("Realisateur");
     pi.getFormu().getChamp("idclassification")?.setLibelle("Classification");
 
-    string acte = CinemaRequest.Get(request, "acte");
+    string acte = Get("acte");
     if (acte.Equals("update", StringComparison.OrdinalIgnoreCase)) pi.setTitre("Modification film");
 
     pi.preparerDataFormu();

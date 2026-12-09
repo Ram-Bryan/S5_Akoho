@@ -1,6 +1,5 @@
-@page "/cinema/paiement/paiement-fiche"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
 
     CinemaPaiement o = new CinemaPaiement();
     PageConsulte pc = new PageConsulte(o, request, null);

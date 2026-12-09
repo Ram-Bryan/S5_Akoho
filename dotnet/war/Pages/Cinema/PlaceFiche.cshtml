@@ -1,6 +1,6 @@
-@page "/cinema/place/place-fiche"
 @{
-    var request = cinema.CinemaRequest.Merge(Request);
+    var request = Context.Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    if (Context.Request.HasFormContentType) foreach (var item in Context.Request.Form) if (!request.ContainsKey(item.Key)) request[item.Key] = item.Value.ToString();
     CinemaPlace o = new CinemaPlace();
     PageConsulte pc = new PageConsulte(o, request, null);
     pc.setTitre("Fiche place"); pc.getChampByName("id")?.setLibelle("Id"); pc.getChampByName("libelle")?.setLibelle("Place"); pc.getChampByName("idrange")?.setLibelle("Range");

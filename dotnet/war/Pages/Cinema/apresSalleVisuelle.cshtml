@@ -1,14 +1,13 @@
-@page "/cinema/salle/ui/apresSalleVisuelle"
 @{
     string error = null;
     string createdId = null;
 
-    Dictionary<string, string> form = Request.Query
-        .Concat(Request.HasFormContentType ? Request.Form : Enumerable.Empty<KeyValuePair<string, Microsoft.Extensions.Primitives.StringValues>>())
+    Dictionary<string, string> form = Context.Request.Query
+        .Concat(Context.Request.HasFormContentType ? Context.Request.Form : Enumerable.Empty<KeyValuePair<string, Microsoft.Extensions.Primitives.StringValues>>())
         .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
         .ToDictionary(group => group.Key, group => group.First().Value.ToString(), StringComparer.OrdinalIgnoreCase);
 
-    if (Request.Method == "POST" || form.ContainsKey("libelle"))
+    if (Context.Request.Method == "POST" || form.ContainsKey("libelle"))
     {
         UtilDB database = new();
         try
@@ -52,7 +51,7 @@
 
             database.valider();
             createdId = salle.getId();
-            Response.Redirect("/cinema/salle/salle-fiche?id=" + Uri.EscapeDataString(createdId));
+            Context.Response.Redirect("/cinema/salle/salle-fiche?id=" + Uri.EscapeDataString(createdId));
             return;
         }
         catch (Exception exception)

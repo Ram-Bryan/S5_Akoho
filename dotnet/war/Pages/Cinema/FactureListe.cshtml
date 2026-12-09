@@ -1,6 +1,5 @@
-@page "/cinema/facture/facture-liste"
 @{
-    IDictionary<string, string> request = cinema.CinemaRequest.Merge(Request);
+    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     FactureClient o = new FactureClient();
     string[] listeCrt = { "id", "idclient", "idreservationcinema", "daty" };
     string[] listeInt = { "daty" };
