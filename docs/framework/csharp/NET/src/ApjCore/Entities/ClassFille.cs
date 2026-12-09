@@ -6,11 +6,12 @@ using ApjCore.Utilitaire;
 namespace ApjCore.Bean
 {
     /// <summary>Portage de bean.ClassFille : entité fille rattachée à une mère par 'mere'.</summary>
-    public abstract class ClassFille : ClassUser
+    public abstract class ClassFille : ClassEtat
     {
         private ClassMere mere;
         protected string idfille;
         private string liaisonMere;
+        private string nomClasseMere;
 
         public ClassFille()
         {
@@ -46,6 +47,9 @@ namespace ApjCore.Bean
         public string getLiaisonMere() { return LiaisonMere; }
         public void setLiaisonMere(string value) { LiaisonMere = value; }
 
+        public string getNomClasseMere() { return nomClasseMere; }
+        public void setNomClasseMere(string nomClasseMer) { nomClasseMere = nomClasseMer; }
+
         public virtual void findMere(string nomTable, DbConnection c)
         {
             if (string.IsNullOrEmpty(nomTable))
@@ -76,6 +80,16 @@ namespace ApjCore.Bean
 
         protected virtual Type getTypeMere()
         {
+            if (!string.IsNullOrEmpty(nomClasseMere))
+            {
+                Type type = Type.GetType(nomClasseMere, false);
+                if (type != null && typeof(ClassMere).IsAssignableFrom(type)) return type;
+                foreach (System.Reflection.Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    type = assembly.GetType(nomClasseMere, false);
+                    if (type != null && typeof(ClassMere).IsAssignableFrom(type)) return type;
+                }
+            }
             return typeof(ClassMereImplementation);
         }
 

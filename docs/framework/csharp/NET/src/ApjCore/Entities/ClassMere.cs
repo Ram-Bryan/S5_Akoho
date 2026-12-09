@@ -8,7 +8,7 @@ namespace ApjCore.Bean
     /// <summary>
     /// Portage de bean.ClassMere : entité maîtresse avec filles typées (id/idfille/mere).
     /// </summary>
-    public abstract class ClassMere : ClassUser
+    public abstract class ClassMere : ClassEtat
     {
         private ClassFille[] fille;
         private Champ[] champsFille;
@@ -141,6 +141,25 @@ namespace ApjCore.Bean
             return typeof(ClassFilleImplementation);
         }
 
+        public override ClassMAPTable createObject(string u, DbConnection c)
+        {
+            ClassMAPTable ret = base.createObject(u, c);
+            if (fille == null)
+            {
+                return ret;
+            }
+            foreach (ClassFille f in fille)
+            {
+                string idMereF = f.getValInsert(getLiaisonFille());
+                if (string.IsNullOrEmpty(idMereF) || !getTuppleID().Equals(idMereF, StringComparison.OrdinalIgnoreCase))
+                {
+                    f.setValChamp(getLiaisonFille(), getTuppleID());
+                }
+                f.createObject(u, c);
+            }
+            return ret;
+        }
+
         public override ClassMAPTable[] createObject(DbConnection c)
         {
             return new ClassMAPTable[] { createObjectMultiple(null, c) };
@@ -154,7 +173,7 @@ namespace ApjCore.Bean
             TransactionContext.Current = transaction;
             try
             {
-                ClassMAPTable saved = this.createObject(u, c);
+                ClassMAPTable saved = base.createObject(u, c);
 
                 if (fille != null)
                 {

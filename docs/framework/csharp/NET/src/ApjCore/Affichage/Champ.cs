@@ -31,7 +31,18 @@ namespace ApjCore.Affichage
         public void setNom(string value) { nom = value; }
         public string getLibelle() { return libelle; }
         public void setLibelle(string value) { libelle = value; }
-        public string getValeur() { return valeur ?? defaut ?? string.Empty; }
+        public string getValeur()
+        {
+            if (string.IsNullOrEmpty(valeur) || string.Equals(valeur, "null", StringComparison.OrdinalIgnoreCase))
+            {
+                if (string.IsNullOrEmpty(defaut) || string.Equals(defaut, "null", StringComparison.OrdinalIgnoreCase))
+                {
+                    return string.Empty;
+                }
+                return defaut;
+            }
+            return valeur;
+        }
         public void setValeur(string value) { valeur = value; }
         public string getDefaut() { return defaut; }
         public void setDefaut(string value) { defaut = value; }
