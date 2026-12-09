@@ -167,108 +167,25 @@ namespace ApjCore.Bean
 
         public virtual ClassMAPTable createObjectMultiple(string u, DbConnection c)
         {
-            bool fermee = c.State != System.Data.ConnectionState.Open;
-            if (fermee) c.Open();
-            DbTransaction transaction = c.BeginTransaction();
-            TransactionContext.Current = transaction;
-            try
+            ClassMAPTable ret = base.createObject(u, c);
+            if (fille == null)
             {
-                ClassMAPTable saved = base.createObject(u, c);
-
-                if (fille != null)
-                {
-                    foreach (ClassFille f in fille)
-                    {
-                        f.setMere(this);
-                        f.createObject(u, c);
-                    }
-                }
-
-                transaction.Commit();
-                TransactionContext.Current = null;
-                return saved;
+                return ret;
             }
-            catch
-            {
-                transaction.Rollback();
-                TransactionContext.Current = null;
-                throw;
-            }
-            finally
-            {
-                if (fermee) c.Close();
-            }
+            createObjectFilleMultiple(u, c);
+            return ret;
         }
 
-        public virtual int updateObjectMultiple(string u, DbConnection c)
+        public virtual void createObjectFilleMultiple(string u, DbConnection c)
         {
-            bool fermee = c.State != System.Data.ConnectionState.Open;
-            if (fermee) c.Open();
-            DbTransaction transaction = c.BeginTransaction();
-            TransactionContext.Current = transaction;
-            try
+            foreach (ClassFille f in fille)
             {
-                int result = updateObject(u, c);
-                if (fille != null)
+                string idMereF = f.getValInsert(getLiaisonFille());
+                if (string.IsNullOrEmpty(idMereF) || !getTuppleID().Equals(idMereF, StringComparison.OrdinalIgnoreCase))
                 {
-                    foreach (ClassFille f in fille)
-                    {
-                        f.setMere(this);
-                        if (string.IsNullOrEmpty(f.getTuppleID()) || f.getTuppleID().Equals("0", StringComparison.OrdinalIgnoreCase))
-                        {
-                            f.createObject(u, c);
-                        }
-                        else
-                        {
-                            f.updateObject(u, c);
-                        }
-                    }
+                    f.setValChamp(getLiaisonFille(), getTuppleID());
                 }
-                transaction.Commit();
-                TransactionContext.Current = null;
-                return result;
-            }
-            catch
-            {
-                transaction.Rollback();
-                TransactionContext.Current = null;
-                throw;
-            }
-            finally
-            {
-                if (fermee) c.Close();
-            }
-        }
-
-        public virtual int deleteObjectMultiple(string u, DbConnection c)
-        {
-            bool fermee = c.State != System.Data.ConnectionState.Open;
-            if (fermee) c.Open();
-            DbTransaction transaction = c.BeginTransaction();
-            TransactionContext.Current = transaction;
-            try
-            {
-                if (fille != null)
-                {
-                    foreach (ClassFille f in fille)
-                    {
-                        f.deleteObject(u, c);
-                    }
-                }
-                int result = deleteToTable(c);
-                transaction.Commit();
-                TransactionContext.Current = null;
-                return result;
-            }
-            catch
-            {
-                transaction.Rollback();
-                TransactionContext.Current = null;
-                throw;
-            }
-            finally
-            {
-                if (fermee) c.Close();
+                f.createObject(u, c);
             }
         }
 

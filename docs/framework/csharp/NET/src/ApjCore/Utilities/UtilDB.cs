@@ -202,8 +202,6 @@ namespace ApjCore.Utilitaire
             DbCommand command = connection.CreateCommand();
             if (ActiveTransactions.TryGetValue(connection, out DbTransaction transaction))
                 command.Transaction = transaction;
-            else if (TransactionContext.Current != null && ReferenceEquals(TransactionContext.Current.Connection, connection))
-                command.Transaction = TransactionContext.Current;
 
             // Oracle n'accepte pas les marqueurs positionnels '?' : on les
             // convertit en paramètres ':0', ':1', ... comme le faisait le

@@ -8,24 +8,25 @@
     "net8.0": []
   },
   "packageFolders": {
-    "/home/itu/.nuget/packages/": {}
+    "/home/bryan/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/ApjCore.csproj",
+      "projectUniqueName": "/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/ApjCore.csproj",
       "projectName": "ApjCore",
-      "projectPath": "/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/ApjCore.csproj",
-      "packagesPath": "/home/itu/.nuget/packages/",
-      "outputPath": "/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/obj/",
+      "projectPath": "/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/ApjCore.csproj",
+      "packagesPath": "/home/bryan/.nuget/packages/",
+      "outputPath": "/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/home/itu/.nuget/NuGet/NuGet.Config"
+        "/home/bryan/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
       ],
       "sources": {
+        "/usr/lib/dotnet/library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -43,7 +44,8 @@
         "enableAudit": "true",
         "auditLevel": "low",
         "auditMode": "direct"
-      }
+      },
+      "SdkAnalysisLevel": "10.0.100"
     },
     "frameworks": {
       "net8.0": {
@@ -59,12 +61,22 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[8.0.34, 8.0.34]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[8.0.34, 8.0.34]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.NETCore.App": {
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/10.0.115/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
