@@ -69,10 +69,48 @@ arbiochem-war/web/dateBuild.txt
 # ============================================================
 # C# / .NET build artifacts
 # ============================================================
+# Sorties de compilation
+[Dd]ebug/
+[Rr]elease/
 **/bin/
 **/obj/
+**/out/
 dotnet/publish/
+**/publish/
+**/TestResults/
+**/BenchmarkDotNet.Artifacts/
+
+# Fichiers générés par MSBuild / NuGet
+**/project.assets.json
+**/project.nuget.cache
+**/*.nuget.g.props
+**/*.nuget.g.targets
 **/*.dll
 **/*.pdb
+**/*.mdb
 **/*.cache
+**/*.sourcelink.json
+**/*.deps.json
+**/*.runtimeconfig.json
 **/*.staticwebassets.endpoints.json
+**/*.staticwebassets.runtime.json
+
+# Couverture et résultats de tests
+*.coverage
+*.coveragexml
+*.trx
+TestResults/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.rsuser
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.DotSettings.user
+*.nupkg
+*.snupkg
