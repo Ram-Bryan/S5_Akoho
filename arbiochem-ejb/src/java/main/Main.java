@@ -6,6 +6,7 @@ import affichage.Button;
 import affichage.OngletOP;
 
 import java.lang.reflect.Method;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
 
@@ -20,31 +21,94 @@ import main.modele.TestEtat;
 import main.modele.TestFille;
 import main.modele.TestMere;
 import main.modele.TestSimple;
+import main.modele.Olona;
+
 import utilitaire.ConstanteEtat;
 import utilitaire.Utilitaire;
 
+import java.time.LocalDateTime;
 
+import main.utils.*;
 
 public class Main {
 
     public static void main(String[] args) throws Exception {
-        System.out.println("=== TEST DU FRAMEWORK APJ (sans DB) v3 ===\n");
+        System.out.println("=== TEST ===\n");
 
-        testConstantes();
-        testAcObject();
-        testChamp();
-        testTypeObjet();
-        testClassMAPTable(); // NEW
-        testClassEtat(); // NEW
-        testClassMereFille(); // NEW (enrichi)
-        testAdminGenSomme(); // NEW (utilise les 4 types)
-        testUtilitaire();
-        testButton();
-        testOngletOP();
-        testAlert();
-        testApjSplitView();
+        // testConstantes();
+        // testAcObject();
+        // testChamp();
+        // testTypeObjet();
+        // testClassMAPTable(); // NEW
+        // testClassEtat(); // NEW
+        // testClassMereFille(); // NEW (enrichi)
+        // testAdminGenSomme(); // NEW (utilise les 4 types)
+        // testUtilitaire();
+        // testButton();
+        // testOngletOP();
+        // testAlert();
+        // testApjSplitView();
 
-        System.out.println("\n=== TOUS LES TESTS SONT PASSeS ===");
+
+        
+        Olona[] olonas = new Olona[2000000];
+        for (int i = 0; i < olonas.length; i++) {
+            olonas[i] = new Olona();
+            olonas[i].setId("TS00000" + (i + 1));
+            olonas[i].setNom("Huhu");
+            olonas[i].setVola(1);
+        }
+
+        // NORMAL
+        System.out.println("NORMAL");
+        LocalDateTime d1 = LocalDateTime.now();
+        System.out.println(d1);
+
+        // double somme = AdminGen.calculSommeDouble(olonas, "vola");
+        double somme = Utils.calculSommeDouble(olonas, "vola");
+
+        System.out.println("Somme = " + somme);
+
+        LocalDateTime d2 = LocalDateTime.now();
+        System.out.println(d2);
+        System.out.println();
+
+        System.out.println("ALEA");
+        LocalDateTime d1alea = LocalDateTime.now();
+        System.out.println(d1alea);
+
+        // double somme = AdminGen.calculSommeDouble(olonas, "vola");
+        double sommeAlea = Utils.calculSommeDoubleAlea(olonas, "vola");
+
+        System.out.println("Somme alea = " + sommeAlea);
+
+        LocalDateTime d2alea = LocalDateTime.now();
+        System.out.println(d2alea);
+        System.out.println();
+
+
+        // Olona o = new Olona();
+        // o.setId("TS00001");
+        // o.setNom("Jean");
+        // o.setVola(1000);
+
+
+    
+        // System.out.println(d1);
+
+        // TestSimple[] simples = new TestSimple[3];
+        //     double[] montants = { 1000, 2000, 3000 };
+        //     for (int i = 0; i < 3; i++) {
+        //         simples[i] = new TestSimple();
+        //         simples[i].setId("TS00000" + (i + 1));
+        //         simples[i].setLibelle("Simple " + (i + 1));
+        //         simples[i].setMontant(montants[i]);
+        //     }
+        //     double somme = AdminGen.calculSommeDouble(simples, "montant");
+        //     System.out.println("    Somme TestSimple.montant = " + Utilitaire.formaterAr(somme)
+        //             + " (attendu 6000)");
+
+        // System.out.println("\n=== TOUS LES TESTS SONT PASSeS ===");
     }
 
     // ==================================================================

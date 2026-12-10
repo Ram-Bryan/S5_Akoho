@@ -532,6 +532,23 @@ public class AdminGen {
         }
     }
 
+    // public static double calculSommeAlea(ClassMAPTable[] c, int indice) {
+    //     double somme = 0.0;
+    //     try {
+    //         for (int i = 0; i < c.length; ++i) {
+    //             Object o = c[i].getValeur(indice);
+    //             somme += ((Number)o).doubleValue();
+    //         }
+    //         double f = somme;
+    //         return f;
+    //     }
+    //     catch (Exception ex) {
+    //         ex.printStackTrace();
+    //         double f1 = 0.0;
+    //         return f1;
+    //     }
+    // }
+
     public static double calculSommeDouble(ClassMAPTable[] c, String nomCol) {
         double somme = 0.0;
         try {
