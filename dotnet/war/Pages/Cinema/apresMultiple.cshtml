@@ -67,7 +67,7 @@
                 case "insert":
                 {
                     RequireFille(fille, classeFille);
-                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine, tId);
                     ClassMere mereValue = (ClassMere)page.getObjectAvecValeur();
                     ClassMAPTable[] filles = string.Equals(acte, "insertsanscontrole", StringComparison.OrdinalIgnoreCase)
                         ? page.getObjectFilleAvecValeurSansControle()
@@ -106,7 +106,7 @@
                 case "interview":
                 {
                     RequireFille(fille, classeFille);
-                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine, tId);
                     ClassMere mereValue = (ClassMere)page.getObjectAvecValeur();
                     ClassMAPTable[] filles = string.Equals(acte, "updatesanscontrole", StringComparison.OrdinalIgnoreCase)
                         ? page.getObjectFilleAvecValeurSansControle()
@@ -128,7 +128,7 @@
                     RequireFille(fille, classeFille);
                     string parentId = Get("idMere");
                     if (string.IsNullOrWhiteSpace(parentId)) throw new Exception("Id mere not provided");
-                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine, tId);
                     foreach (ClassMAPTable child in page.getObjectFilleAvecValeur())
                     {
                         if (!string.IsNullOrWhiteSpace(nomtable)) child.setNomTable(nomtable);
@@ -142,7 +142,7 @@
                 case "insertfilleseul":
                 {
                     RequireFille(fille, classeFille);
-                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine, tId);
                     foreach (ClassMAPTable child in page.getObjectFilleAvecValeur())
                         userEJB.createObject(child, connection);
                     earlyRedirect = BuildModuleReturn(bute);
@@ -152,7 +152,7 @@
                 case "deletefille":
                 {
                     RequireFille(fille, classeFille);
-                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine);
+                    PageInsertMultiple page = new PageInsertMultiple(mere, fille, request, nbLine, tId);
                     ClassMere mereValue = (ClassMere)page.getObjectAvecValeur();
                     if (mereValue.getEtat() >= ApjCore.Constante.ConstanteEtat.getEtatValider())
                         throw new Exception("Objet deja viser non modifiable");

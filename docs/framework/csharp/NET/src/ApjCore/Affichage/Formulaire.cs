@@ -153,6 +153,9 @@ namespace ApjCore.Affichage
             }
 
             StringBuilder html = new StringBuilder("<div class='table-responsive'><table class='table'><thead><tr>");
+            // Parité Java (Formulaire.makeHtmlInsertTableauIndexTemplate) : colonne de
+            // cases à cocher "ids" + case "tout cocher" pour choisir les lignes filles.
+            html.Append("<th class='contenuetable' style='text-align: center'><input onclick=\"CocheToutCheckbox(this, 'ids')\" type='checkbox'></th>");
             foreach (string column in columns)
             {
                 Champ field = getChampTableau(column, firstIndex);
@@ -163,6 +166,8 @@ namespace ApjCore.Affichage
             foreach (int index in indices)
             {
                 html.Append("<tr>");
+                html.Append("<td style=\"text-align: center;vertical-align: middle;\" align=center><input type='checkbox' value='")
+                    .Append(index).Append("' name='ids' id='checkbox").Append(index).Append("'/></td>");
                 foreach (string column in columns)
                 {
                     Champ champ = getChampTableau(column, index);

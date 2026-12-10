@@ -36,6 +36,10 @@
         if (c != null) { try { c.Close(); } catch { } }
     }
 
+    // JSON construit côté C# : évite les blocs Razor @: fragiles qui cassaient le <script>.
+    string reservedMapJson = "{" + string.Join(",", reservedPlacesMap.Select(e =>
+        "\"" + e.Key + "\": [" + string.Join(",", e.Value.Select(pid => "\"" + pid + "\"")) + "]")) + "}";
+
     CinemaReservation mere = new CinemaReservation();
     CinemaDetailReservation fille = new CinemaDetailReservation();
     int taille = 20;
@@ -193,17 +197,7 @@
         }
     };
 
-    var reservedPlacesMap = {
-        @{
-            bool firstEntry = true;
-            foreach (var e in reservedPlacesMap)
-            {
-                if (!firstEntry) { @:, }
-                firstEntry = false;
-                @:        "@e.Key": [@Html.Raw(string.Join(",", e.Value.Select(pid => "\"" + pid + "\"")))]
-            }
-        }
-    };
+    var reservedPlacesMap = @Html.Raw(reservedMapJson);
 
     var selectedPlaces = [];
 
@@ -216,14 +210,9 @@
             if (inputsPlace[i]) inputsPlace[i].value = id;
         });
 
-        // Cocher les checkboxes du framework (filtre le "select all")
-        var allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
-        var checkboxes = Array.from(allCheckboxes).filter(function(cb) {
-            return /\d/.test(cb.name || '');
-        });
-        if (checkboxes.length === 0 && allCheckboxes.length > 0) {
-            checkboxes = Array.from(allCheckboxes).slice(1);
-        }
+        // Cocher les cases "ids" des lignes filles correspondant aux places choisies.
+        // (La case "tout cocher" de l'en-tête n'a pas de name : elle est exclue.)
+        var checkboxes = document.querySelectorAll('input[name="ids"]');
         checkboxes.forEach(function(cb, idx) {
             cb.checked = (idx < selectedPlaces.length);
         });

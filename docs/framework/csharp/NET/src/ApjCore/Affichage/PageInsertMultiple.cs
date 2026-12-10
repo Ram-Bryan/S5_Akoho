@@ -15,11 +15,12 @@ namespace ApjCore.Affichage
         private int tailleFille;
         private string[] tabIndice;
 
-        public PageInsertMultiple(ClassMAPTable mere, ClassMAPTable fille, IDictionary<string, string> request, int nbLine, ApjCore.Abstractions.IUserEjb utilisateur = null)
+        public PageInsertMultiple(ClassMAPTable mere, ClassMAPTable fille, IDictionary<string, string> request, int nbLine, string[] tabIndice = null, ApjCore.Abstractions.IUserEjb utilisateur = null)
             : base(mere, request)
         {
             this.fille = fille;
             setUtilisateur(utilisateur);
+            this.tabIndice = NormalizeIndices(tabIndice);
             nombreLigne = Math.Max(1, nbLine);
             string action = getParamSansNull("acte");
             string id = getParamSansNull(mere.getAttributIDName());
@@ -114,36 +115,54 @@ namespace ApjCore.Affichage
             return page.getObjectAvecValeur();
         }
 
-        public ClassMAPTable[] getObjectFilleAvecValeur() { return GetObjectFilles(); }
-        public ClassMAPTable[] getObjectFilleAvecValeurSansControle() { return GetObjectFilles(); }
+        public ClassMAPTable[] getObjectFilleAvecValeur() { return GetObjectFilles(true); }
+        public ClassMAPTable[] getObjectFilleAvecValeurSansControle() { return GetObjectFilles(false); }
 
-        private ClassMAPTable[] GetObjectFilles()
+        private static string[] NormalizeIndices(string[] values)
         {
+            if (values == null) return null;
+            List<string> indices = new List<string>();
+            foreach (string value in values)
+            {
+                if (string.IsNullOrWhiteSpace(value)) continue;
+                foreach (string part in value.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    indices.Add(part.Trim());
+            }
+            return indices.ToArray();
+        }
+
+        // Portage de PageInsertMultiple.getObjectFilleAvecValeur : seules les lignes
+        // cochées (name='ids') sont construites. Sans case cochée, Java lève
+        // « Vous devez cocher » ; la variante SansControle renvoie un tableau vide.
+        private ClassMAPTable[] GetObjectFilles(bool strict)
+        {
+            string[] indices = tabIndice;
+            if (indices == null || indices.Length == 0)
+            {
+                if (strict) throw new Exception("Vous devez cocher");
+                return new ClassMAPTable[0];
+            }
+
             List<ClassMAPTable> result = new List<ClassMAPTable>();
             PropertyInfo[] properties = ListeColonneTable.getFieldListeHeritage(fille);
-            for (int row = 0; row < nombreLigne; row++)
+            foreach (string text in indices)
             {
+                if (!int.TryParse(text, out int row) || row < 0) continue;
+                if (row >= nombreLigne) nombreLigne = row + 1;
                 Dictionary<string, string> values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                bool hasValue = false;
                 foreach (PropertyInfo property in properties)
                 {
                     if (!property.CanWrite) continue;
                     string value = getParamSansNull(property.Name + "_" + row);
                     if (value != null) values[property.Name] = value;
-                    string liaison = fille is ClassFille childModel ? childModel.getLiaisonMere() : null;
-                    bool infrastructureField = property.Name.Equals("id", StringComparison.OrdinalIgnoreCase)
-                        || property.Name.Equals("etat", StringComparison.OrdinalIgnoreCase)
-                        || property.Name.Equals("iduser", StringComparison.OrdinalIgnoreCase)
-                        || (!string.IsNullOrEmpty(liaison) && property.Name.Equals(liaison, StringComparison.OrdinalIgnoreCase));
-                    if (!infrastructureField && !string.IsNullOrWhiteSpace(value)) hasValue = true;
                 }
-                if (!hasValue) continue;
                 ClassMAPTable child = (ClassMAPTable)Activator.CreateInstance(fille.GetType());
                 Page childPage = new Page(child, values);
                 childPage.getObjectAvecValeur();
                 result.Add(child);
             }
-            tabIndice = result.Count == 0 ? new string[0] : Array.ConvertAll(result.ToArray(), item => item.getTuppleID());
+
+            if (result.Count == 0 && strict) throw new Exception("Vous devez cocher");
             return result.ToArray();
         }
     }

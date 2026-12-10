@@ -41,6 +41,9 @@ public sealed class CinemaReservation : ClassMere
 
     public override ClassMAPTable createObject(string refUser, DbConnection c)
     {
+        // La date est utilisée avant le controler() de ClassMere : sans ce garde-fou
+        // une date absente provoquerait « Nullable object must have a value ».
+        if (getDatereservation() == null) throw new Exception("Date de réservation obligatoire");
         if (string.IsNullOrWhiteSpace(getIdstatutreservation())) setIdstatutreservation(ConstanteCinema.STATUTRESERVE);
         ClassFille[] filles = getFille();
         if (filles != null)

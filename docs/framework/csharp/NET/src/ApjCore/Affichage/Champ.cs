@@ -84,14 +84,15 @@ namespace ApjCore.Affichage
 
         public virtual string getHtmlInsert()
         {
-            string value = WebUtility.HtmlEncode(getValeur());
+            string rawValue = getValeur();
             string name = WebUtility.HtmlEncode(nom ?? string.Empty);
             if (!visible)
-                return "<input type='hidden' name='" + name + "' value='" + value + "' />";
+                return "<input type='hidden' name='" + name + "' value='" + WebUtility.HtmlEncode(rawValue) + "' />";
 
             string inputType = type;
             if (inputType != "date" && inputType != "number" && inputType != "email" && inputType != "password" && inputType != "hidden")
                 inputType = "text";
+            string value = WebUtility.HtmlEncode(FormatValueForInputType(rawValue, inputType));
             string required = obligatoire ? " required" : string.Empty;
 
             if (string.IsNullOrEmpty(acClasseMapping))
@@ -127,12 +128,27 @@ namespace ApjCore.Affichage
 
         public virtual string getHtmlTableauInsert(int ligne)
         {
-            string value = WebUtility.HtmlEncode(getValeur());
+            string rawValue = getValeur();
             string name = WebUtility.HtmlEncode(nom ?? string.Empty);
-            if (!visible) return "<input type='hidden' name='" + name + "' value='" + value + "' />";
+            if (!visible) return "<input type='hidden' name='" + name + "' value='" + WebUtility.HtmlEncode(rawValue) + "' />";
             string inputType = type == "number" || type == "date" ? type : "text";
+            string value = WebUtility.HtmlEncode(FormatValueForInputType(rawValue, inputType));
             return "<input class='" + WebUtility.HtmlEncode(css ?? string.Empty) + "' name='" + name
                 + "' type='" + inputType + "' value='" + value + "' " + autre + " />";
+        }
+
+        // Un <input type="date"> n'accepte que le format ISO yyyy-MM-dd. Les valeurs
+        // et défauts du framework sont en dd/MM/yyyy (ex. Utilitaire.dateDuJour()) :
+        // sans conversion le navigateur vide le champ et la date est soumise à null.
+        private static string FormatValueForInputType(string value, string inputType)
+        {
+            if (!string.Equals(inputType, "date", StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(value))
+                return value;
+            if (DateTime.TryParseExact(value.Trim(),
+                    new[] { "dd/MM/yyyy", "dd/MM/yyyy HH:mm", "dd/MM/yyyy HH:mm:ss" },
+                    CultureInfo.GetCultureInfo("fr-FR"), DateTimeStyles.None, out DateTime parsed))
+                return parsed.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return value;
         }
     }
 }

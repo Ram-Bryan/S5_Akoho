@@ -164,8 +164,9 @@ Le bloc « Reste à faire » ci-dessus est périmé. État réel après revue st
 - Build : `dotnet build dotnet/Akoho.Cinema.sln -v q` → 0 erreur.
 
 ### Écarts acceptés (documentés, non corrigés)
-- `PageInsertMultiple` C# : inclut les lignes filles par valeur, sans case à cocher `ids`/`tabIndice`.
-  Java exige au moins une ligne cochée (`"Vous devez cocher"`). Divergence fonctionnelle assumée.
+- ~~`PageInsertMultiple` C# : inclut les lignes filles par valeur, sans case à cocher `ids`/`tabIndice`.~~
+  **Corrigé le 2026-12-10** : colonne `ids` + « tout cocher » et exigence « Vous devez cocher » portées
+  (voir la mise à jour en fin de fichier).
 - `ReservationSaisie` : `acte` caché toujours `insert` (parité Java) ; la promotion
   `insert` → `updateInsert` est faite par `apresMultiple` selon l'`id` soumis.
 - `ModePaiementEnum` (ApjCore) reste distinct ; le modèle cinéma utilise la table `MODEPAIEMENT` comme Java.
@@ -243,3 +244,92 @@ En mode `update`, l'ID est désormais rendu `readonly` (et en `insert` il est om
 ### Note de déploiement
 - Recompiler puis redémarrer le serveur `:5180` : sans redémarrage, l'ancien binaire renvoie encore 400
   et affiche les anciens champs parasites.
+
+---
+
+## Mise à jour — mode visuel, dropdowns, cases « ids » (2026-12-10)
+
+### Mode visuel de réservation cassé (JS invalide)
+`ReservationSaisieVisuelle.cshtml` générait `reservedPlacesMap` avec un bloc Razor `@{ ... @: ... }`
+fragile : le `}` de fermeture de l'objet JS était avalé et la sortie devenait `var reservedPlacesMap = { ;`,
+soit une **SyntaxError JavaScript**. Tout le script du plan de salle était donc abandonné : aucune
+écoute du changement de programme, aucune salle affichée.
+
+Corrigé : la map est construite côté C# en JSON
+(`string reservedMapJson = "{" + string.Join(...) + "}"`) puis rendue via `@Html.Raw(...)`.
+Vérifié : le script est valide (`node --check`) et `reservedPlacesMap` contient bien
+`"CDPR000001": ["CPLA000001", ...]`.
+
+`syncHiddenFields` coche désormais les vraies cases `input[name="ids"]` (les lignes filles), au lieu de
+chercher des cases dont le nom contient un chiffre (l'ancien nom `ids` n'en contient pas).
+
+### Tableau mère/fille : cases à cocher « ids » + « Vous devez cocher »
+Parité Java `Formulaire.makeHtmlInsertTableauIndexTemplate` et `PageInsertMultiple` :
+
+- `Formulaire.getHtmlTableauInsert` ajoute une colonne de cases à cocher :
+  en-tête `<input onclick="CocheToutCheckbox(this, 'ids')" type="checkbox">`,
+  et par ligne `<input type='checkbox' value='<index>' name='ids' id='checkbox<index>'/>`.
+- `CocheToutCheckbox` est porté dans `wwwroot/js/site.js` (auparavant absent du layout C#).
+- `PageInsertMultiple` accepte `string[] tabIndice` (les `ids` postés) et ne construit que les lignes
+  cochées. `getObjectFilleAvecValeur()` lève `Exception("Vous devez cocher")` si aucune ligne n'est
+  cochée ; `getObjectFilleAvecValeurSansControle()` renvoie un tableau vide dans ce cas.
+- `apresMultiple.cshtml` passe `tId` (déjà lu depuis `ids`) aux `PageInsertMultiple`, comme
+  `apresMultiple.jsp` (`new PageInsertMultiple(mere, fille, request, nbLine, tId)`).
+- Vérifié : `reservation-saisie.jsp` (10 lignes), `programme-saisie.jsp` (5 lignes), `range-saisie.jsp`
+  et la saisie visuelle affichent les cases ; un POST sans `ids` renvoie bien « Vous devez cocher »
+  sans écriture en base (le contrôle précède `createObject`).
+
+### Dropdowns
+Tous les `<select>` des pages de saisie/fiche cinéma ont été contrôlés : ils sont alimentés
+(`iddetailprogramme` 19 programmes, `idplace_*` 60 places, `idfilm_*`, `idsalle`, `idrange`,
+`idcategorierange`, `idmodepaiement` 9 modes, etc.).
+Seul `idfacture` (paiement) est vide : il liste la table Akoho `FACTURECLIENT`, qui n'a simplement
+aucune facture dans la base de test — comportement identique à Java, pas un bug de fetch.
+
+### Déploiement
+Recompiler et redémarrer le serveur `:5180` pour prendre ces correctifs.
+
+---
+
+## Correctif — « Nullable object must have a value » à l'enregistrement (2026-12-10)
+
+### Cause
+`PageInsert.CreateChamp` affecte `type="date"` aux propriétés `DateTime`/`DateTime?`.
+Or `Champ.getHtmlInsert` rendait la valeur/défaut telle quelle, en français (`dd/MM/yyyy`,
+ex. `10/12/2026` via `Utilitaire.dateDuJour()`). Un `<input type="date">` n'accepte que
+le format ISO `yyyy-MM-dd` : le navigateur **vide** la valeur invalide et soumet une chaîne vide.
+`CinemaReservation` recevait donc `datereservation = null`, puis `createObject` faisait
+`getDatereservation().Value` → `InvalidOperationException: Nullable object must have a value`.
+
+En mode « cases à cocher » la date avait été choisie manuellement dans le sélecteur natif,
+d'où le succès apparent ; en mode visuel elle restait au défaut non convertible.
+
+### Correctifs
+- `ApjCore/Affichage/Champ.cs` : `getHtmlInsert` / `getHtmlTableauInsert` convertissent
+  désormais `dd/MM/yyyy[ HH:mm[:ss]]` en `yyyy-MM-dd` avant de rendre un `input type="date"`
+  (helper `FormatValueForInputType`). Le formulaire soumet donc une date ISO, relue correctement
+  par `Page.ConvertValue` (qui accepte déjà `yyyy-MM-dd`).
+- `CinemaReservation.createObject` : garde-fou explicite
+  `if (getDatereservation() == null) throw new Exception("Date de réservation obligatoire");`
+  avant tout accès à `.Value`, pour un message clair au lieu du crash Nullable.
+- Correctif global : tous les champs date des formulaires de saisie (paiement, programme, etc.)
+  bénéficient de la conversion ISO, pas seulement la réservation.
+
+### Vérifié (sans écriture en base)
+- Pages classique et visuelle : `datereservation` rendu en `value='2026-12-10'`.
+- POST de contrôle avec date ISO + place disponible mais **sans client** : le traitement atteint
+  `controler()` et renvoie « Client obligatoire » (plus de « Nullable object must have a value »,
+  aucune insertion effectuée).
+
+---
+
+## Correctif — dropdown catégorie vide en création visuelle de salle (2026-12-10)
+
+Dans `SalleSaisieVisuelle.cshtml`, le template JS contenait `\${optionsCat}` (échappement
+hérité du JSP, où `\${` sert à éviter l'EL JSP). En Razor, le backslash n'est pas consommé :
+JavaScript voyait un `$` échappé et insérait le texte littéral `${optionsCat}` dans le
+`<select>`, au lieu des `<option>` de catégories. Le select n'affichait donc que
+« -- Sélectionner une catégorie -- ».
+
+Corrigé : `\${optionsCat}` → `${optionsCat}`. Les catégories (`Standard`, `Confort`, `VIP`)
+sont maintenant injectées dans chaque nouvelle ligne de range.
