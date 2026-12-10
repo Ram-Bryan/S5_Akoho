@@ -69,22 +69,26 @@ namespace ApjCore.Affichage
             PageInsert parent = new PageInsert(getBase(), getReq(), getUtilisateur());
             formu = parent.getFormu();
             List<Champ> childFields = new List<Champ>();
-            PropertyInfo[] properties = ListeColonneTable.getFieldListeHeritage(fille);
+            // Parité Java (PageInsertMultiple.makeFormulaire) : les colonnes filles
+            // proviennent de la table réelle, pas de toutes les propriétés héritées.
+            ApjCore.Bean.Champ[] colonnes = ListeColonneTable.getFromListe(fille, null);
             ClassFille[] existantes = ((ClassMere)getBase()).getFille() ?? new ClassFille[0];
             for (int row = 0; row < nombreLigne; row++)
             {
-                foreach (PropertyInfo property in properties)
+                foreach (ApjCore.Bean.Champ colonne in colonnes)
                 {
-                    if (!property.CanRead || !property.CanWrite) continue;
-                    string name = property.Name + "_" + row;
+                    string baseName = colonne.getNomColonne();
+                    PropertyInfo property = colonne.getNomClasse();
+                    if (property == null || !property.CanRead || !property.CanWrite) continue;
+                    string name = baseName + "_" + row;
                     Champ champ = PageInsert.CreateChamp(name, property.PropertyType);
                     string value = getParamSansNull(name);
                     if (value == null && row < existantes.Length)
                         value = PageInsert.FormatValue(property.GetValue(existantes[row]));
                     champ.setValeur(value);
-                    if (property.Name.Equals(fille.getAttributIDName(), StringComparison.OrdinalIgnoreCase)
-                        || property.Name.Equals("mere", StringComparison.OrdinalIgnoreCase)
-                        || property.Name.Equals(((ClassMere)getBase()).getLiaisonFille(), StringComparison.OrdinalIgnoreCase)) champ.setVisible(false);
+                    if (baseName.Equals(fille.getAttributIDName(), StringComparison.OrdinalIgnoreCase)
+                        || baseName.Equals("mere", StringComparison.OrdinalIgnoreCase)
+                        || baseName.Equals(((ClassMere)getBase()).getLiaisonFille(), StringComparison.OrdinalIgnoreCase)) champ.setVisible(false);
                     childFields.Add(champ);
                 }
             }

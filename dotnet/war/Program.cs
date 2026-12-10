@@ -1,11 +1,18 @@
 using System.Net;
 using ApjCore.Utilitaire;
 using cinema;
+using Microsoft.AspNetCore.Mvc;
 using Oracle.ManagedDataAccess.Client;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    // Parité Java : les JSP n'utilisent pas de jeton CSRF et les formulaires sont
+    // générés par le framework (PageInsert / PageInsertMultiple), sans champ caché.
+    // Sans cela, tout POST vers module.jsp?but=apresTarif.jsp répond 400 (Bad Request).
+    options.Conventions.ConfigureFilter(new IgnoreAntiforgeryTokenAttribute());
+});
 string oracleConnection = Environment.GetEnvironmentVariable("CINEMA_ORACLE_CONNECTION_STRING")
     ?? builder.Configuration.GetConnectionString("CinemaOracle")
     ?? string.Empty;
@@ -32,5 +39,28 @@ app.UseStaticFiles();
 
 app.UseRouting();
 app.MapRazorPages();
+
+app.MapGet("/autocomplete", (HttpRequest request) =>
+{
+    string libelle = request.Query["libelle"].ToString();
+    string nomTable = request.Query["nomTable"].ToString();
+    string classe = request.Query["classe"].ToString();
+    string colFiltre = request.Query["colFiltre"].ToString();
+    string valeur = request.Query["valeur"].ToString();
+    string affiche = request.Query["affiche"].ToString();
+    string champRetour = request.Query["champRetour"].ToString();
+    string aWhere = request.Query["ac_Where"].ToString();
+    bool useMotcle = bool.TryParse(request.Query["useMotcle"].ToString(), out bool motcle) && motcle;
+    bool isPrecis = bool.TryParse(request.Query["isPrecis"].ToString(), out bool precis) && precis;
+    bool isPropre = bool.TryParse(request.Query["isPropre"].ToString(), out bool propre) && propre;
+
+    string json = isPropre
+        ? web.servlet.AutoComplete.getContenuPropre(libelle, nomTable, classe, colFiltre, valeur, affiche, useMotcle, champRetour, aWhere)
+        : isPrecis
+            ? web.servlet.AutoComplete.getContenuPrecis(libelle, nomTable, classe, colFiltre, valeur, affiche, useMotcle, champRetour, aWhere)
+            : web.servlet.AutoComplete.getContenu(libelle, nomTable, classe, colFiltre, valeur, affiche, useMotcle, champRetour, aWhere);
+
+    return Results.Content(json, "application/json", System.Text.Encoding.UTF8);
+});
 
 app.Run();

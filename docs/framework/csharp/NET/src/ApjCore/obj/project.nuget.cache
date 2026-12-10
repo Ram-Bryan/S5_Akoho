@@ -1,11 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "k1eecORjkLs=",
+  "dgSpecHash": "GrWFVKh1ULo=",
   "success": true,
-  "projectFilePath": "/home/bryan/ITU/S5/Prog/Reprise_code/Akoho/projet-standard/docs/framework/csharp/NET/src/ApjCore/ApjCore.csproj",
-  "expectedPackageFiles": [
-    "/home/bryan/.nuget/packages/microsoft.netcore.app.ref/8.0.34/microsoft.netcore.app.ref.8.0.34.nupkg.sha512",
-    "/home/bryan/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.34/microsoft.aspnetcore.app.ref.8.0.34.nupkg.sha512"
-  ],
+  "projectFilePath": "/home/itu/Lessons/S5/Prog/Reprise_Code/Akoho/projet/S5_Akoho/docs/framework/csharp/NET/src/ApjCore/ApjCore.csproj",
+  "expectedPackageFiles": [],
   "logs": []
 }

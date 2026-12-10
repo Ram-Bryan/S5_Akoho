@@ -1,13 +1,9 @@
 @page "/module.jsp"
 @{
     string target = Request.Query["but"].ToString();
-    string pageName;
+    string pageName = "Index";
 
-    if (string.IsNullOrWhiteSpace(target))
-    {
-        pageName = "Index";
-    }
-    else
+    if (!string.IsNullOrWhiteSpace(target))
     {
         string fileName = System.IO.Path.GetFileNameWithoutExtension(target);
         pageName = string.Concat(fileName.Split('-', StringSplitOptions.RemoveEmptyEntries)
@@ -15,9 +11,12 @@
 
         if (string.Equals(fileName, "reservation-det", StringComparison.OrdinalIgnoreCase))
             pageName = "ReservationDetails";
+        else if (string.Equals(fileName, "apresSalleVisuelle", StringComparison.OrdinalIgnoreCase))
+            pageName = "apresSalleVisuelle";
     }
 
-    string partialPath = "/Pages/Cinema/" + pageName + ".cshtml";
-    if (pageName == "Index") partialPath = "/Pages/Index.cshtml";
+    string partialPath = pageName == "Index"
+        ? "/Pages/Index.cshtml"
+        : "/Pages/Cinema/" + pageName + ".cshtml";
 }
 @await Html.PartialAsync(partialPath)

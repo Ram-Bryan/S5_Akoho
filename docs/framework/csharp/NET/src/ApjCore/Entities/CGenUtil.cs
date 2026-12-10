@@ -684,28 +684,44 @@ namespace ApjCore.Bean
 
         public static string makeWhereMotsCles(ClassMAPTable e, string motCleValeur)
         {
-            return makeWhereMotsClesPropre(e, motCleValeur);
+            string[] motCles = filtrerMotsCles(e, motCleValeur);
+            StringBuilder retour = new StringBuilder();
+            string motCleModifie = (motCleValeur ?? string.Empty).Replace(" ", "%").ToUpperInvariant();
+            for (int i = 0; i < motCles.Length; i++)
+            {
+                retour.Append("UPPER(").Append(motCles[i]).Append(") LIKE '%")
+                      .Append(motCleModifie).Append("%'");
+                if (i < motCles.Length - 1) retour.Append(" OR ");
+            }
+            return retour.ToString();
         }
 
         public static string makeWhereMotsClesPropre(ClassMAPTable e, string motCleValeur)
         {
-            string[] mts = e.getMotCles();
-            if (mts == null || mts.Length == 0 || string.IsNullOrEmpty(motCleValeur))
-            {
-                return "";
-            }
+            string[] motCles = filtrerMotsCles(e, motCleValeur);
             StringBuilder retour = new StringBuilder();
-            foreach (string mc in mts)
+            string motCleModifie = (motCleValeur ?? string.Empty).Replace(" ", "%").ToUpperInvariant();
+            for (int i = 0; i < motCles.Length; i++)
             {
-                retour.Append(" or upper(").Append(mc).Append(") like upper('%")
-                      .Append(Utilitaire.Utilitaire.replaceChar(motCleValeur)).Append("%')");
+                retour.Append("UPPER(").Append(motCles[i]).Append(") LIKE '")
+                      .Append(motCleModifie).Append("%'");
+                if (i < motCles.Length - 1) retour.Append(" OR ");
             }
             return retour.ToString();
         }
 
         public static string makeWhereMotsClesPrecis(ClassMAPTable e, string motCleValeur)
         {
-            return makeWhereMotsClesPropre(e, motCleValeur);
+            string[] motCles = filtrerMotsCles(e, motCleValeur);
+            StringBuilder retour = new StringBuilder();
+            string motCleModifie = (motCleValeur ?? string.Empty).Replace(" ", "%").ToUpperInvariant();
+            for (int i = 0; i < motCles.Length; i++)
+            {
+                retour.Append("UPPER(").Append(motCles[i]).Append(") LIKE '")
+                      .Append(motCleModifie).Append("'");
+                if (i < motCles.Length - 1) retour.Append(" OR ");
+            }
+            return retour.ToString();
         }
 
         public static string getValeurFieldByMotCle(ClassMAPTable e)
@@ -734,11 +750,30 @@ namespace ApjCore.Bean
 
         public static string[] filtrerMotsCles(ClassMAPTable e, string mc)
         {
-            if (string.IsNullOrEmpty(mc))
+            string[] motCles = e.getMotCles();
+            if (motCles == null || motCles.Length == 0)
             {
                 return new string[0];
             }
-            return Utilitaire.Utilitaire.split(mc, " ");
+            ApjCore.Bean.Champ[] listeChamp = ListeColonneTable.getFromListe(e, null);
+            List<string> listeChampString = new List<string>();
+            foreach (ApjCore.Bean.Champ champ in listeChamp)
+            {
+                if (champ != null) listeChampString.Add(champ.getNomColonne());
+            }
+            List<string> result = new List<string>();
+            foreach (string mot in motCles)
+            {
+                foreach (string colonne in listeChampString)
+                {
+                    if (string.Equals(mot, colonne, StringComparison.OrdinalIgnoreCase))
+                    {
+                        result.Add(colonne);
+                        break;
+                    }
+                }
+            }
+            return result.ToArray();
         }
 
         // ------------------------------------------------------------------

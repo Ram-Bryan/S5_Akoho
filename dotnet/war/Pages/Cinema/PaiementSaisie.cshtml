@@ -11,11 +11,8 @@
 
     // Dropdowns
     Liste listeFacture = new Liste("idfacture", new FactureClient(), "designation", "id");
-    pi.getFormu().changerEnChamp(new Liste[] { listeFacture });
-    // TODO: Le JSP Java utilise `faturefournisseur.ModePaiement` (table MODEPAIEMENT, val/id)
-    // pour le champ idmodepaiement. Aucun modèle C# ModePaiement n'existe dans le projet.
-    // Le champ est conservé en saisie simple (label/comportement identiques) en attendant
-    // l'ajout d'un modèle C# équivalent. Ne pas inventer de table.
+    Liste listeMode = new Liste("idmodepaiement", new ModePaiement(), "val", "id");
+    pi.getFormu().changerEnChamp(new Liste[] { listeFacture, listeMode });
 
     pi.getFormu().getChamp("idfacture")?.setLibelle("Facture");
     pi.getFormu().getChamp("daty")?.setLibelle("Date de paiement");

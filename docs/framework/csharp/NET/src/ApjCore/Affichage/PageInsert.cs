@@ -46,17 +46,22 @@ namespace ApjCore.Affichage
 
         public void makeFormulaire()
         {
+            // Parité Java (PageInsert.makeFormulaire) : les champs sont construits à
+            // partir des colonnes réelles de la table (ListeColonneTable.getFromListe),
+            // et non de toutes les propriétés héritées (etat, iduser, service, etc.).
             List<Champ> champs = new List<Champ>();
-            foreach (PropertyInfo property in ListeColonneTable.getFieldListeHeritage(getBase()))
+            bool isUpdate = string.Equals(getParamSansNull("acte"), "update", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(getParamSansNull("acte"), "dupliquer", StringComparison.OrdinalIgnoreCase);
+            foreach (ApjCore.Bean.Champ colonne in ListeColonneTable.getFromListe(getBase(), null))
             {
-                if (!property.CanRead || !property.CanWrite) continue;
-                string name = property.Name;
+                string name = colonne.getNomColonne();
+                bool isId = string.Equals(name, getBase().getAttributIDName(), StringComparison.OrdinalIgnoreCase);
+                if (isId && !isUpdate) continue;
+                PropertyInfo property = colonne.getNomClasse();
+                if (property == null || !property.CanRead || !property.CanWrite) continue;
                 Champ champ = CreateChamp(name, property.PropertyType);
                 champ.setValeur(FormatValue(property.GetValue(getBase())));
-                if (string.Equals(name, getBase().getAttributIDName(), StringComparison.OrdinalIgnoreCase))
-                {
-                    champ.setVisible(false);
-                }
+                if (isId) champ.setAutre("readonly");
                 champs.Add(champ);
             }
             formu = new Formulaire();

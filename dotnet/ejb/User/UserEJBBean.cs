@@ -1,5 +1,6 @@
 using System.Data.Common;
 using ApjCore.Bean;
+using ApjCore.Constante;
 using ApjCore.Exceptions;
 using ApjCore.Historique;
 using ApjCore.Utilitaire;
@@ -203,10 +204,28 @@ public sealed class UserEJBBean : UserEJB
     public void deleteObject(ClassMAPTable entity, DbConnection connection)
     {
         EnsureAuthorized("delete", entity);
+        testDelete(entity, connection);
         ClassMAPTable[] found = (ClassMAPTable[])CGenUtil.rechercher(entity, null, null, connection, string.Empty);
         if (found == null || found.Length == 0)
             throw new InvalidOperationException("Erreur durant la suppression, objet introuvable.");
         found[0].deleteToTableWithHisto(currentUser.getTuppleID(), connection);
+    }
+
+    /// <summary>
+    /// Portage de UserEJBBean.testDelete : interdit la suppression d'une ClassEtat
+    /// (dont la superclasse directe est ClassEtat) déjà validée.
+    /// </summary>
+    public void testDelete(ClassMAPTable entity, DbConnection connection)
+    {
+        if (entity == null) return;
+        string superClasse = entity.GetType().BaseType?.Name;
+        if (!string.Equals(superClasse, "ClassEtat", StringComparison.OrdinalIgnoreCase)) return;
+
+        ClassMAPTable[] liste = (ClassMAPTable[])CGenUtil.rechercher(entity, null, null, connection, string.Empty);
+        if (liste == null || liste.Length == 0)
+            throw new InvalidOperationException("Objet inexistant");
+        if (Utilitaire.stringToInt(liste[0].getValInsert("etat")) >= ConstanteEtat.getEtatValider())
+            throw new InvalidOperationException("IMPOSSIBLE DE SUPPRIMER. OBJET DEJA VISER");
     }
 
     public void deleteObjectMultiple(ClassMAPTable[] entities)

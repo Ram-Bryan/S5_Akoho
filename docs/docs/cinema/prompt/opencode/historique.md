@@ -133,4 +133,113 @@ Tester les opérations avec Oracle : le build ne confirme pas que création, mis
 Implémenter l’autocomplete Java : le port C# de ClientLib est absent et il n’y a ni script champautocomplete.js ni endpoint AJAX, alors que certaines pages configurent setPageAppelComplete.
 Aligner le rendu avec Java : _Layout.cshtml et site.css utilisent encore un layout/CSS C# spécifique; les scripts et styles Java ne sont pas portés. Le site.js actuel est essentiellement vide.
 Comparer les pages une à une : il y a 53 JSP de cinéma et 56 fichiers Razor, dont les handlers et CinemaTest. Le compte est cohérent, mais il reste à vérifier le mapping exact des URLs et le contenu de chaque fragment.
-Donc, le service EJB et la compilation sont en place, mais la parité complète n’est pas encore vérifiée : l’autocomplete, le rendu Java et les tests Oracle de bout en bout restent à faire.
+Donc, le service EJB et la compilation sont en place, mais la parité complète n'est pas encore vérifiée : l'autocomplete, le rendu Java et les tests Oracle de bout en bout restent à faire.
+
+---
+
+## Mise à jour — parité statique terminée (2026-12-10)
+
+Le bloc « Reste à faire » ci-dessus est périmé. État réel après revue statique page par page
+(aucun test DB, à la demande de l'utilisateur : « ne teste rien, j'écris le code, je teste moi-même »).
+
+### Terminé
+- Dispatcher : `Module.cshtml` mappe chaque `but=<...>.jsp` vers `Pages/Cinema/<PascalCase>.cshtml`
+  (cas spéciaux `reservation-det` → `ReservationDetails`, `apresSalleVisuelle` conservé).
+  Les 53 JSP cinéma + `apresTarif.jsp`/`apresMultiple.jsp` sont couverts (56 fichiers Razor au total,
+  dont `CinemaTest.cshtml`).
+- Fragments : aucun `@page` dans les partiels ; seul `CinemaTest.cshtml` en garde un (page de test autonome).
+- Pages : les 55 partiels ont été comparés aux JSP (listes, saisies, fiches, `inc/*`, UI visuelles).
+  Libellés `&Eacute;tat` corrigés en `État` (le framework encode déjà le HTML, sinon double encodage).
+- Handlers : `apresTarif.cshtml` et `apresMultiple.cshtml` couvrent les actions cinéma
+  (insert/update/delete/valider/cloturer/payer/annuler/finaliser/custom, insert/insertSansControle/
+  updateInsert/interview/insertFille/validermultiple/deletemultiple…).
+- Service : `UserEJBBean` porte le sous-ensemble cinéma + `ActionRole`, `CreateObject`, `UpdateObject`,
+  `ValiderObject`, `testDelete`.
+- Autocomplete : endpoint `/autocomplete` dans `Program.cs`, `wwwroot/js/apj-autocomplete.js`,
+  modèle `ClientLib` (`CLIENTLIB`).
+- Assets : CSS/JS Java copiés dans `wwwroot` (bootstrap, assets, apjplugins, plugins) et branchés
+  dans `_Layout.cshtml`.
+- Paiement : `cinema.ModePaiement` (TypeObjet sur `MODEPAIEMENT`, colonnes `val`/`id`) branché dans
+  `PaiementSaisie`, comme `faturefournisseur.ModePaiement` en Java.
+- Build : `dotnet build dotnet/Akoho.Cinema.sln -v q` → 0 erreur.
+
+### Écarts acceptés (documentés, non corrigés)
+- `PageInsertMultiple` C# : inclut les lignes filles par valeur, sans case à cocher `ids`/`tabIndice`.
+  Java exige au moins une ligne cochée (`"Vous devez cocher"`). Divergence fonctionnelle assumée.
+- `ReservationSaisie` : `acte` caché toujours `insert` (parité Java) ; la promotion
+  `insert` → `updateInsert` est faite par `apresMultiple` selon l'`id` soumis.
+- `ModePaiementEnum` (ApjCore) reste distinct ; le modèle cinéma utilise la table `MODEPAIEMENT` comme Java.
+
+### Hors périmètre (flux cinéma non concernés)
+- Cases Java de `apresTarif`/`apresMultiple` non portées car inutilisées par le cinéma :
+  `insertMenu`, `dupliquer`, `insertUser`, `insertMereLierFille`, `rejeter`, `validerTous`,
+  `updateMvt`, `validerMvt`, etc.
+- Méthodes `ClassEtat` Java absentes côté C# (`viser`, `annuler`, `annulerValidation`) : non appelées
+  par les écrans cinéma.
+
+### Reste à faire
+- Tests fonctionnels Oracle par l'utilisateur (création / mise à jour / suppression / validation /
+  relation mère-fille, facture / paiement) — volontairement non exécutés ici.
+
+---
+
+## Mise à jour — correctif POST 400 + audit CRUD (2026-12-10)
+
+### Cause du HTTP 400 sur l'insertion
+L'insertion (`POST ?but=apresTarif.jsp`) renvoyait `HTTP 400` avec un corps vide. Cause : la
+protection anti-falsification (antiforgery) ASP.NET Core, active par défaut, rejette tout POST sans
+jeton. Java n'a pas de CSRF, donc parité = la désactiver.
+
+Correctif dans `dotnet/war/Program.cs` :
+
+```csharp
+builder.Services.AddRazorPages(options =>
+{
+    // Parité Java : pas de jeton anti-CSRF, les formulaires JSP n'en envoient pas.
+    options.Conventions.ConfigureFilter(new IgnoreAntiforgeryTokenAttribute());
+});
+```
+
+Vérifié sur un serveur temporaire (`http://127.0.0.1:5297`) : `POST apresTarif.jsp` → 200 (avant : 400).
+Le serveur de l'utilisateur (`:5180`) doit être **recompilé puis redémarré** pour prendre le correctif.
+
+### Champs parasites supprimés (parité `ListeColonneTable.getFromListe`)
+`PageInsert.makeFormulaire` / `PageConsulte.makeChamp` / `PageInsertMultiple` construisaient leurs
+champs à partir de **toutes** les propriétés héritées (`ClassUser`, `ClassFille`, `ClassMere`), ce qui
+faisait apparaître des champs qui n'existent pas dans la table (`idverif`, `idrempli`, `dateverif`,
+`daterempli`, `datesaisie`, `direction`, `service`, `LiaisonFille`, `NomClasseFille`, …). Java utilise
+`ListeColonneTable.getFromListe(base, null)`, c'est-à-dire les colonnes réelles de la table.
+
+Corrigé : les trois classes utilisent maintenant `ListeColonneTable.getFromListe(...)`, donc les champs
+correspondent aux colonnes réelles. Vérifié sur toutes les listes (14), saisies (13) et fiches :
+plus aucun champ parasite. Les champs masqués (`setVisible(false)`) restent bien en `type='hidden'`
+(place, film, programme, range, reservation, reservation-visuelle, facture, paiement : fiche + saisie,
+mère + lignes filles).
+
+En mode `update`, l'ID est désormais rendu `readonly` (et en `insert` il est omis), comme
+`makeFormulaire`/`makeFormulaireUpt` en Java.
+
+### Audit CRUD et relation mère-fille
+- Les seules actions envoyées par les écrans cinéma sont `insert`, `update`, `delete`, `custom`,
+  `valider` (via `apresTarif`) et `insert`/`updateInsert` (via `apresMultiple`). Toutes sont gérées.
+- `apresTarif` couvre en plus `insertwithaction`, `updatevalider`, `updatemvt`, `savevalider`,
+  `deletefille`, `cloturer`, `payer`, `annuler`, `annulervisa`, `finaliser`.
+- `apresMultiple` couvre `insert`, `insertSansControle`, `updateInsert`, `updateSansControle`,
+  `interview`, `insertFille`, `insertFilleSeul`, `deleteFille`, `update`, `delete`, `valider`,
+  `validerMultiple`, `deleteMultiple`, `attacher`, `debaucher`, `annuler`, `annulervisa`,
+  `cloturer`, `finaliser`.
+- Promotion `insert` → `updateInsert` quand la PK mère est déjà soumise : conforme à Java
+  (`apresMultiple.jsp`), les formulaires de saisie postant toujours `acte=insert`.
+- `UserEJBBean.createObjectMultiple` / `updateObjectMultiple` (mère + filles, colonne de liaison)
+  reproduisent Java ; les tables mères cinéma portent `liaisonFille`, donc `apresMultiple` insère les
+  filles via `ClassMere.createObject`.
+- `CinemaReservation.changeState("payer")` → `changerStatut(STATUTPAYE)` + `creerFacture`, comme Java.
+
+### Écart supplémentaire accepté
+- `PageUpdateMultiple` Java (cases à cocher `ids`, mise à jour des seules lignes cochées) n'a pas
+  d'équivalent C# ; le port utilise `PageInsertMultiple` et met à jour toutes les lignes existantes via
+  leurs ID cachés. Divergence fonctionnelle assumée (déjà notée partiellement plus haut).
+
+### Note de déploiement
+- Recompiler puis redémarrer le serveur `:5180` : sans redémarrage, l'ancien binaire renvoie encore 400
+  et affiche les anciens champs parasites.

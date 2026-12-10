@@ -93,17 +93,36 @@ namespace ApjCore.Affichage
             if (inputType != "date" && inputType != "number" && inputType != "email" && inputType != "password" && inputType != "hidden")
                 inputType = "text";
             string required = obligatoire ? " required" : string.Empty;
-            string autocomplete = string.IsNullOrEmpty(acClasseMapping) ? string.Empty
-                : " autocomplete='off' data-ac-classe='" + WebUtility.HtmlEncode(acClasseMapping)
-                    + "' data-ac-valeur='" + WebUtility.HtmlEncode(acValeur ?? string.Empty)
-                    + "' data-ac-table='" + WebUtility.HtmlEncode(acNomTable ?? string.Empty)
-                    + "' data-ac-where='" + WebUtility.HtmlEncode(acAWhere ?? string.Empty)
-                    + "' data-champ-retour='" + WebUtility.HtmlEncode(champRetour ?? string.Empty)
-                    + "' data-champ-retour-mapping='" + WebUtility.HtmlEncode(champRetourMapping ?? string.Empty) + "'";
-            return "<div class='mb-3'><label class='form-label' for='" + name + "'>"
-                + WebUtility.HtmlEncode(libelle ?? nom ?? string.Empty) + "</label><input class='"
-                + WebUtility.HtmlEncode(css ?? string.Empty) + "' id='" + name + "' name='" + name
-                + "' type='" + inputType + "' value='" + value + "'" + required + autocomplete + " " + autre + " /></div>";
+
+            if (string.IsNullOrEmpty(acClasseMapping))
+            {
+                return "<div class='mb-3'><label class='form-label' for='" + name + "'>"
+                    + WebUtility.HtmlEncode(libelle ?? nom ?? string.Empty) + "</label><input class='"
+                    + WebUtility.HtmlEncode(css ?? string.Empty) + "' id='" + name + "' name='" + name
+                    + "' type='" + inputType + "' value='" + value + "'" + required + " " + autre + " /></div>";
+            }
+
+            StringBuilder html = new StringBuilder();
+            html.Append("<div class='mb-3'><label class='form-label' for='").Append(name).Append("libelle'>")
+                .Append(WebUtility.HtmlEncode(libelle ?? nom ?? string.Empty)).Append("</label>");
+            html.Append("<div class='d-flex input-with-addons' style='display:inline-flex; align-items:baseline;'>");
+            html.Append("<input data-type='String' name='").Append(name).Append("libelle' type='text' class='")
+                .Append(WebUtility.HtmlEncode(css ?? string.Empty)).Append("' id='").Append(name)
+                .Append("libelle' value='").Append(value).Append("' autocomplete='off'")
+                .Append(" data-ac-classe='").Append(WebUtility.HtmlEncode(acClasseMapping ?? string.Empty))
+                .Append("' data-ac-valeur='").Append(WebUtility.HtmlEncode(acValeur ?? string.Empty))
+                .Append("' data-ac-table='").Append(WebUtility.HtmlEncode(acNomTable ?? string.Empty))
+                .Append("' data-ac-where='").Append(WebUtility.HtmlEncode(acAWhere ?? string.Empty))
+                .Append("' data-champ-retour='").Append(WebUtility.HtmlEncode(champRetour ?? string.Empty))
+                .Append("' data-champ-retour-mapping='").Append(WebUtility.HtmlEncode(champRetourMapping ?? string.Empty))
+                .Append("' data-ac-hidden='").Append(name).Append("'")
+                .Append(required).Append(" ").Append(autre).Append(" />");
+            html.Append("<input data-type='String' type='hidden' name='").Append(name)
+                .Append("' id='").Append(name).Append("' value='").Append(value).Append("' />");
+            html.Append("<button type='button' class='btn btn-secondary btn-small' id='").Append(name)
+                .Append("searchBtn'><i class=\"material-symbols-rounded\">search</i></button>");
+            html.Append("</div></div>");
+            return html.ToString();
         }
 
         public virtual string getHtmlTableauInsert(int ligne)

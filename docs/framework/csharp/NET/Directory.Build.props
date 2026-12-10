@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Portage fidèle du framework Java 8 : on garde le style "null partout". -->
-    <LangVersion>14.0</LangVersion>
+    <LangVersion>12.0</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>

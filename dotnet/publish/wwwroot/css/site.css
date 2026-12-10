@@ -107,3 +107,36 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #8abea8; outline-
   .search-bar { align-items: stretch; flex-wrap: wrap; }
   .search-bar input { width: 100%; }
 }
+
+/* Neutralise la marge Java de .content-wrapper : les pages sont déjà dans .app-main. */
+.app-main .content-wrapper {
+  margin-left: 0 !important;
+  margin-top: 0 !important;
+  padding: 0;
+  min-height: 0;
+}
+
+/* Thème minimal pour l'autocomplétion jQuery UI (dist/css/jquery-ui.css absent du dépôt Java). */
+.ui-autocomplete {
+  position: absolute;
+  z-index: 999999;
+  max-height: 25em;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  margin: 2px 0 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #cbd4ce;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+}
+.ui-menu-item {
+  padding: 8px 11px;
+  cursor: pointer;
+}
+.ui-menu-item .ui-state-active,
+.ui-menu-item:hover {
+  background: #e5edfc;
+  color: #174ca8;
+}

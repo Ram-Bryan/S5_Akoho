@@ -82,7 +82,7 @@
     <form id="formId" class='container' action="?but=apresMultiple.jsp" method="post">
         @Html.Raw(pi.getFormu().getHtmlInsert())
         @Html.Raw(pi.getFormufle().getHtmlTableauInsert())
-        <input name="acte" type="hidden" value="@(string.Equals(Context.Request.Query["acte"].ToString(), "update", StringComparison.OrdinalIgnoreCase) ? "updateInsert" : "insert")">
+        <input name="acte" type="hidden" value="insert">
         <input name="bute" type="hidden" value="cinema/reservation/reservation-fiche.jsp">
         <input name="classe" type="hidden" value="cinema.CinemaReservation">
         <input name="classefille" type="hidden" value="cinema.CinemaDetailReservation">

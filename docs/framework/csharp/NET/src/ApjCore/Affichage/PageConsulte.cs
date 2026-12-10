@@ -82,13 +82,15 @@ namespace ApjCore.Affichage
 
         public void makeChamp()
         {
+            // Parité Java (PageConsulte.makeChamp) : une ligne de fiche par colonne
+            // réelle de la table (ListeColonneTable.getFromListe), et non par toutes
+            // les propriétés héritées (LiaisonFille, idverif, direction, etc.).
             List<Champ> fields = new List<Champ>();
-            foreach (PropertyInfo property in ListeColonneTable.getFieldListeHeritage(getBase()))
+            foreach (ApjCore.Bean.Champ colonne in ListeColonneTable.getFromListe(getBase(), null))
             {
-                if (!property.CanRead) continue;
-                object value = property.GetValue(getBase());
-                string label = property.GetCustomAttribute<LibelleAffichageAttribute>()?.Value ?? property.Name;
-                Champ champ = new Champ(property.Name, label);
+                PropertyInfo property = colonne.getNomClasse();
+                object value = property != null && property.CanRead ? property.GetValue(getBase()) : null;
+                Champ champ = new Champ(colonne.getNomColonne(), colonne.getLibelleAfficheAnnotation());
                 champ.setValeur(FormatValue(value));
                 fields.Add(champ);
             }

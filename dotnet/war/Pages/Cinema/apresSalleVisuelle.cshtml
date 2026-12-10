@@ -51,7 +51,7 @@
 
             database.valider();
             createdId = salle.getId();
-            Context.Response.Redirect("/cinema/salle/salle-fiche?id=" + Uri.EscapeDataString(createdId));
+            Context.Response.Redirect("/module.jsp?but=cinema/salle/salle-fiche.jsp&id=" + Uri.EscapeDataString(createdId));
             return;
         }
         catch (Exception exception)
