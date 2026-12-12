@@ -1,46 +1,8 @@
-@{
-    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaReservation o = new CinemaReservation();
-    string[] listeCrt = { "id", "idclient", "iddetailprogramme", "datereservation" };
-    string[] listeInt = { "datereservation" };
-    string[] libEntete = { "id", "idclient", "iddetailprogramme", "datereservation", "idstatutreservation", "etat" };
-    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
-    pr.setTitre("Liste des réservations");
-    pr.setLien(string.Empty);
-    pr.setApres("cinema/reservation/reservation-liste.jsp");
-
-    pr.getFormu().getChamp("id")?.setLibelle("Id");
-    pr.getFormu().getChamp("idclient")?.setLibelle("Client");
-    pr.getFormu().getChamp("iddetailprogramme")?.setLibelle("Film programmé");
-    pr.getFormu().getChamp("datereservation1")?.setLibelle("Date min");
-    pr.getFormu().getChamp("datereservation2")?.setLibelle("Date max");
-
-    pr.creerObjetPage(libEntete, null);
-
-    pr.getFormu().setAnotherButton(
-        "<a class=\"btn-secondary btn-bg-white btn btn-small\" " +
-        "href=\"?but=cinema/reservation/reservation-saisie.jsp\">" +
-        "<i class='material-symbols-rounded'>add</i> Saisie</a>"
-    );
-
-    string[] lienTableau = { "?but=cinema/reservation/reservation-fiche.jsp" };
-    string[] colonneLien = { "id" };
-    string[] attributLien = { "id" };
-    pr.getTableau().setLien(lienTableau);
-    pr.getTableau().setColonneLien(colonneLien);
-    pr.getTableau().setAttLien(attributLien);
-
-    string[] libEnteteAffiche = { "Id", "Client", "Film programmé", "Date", "Statut", "État" };
-    pr.getTableau().setLibelleAffiche(libEnteteAffiche);
-}
-<div class="content-wrapper">
-    <section class="content-header"><h1>@pr.getTitre()</h1></section>
-    <section class="content">
-        <form action="?but=@pr.getApres()" method="post">
-            @Html.Raw(pr.getFormu().getHtmlEnsemble())
-        </form>
-        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
-        @Html.Raw(pr.getTableau().getHtml())
-        @Html.Raw(pr.getBasPage())
-    </section>
-</div>
+@page "/cinema/reservation/reservation-liste"
+@{ var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaReservation o=new CinemaReservation(); string[] c=new[]{"id","idclient","iddetailprogramme","datereservation","idstatutreservation"}; PageRecherche pr=new PageRecherche(o,req,c,new[]{"datereservation"},4,c,c.Length); pr.setTitre("Liste des réservations"); pr.setLien(string.Empty); pr.setApres("/cinema/reservation/reservation-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/reservation/reservation-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Client","Séance","Date","Statut"}); }
+<h1>@pr.getTitre()</h1>
+<form class="search-bar" method="get" action="/cinema/reservation/reservation-liste">
+    @Html.Raw(pr.getFormu().getHtmlEnsemble())
+</form>
+@Html.Raw(pr.getTableau().getHtml())
+@Html.Raw(pr.getBasPage())

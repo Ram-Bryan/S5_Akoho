@@ -1,38 +1,16 @@
+@page "/cinema/salle/salle-saisie"
 @{
-    ViewData["Title"] = "Saisie salle";
-    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    string mapping = "cinema.CinemaSalle";
-    string nomTable = "cinema_salle";
-    string apres = "cinema/salle/salle-fiche.jsp";
-
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaSalle o = new CinemaSalle();
     PageInsert pi = new PageInsert(o, request);
-    pi.setLien(string.Empty);
-    pi.setTitre("Saisie salle");
+    pi.setTitre("Saisie d'une salle");
     pi.getFormu().getChamp("libelle")?.setLibelle("Libellé");
-
-    string acte = request.TryGetValue("acte", out string acteValue) ? acteValue : string.Empty;
-    if (string.Equals(acte, "update", StringComparison.OrdinalIgnoreCase)) pi.setTitre("Modification salle");
-
     pi.preparerDataFormu();
     pi.getFormu().makeHtmlInsertTabIndex();
 }
-<div class="content-wrapper">
-    <h1>@pi.getTitre()</h1>
-
-    <div class="row m-b-10">
-        <div class="col-md-12 text-right">
-            <a href="?but=cinema/salle/ui/salle-saisie-visuelle.jsp" class="btn btn-info">
-                <i class="fa fa-th"></i> Mode Visuel
-            </a>
-        </div>
-    </div>
-
-    <form action="?but=apresTarif.jsp" method="post" name="@nomTable" id="@nomTable">
-        @Html.Raw(pi.getFormu().getHtmlInsert())
-        <input name="acte" type="hidden" value="insert">
-        <input name="bute" type="hidden" value="@apres">
-        <input name="classe" type="hidden" value="@mapping">
-        <input name="nomtable" type="hidden" value="@nomTable">
-    </form>
-</div>
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
+    <input type="hidden" name="acte" value="insert" /><input type="hidden" name="classe" value="cinema.CinemaSalle" />
+    <input type="hidden" name="bute" value="/cinema/salle/salle-fiche" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+</form>

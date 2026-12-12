@@ -1,40 +1,9 @@
+@page "/cinema/place/place-liste"
 @{
-    IDictionary<string, string> request = Context.Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    if (Context.Request.HasFormContentType) foreach (var item in Context.Request.Form) if (!request.ContainsKey(item.Key)) request[item.Key] = item.Value.ToString();
-    CinemaPlace o = new CinemaPlace();
-    string[] listeCrt = { "id", "libelle", "idrange" };
-    string[] listeInt = { };
-    string[] libEntete = { "id", "libelle", "idrange" };
-    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
-    pr.setTitre("Liste des places");
-    pr.setLien(string.Empty);
-    pr.setApres("cinema/place/place-liste.jsp");
-
-    pr.getFormu().getChamp("id")?.setLibelle("Id");
-    pr.getFormu().getChamp("libelle")?.setLibelle("Libellé");
-    pr.getFormu().getChamp("idrange")?.setLibelle("Range");
-
-    pr.creerObjetPage(libEntete, null);
-
-    pr.getFormu().setAnotherButton(
-        "<a class=\"btn-secondary btn-bg-white btn btn-small\" " +
-        "href=\"?but=cinema/place/place-saisie.jsp\">" +
-        "<i class='material-symbols-rounded'>add</i> Saisie</a>"
-    );
-
-    pr.getTableau().setLien(new string[] { "?but=cinema/place/place-fiche.jsp" });
-    pr.getTableau().setColonneLien(new string[] { "id" });
-    pr.getTableau().setAttLien(new string[] { "id" });
-    pr.getTableau().setLibelleAffiche(new string[] { "Id", "Libellé", "Range" });
-}
-<div class="content-wrapper">
-    <section class="content-header"><h1>@pr.getTitre()</h1></section>
-    <section class="content">
-        <form action="?but=cinema/place/place-liste.jsp" method="post">
-            @Html.Raw(pr.getFormu().getHtmlEnsemble())
-        </form>
-        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
-        @Html.Raw(pr.getTableau().getHtml())
-        @Html.Raw(pr.getBasPage())
-    </section>
-</div>
+    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaPlace o=new CinemaPlace(); string[] c=new[]{"id","libelle","idrange"}; PageRecherche pr=new PageRecherche(o,req,c,Array.Empty<string>(),4,c,c.Length); pr.setTitre("Liste des places"); pr.setLien(string.Empty); pr.setApres("/cinema/place/place-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/place/place-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Place","Range"}); }
+<h1>@pr.getTitre()</h1>
+<form class="search-bar" method="get" action="/cinema/place/place-liste">
+    @Html.Raw(pr.getFormu().getHtmlEnsemble())
+</form>
+@Html.Raw(pr.getTableau().getHtml())
+@Html.Raw(pr.getBasPage())

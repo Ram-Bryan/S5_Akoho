@@ -6,7 +6,6 @@
             if (!request.ContainsKey(item.Key)) request[item.Key] = item.Value.ToString();
     }
     string Get(string name) => request.TryGetValue(name, out string value) ? value : string.Empty;
-    UserEJBBean userEJB = new UserEJBBean();
     string error = null;
     string acte = Get("acte");
 
@@ -19,6 +18,7 @@
             connection = database.GetConn();
             if (connection == null) throw new InvalidOperationException("Connexion Oracle indisponible.");
             database.commitOFF();
+            UserEJBBean userEJB = UserEJBBean.fromClaims(Context.User, connection);
 
             string nomtable = Get("nomtable");
             string typeBoutton = Get("type");

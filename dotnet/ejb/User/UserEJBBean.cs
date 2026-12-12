@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Security.Claims;
 using ApjCore.Bean;
 using ApjCore.Constante;
 using ApjCore.Exceptions;
@@ -22,11 +23,103 @@ public sealed class UserEJBBean : UserEJB
         actionRoles = roles;
     }
 
+    public static UserEJBBean fromClaims(ClaimsPrincipal principal, DbConnection connection)
+    {
+        if (!int.TryParse(principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int refuser))
+            throw new UnauthorizedAccessException("Session utilisateur invalide.");
+
+        MapUtilisateur user = new();
+        user.setRefuser(refuser);
+        user.setLoginuser(principal.Identity?.Name);
+        user.setNomuser(principal.FindFirst("nomuser")?.Value);
+        user.setAdruser(principal.FindFirst("adruser")?.Value);
+        user.setIdrole(principal.FindFirst("idrole")?.Value);
+        int.TryParse(principal.FindFirst("rang")?.Value, out int rank);
+        user.setRang(rank);
+        return new UserEJBBean(user, loadActionRoles(user, connection));
+    }
+
     public MapUtilisateur getUser() => currentUser;
     public ActionRole[] getActionRole() => actionRoles;
     public void setActionRole(ActionRole[] actionRoles) => this.actionRoles = actionRoles;
     public ValidationException getValidation() => validation;
     public void setValidation(ValidationException value) => validation = value;
+
+    public void testLogin(string user, string pass, string interim, string service)
+    {
+        UtilDB database = new();
+        using DbConnection connection = database.GetConn();
+        if (connection == null) throw new InvalidOperationException("Connexion Oracle indisponible.");
+        database.commitOFF();
+        try
+        {
+            testLogin(user, pass, interim, service, connection);
+            database.valider();
+        }
+        catch
+        {
+            database.annuler();
+            throw;
+        }
+    }
+
+    public void testLogin(string user, string pass, string interim, string service, DbConnection connection)
+    {
+        MapUtilisateur authenticatedUser = new UtilisateurUtil().testLogin(user, pass, connection);
+        currentUser = authenticatedUser;
+        actionRoles = loadActionRoles(authenticatedUser, connection);
+
+        MapHistorique loginHistory = new(
+            null,
+            DateTime.Today,
+            Utilitaire.heureCourante(),
+            "user.UserEJBBean",
+            "login",
+            authenticatedUser.getTuppleID(),
+            authenticatedUser.getTuppleID());
+        loginHistory.insertToTable(connection);
+    }
+
+    private static ActionRole[] loadActionRoles(MapUtilisateur user, DbConnection connection)
+    {
+        List<ActionRole> roles = new();
+        using DbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT ID, NOMTABLEOBJET, ACTION, ROLEMINIMUM, DIRECTION, UTILISATEUR, GROUPETABLE "
+            + "FROM ACTIONROLE WHERE UTILISATEUR = :refuser "
+            + "OR (DIRECTION = :direction AND UTILISATEUR IS NULL) "
+            + "OR (ROLEMINIMUM <= :rang AND UTILISATEUR IS NULL AND DIRECTION IS NULL)";
+
+        DbParameter userIdParameter = command.CreateParameter();
+        userIdParameter.ParameterName = "refuser";
+        userIdParameter.Value = user.getTuppleID();
+        command.Parameters.Add(userIdParameter);
+
+        DbParameter directionParameter = command.CreateParameter();
+        directionParameter.ParameterName = "direction";
+        directionParameter.Value = string.IsNullOrEmpty(user.adruser) ? DBNull.Value : user.adruser;
+        command.Parameters.Add(directionParameter);
+
+        DbParameter rankParameter = command.CreateParameter();
+        rankParameter.ParameterName = "rang";
+        rankParameter.Value = user.getRang();
+        command.Parameters.Add(rankParameter);
+
+        using DbDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            roles.Add(new ActionRole
+            {
+                id = Convert.ToString(reader["ID"]),
+                nomTableObjet = Convert.ToString(reader["NOMTABLEOBJET"]),
+                action = Convert.ToString(reader["ACTION"]),
+                roleminimum = Convert.ToInt32(reader["ROLEMINIMUM"] == DBNull.Value ? 0 : reader["ROLEMINIMUM"]),
+                direction = Convert.ToString(reader["DIRECTION"]),
+                utilisateur = Convert.ToString(reader["UTILISATEUR"]),
+                groupeTable = Convert.ToString(reader["GROUPETABLE"])
+            });
+        }
+        return roles.ToArray();
+    }
 
     public object[] getData(ClassMAPTable entity, string query, DbConnection connection)
     {

@@ -683,6 +683,50 @@ namespace ApjCore.Utilitaire
             }
         }
 
+        public static string cryptWord(string word)
+        {
+            int level = Random.Shared.Next(0, 11);
+            int direction = Random.Shared.Next(0, 2);
+            if (level == 0) level = -5;
+            return cryptWord(word, level, direction);
+        }
+
+        public static string cryptWord(string word, int level, int direction)
+        {
+            return cryptWord(word, level, direction == 0);
+        }
+
+        public static string cryptWord(string word, int level, bool ascending)
+        {
+            if (word == null) return null;
+
+            char[] result = new char[word.Length];
+            for (int index = 0; index < word.Length; index++)
+            {
+                int value = (int)char.GetNumericValue(word[index]);
+                if (ascending)
+                {
+                    result[index] = value < 36 - level
+                        ? forDigit(value + level)
+                        : word[index];
+                }
+                else
+                {
+                    result[index] = value > level - 1
+                        ? forDigit(value - level)
+                        : word[index];
+                }
+            }
+            return new string(result);
+        }
+
+        private static char forDigit(int value)
+        {
+            if (value >= 0 && value <= 9) return (char)('0' + value);
+            if (value >= 10 && value < 36) return (char)('a' + value - 10);
+            return '\0';
+        }
+
         public static int[] stringToInt(string[] value)
         {
             int[] result = new int[value.Length];

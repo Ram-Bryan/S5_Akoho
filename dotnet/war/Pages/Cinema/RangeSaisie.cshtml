@@ -1,64 +1,22 @@
+@page "/cinema/range/range-saisie"
 @{
-    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    string acte = request.TryGetValue("acte", out string acteValue) ? acteValue : string.Empty;
-
-    string classeMere = "cinema.CinemaRange";
-    string classeFille = "cinema.CinemaPlace";
-    string nomTableFille = "cinema_place";
-    string colonneMere = "idrange";
-    string apres = "cinema/range/range-fiche.jsp";
-    int taille = 15;
-
-    CinemaRange mere = new CinemaRange();
-    CinemaPlace fille = new CinemaPlace();
-
-    PageInsertMultiple pi = new PageInsertMultiple(mere, fille, request, taille);
-    pi.setLien(string.Empty);
-    pi.setTitre("Saisie d'une range");
-
-    Liste listeSalle = new Liste("idsalle", new CinemaSalle(), "libelle", "id");
-    Liste listeCategorie = new Liste("idcategorierange", new CinemaCategorieRange(), "libelle", "id");
-    pi.getFormu().changerEnChamp(new Liste[] { listeSalle, listeCategorie });
-
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    CinemaRange o = new CinemaRange();
+    PageInsert pi = new PageInsert(o, request);
+    pi.setTitre("Saisie d'un range");
+    pi.getFormu().changerEnChamp(new[]{
+        new Liste("idsalle", new CinemaSalle(), "libelle", "id"),
+        new Liste("idcategorierange", new CinemaCategorieRange(), "libelle", "id")
+    });
     pi.getFormu().getChamp("libelle")?.setLibelle("Libellé");
     pi.getFormu().getChamp("idsalle")?.setLibelle("Salle");
-    pi.getFormu().getChamp("idcategorierange")?.setLibelle("Catégorie de range");
-
-    pi.getFormu().getChamp("etat")?.setVisible(false);
-    pi.getFormu().getChamp("etat")?.setDefaut("1");
-    pi.getFormu().getChamp("iduser")?.setVisible(false);
-    pi.getFormu().getChamp("iduser")?.setDefaut("0");
-
-    pi.getFormufle().getChamp("libelle_0")?.setLibelle("Libellé place");
-
-    ApjCore.Affichage.Champ.setVisible(pi.getFormufle().getChampMulitple("id").getListeChamp(), false);
-    ApjCore.Affichage.Champ.setVisible(pi.getFormufle().getChampMulitple("idrange").getListeChamp(), false);
-    ApjCore.Affichage.Champ.setVisible(pi.getFormufle().getChampMulitple("etat").getListeChamp(), false);
-    ApjCore.Affichage.Champ.setVisible(pi.getFormufle().getChampMulitple("iduser").getListeChamp(), false);
-
-    string[] colOrdre = { "libelle" };
-    pi.getFormufle().setColOrdre(colOrdre);
-
-    if (!string.IsNullOrEmpty(acte) && acte.Equals("update", StringComparison.OrdinalIgnoreCase))
-    {
-        pi.setTitre("Modification d'une range");
-    }
-
+    pi.getFormu().getChamp("idcategorierange")?.setLibelle("Catégorie");
     pi.preparerDataFormu();
     pi.getFormu().makeHtmlInsertTabIndex();
-    pi.getFormufle().makeHtmlInsertTableauIndex();
 }
-<div class="content-wrapper">
-    <h1>@pi.getTitre()</h1>
-    <form id="formId" class="container" action="?but=apresMultiple.jsp" method="post">
-        @Html.Raw(pi.getFormu().getHtmlInsert())
-        @Html.Raw(pi.getFormufle().getHtmlTableauInsert())
-        <input name="acte" type="hidden" value="insert">
-        <input name="bute" type="hidden" value="@apres">
-        <input name="classe" type="hidden" value="@classeMere">
-        <input name="classefille" type="hidden" value="@classeFille">
-        <input name="nomtable" type="hidden" value="@nomTableFille">
-        <input name="nombreLigne" type="hidden" value="@taille">
-        <input name="colonneMere" type="hidden" value="@colonneMere">
-    </form>
-</div>
+<section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
+<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
+    <input type="hidden" name="acte" value="insert" /><input type="hidden" name="classe" value="cinema.CinemaRange" />
+    <input type="hidden" name="bute" value="/cinema/range/range-fiche" />
+    @Html.Raw(pi.getFormu().getHtmlInsert())
+</form>

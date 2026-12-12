@@ -1,13 +1,21 @@
+@page "/cinema/categorie/categorie-liste"
 @{
-    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+    ViewData["Title"] = "Liste des catégories";
+
+    var request = Request.Query.ToDictionary(
+        item => item.Key,
+        item => item.Value.ToString(),
+        StringComparer.OrdinalIgnoreCase);
+
     CinemaCategorie o = new CinemaCategorie();
-    string[] listeCrt = { "id", "libelle" };
-    string[] listeInt = { };
-    string[] libEntete = { "id", "libelle" };
+    string[] listeCrt = new[] { "id", "libelle" };
+    string[] listeInt = Array.Empty<string>();
+    string[] libEntete = new[] { "id", "libelle" };
+
     PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
-    pr.setTitre("Liste des catégories de film");
+    pr.setTitre("Liste des catégories");
     pr.setLien(string.Empty);
-    pr.setApres("cinema/categorie/categorie-liste.jsp");
+    pr.setApres("/cinema/categorie/categorie-liste");
 
     pr.getFormu().getChamp("id")?.setLibelle("Id");
     pr.getFormu().getChamp("libelle")?.setLibelle("Libellé");
@@ -15,24 +23,27 @@
     pr.creerObjetPage(libEntete, null);
 
     pr.getFormu().setAnotherButton(
-        "<a class=\"btn-secondary btn-bg-white btn btn-small\" " +
-        "href=\"?but=cinema/categorie/categorie-saisie.jsp\">" +
-        "<i class='material-symbols-rounded'>add</i> Saisie</a>"
-    );
+        "<a class='button button-primary' href='/cinema/categorie/categorie-saisie'>Saisie</a>");
 
-    pr.getTableau().setLien(new string[] { "?but=cinema/categorie/categorie-fiche.jsp" });
-    pr.getTableau().setColonneLien(new string[] { "id" });
-    pr.getTableau().setAttLien(new string[] { "id" });
-    pr.getTableau().setLibelleAffiche(new string[] { "Id", "Libellé" });
+    string[] lienTableau = new[] { "/cinema/categorie/categorie-fiche" };
+    string[] colonneLien = new[] { "id" };
+    string[] attributLien = new[] { "id" };
+    pr.getTableau().setLien(lienTableau);
+    pr.getTableau().setColonneLien(colonneLien);
+    pr.getTableau().setAttLien(attributLien);
+
+    pr.getTableau().setLibelleAffiche(new[] { "Id", "Libellé" });
 }
-<div class="content-wrapper">
-    <section class="content-header"><h1>@pr.getTitre()</h1></section>
-    <section class="content">
-        <form action="?but=cinema/categorie/categorie-liste.jsp" method="post">
-            @Html.Raw(pr.getFormu().getHtmlEnsemble())
-        </form>
-        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
-        @Html.Raw(pr.getTableau().getHtml())
-        @Html.Raw(pr.getBasPage())
-    </section>
-</div>
+
+<section class="page-heading">
+    <div><p class="eyebrow">Cinéma / Référentiel</p><h1>@pr.getTitre()</h1></div>
+</section>
+<form class="search-bar" method="get" action="/cinema/categorie/categorie-liste">
+    @Html.Raw(pr.getFormu().getHtmlEnsemble())
+</form>
+@if (pr.getTableauRecap() != null)
+{
+    @Html.Raw(pr.getTableauRecap().getHtml())
+}
+@Html.Raw(pr.getTableau().getHtml())
+@Html.Raw(pr.getBasPage())

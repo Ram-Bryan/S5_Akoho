@@ -1,50 +1,9 @@
+@page "/cinema/film/film-liste"
 @{
-    IDictionary<string, string> request = Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    CinemaFilmLib o = new CinemaFilmLib();
-
-    string[] listeCrt = { "id", "titre", "duree", "realisateur", "idclassification" };
-    string[] listeInt = { "duree" };
-    string[] libEntete = { "id", "titre", "duree", "realisateur", "classificationlib" };
-
-    PageRecherche pr = new PageRecherche(o, request, listeCrt, listeInt, 4, libEntete, libEntete.Length);
-    pr.setTitre("Liste des films");
-    pr.setLien(string.Empty);
-    pr.setApres("cinema/film/film-liste.jsp");
-
-    // On transforme l'ID classification en Dropdown
-    Liste listeClassif = new Liste("idclassification", new CinemaClassification(), "libelle", "id");
-    pr.getFormu().changerEnChamp(new Liste[] { listeClassif });
-
-    pr.getFormu().getChamp("id")?.setLibelle("Id");
-    pr.getFormu().getChamp("titre")?.setLibelle("Titre");
-    pr.getFormu().getChamp("realisateur")?.setLibelle("Realisateur");
-    pr.getFormu().getChamp("idclassification")?.setLibelle("Classification");
-    pr.getFormu().getChamp("duree1")?.setLibelle("Durée min");
-    pr.getFormu().getChamp("duree2")?.setLibelle("Durée max");
-
-    pr.creerObjetPage(libEntete, null);
-
-    pr.getFormu().setAnotherButton(
-        "<a class=\"btn-secondary btn-bg-white btn btn-small\" " +
-        "href=\"?but=cinema/film/film-saisie.jsp\">" +
-        "<i class='material-symbols-rounded'>add</i> Saisie</a>"
-    );
-
-    pr.getTableau().setLien(new[] { "?but=cinema/film/film-fiche.jsp" });
-    pr.getTableau().setColonneLien(new[] { "id" });
-    pr.getTableau().setAttLien(new[] { "id" });
-
-    // Les entêtes affichés
-    pr.getTableau().setLibelleAffiche(new[] { "Id", "Titre", "Durée (min)", "Realisateur", "Classification" });
-}
-<div class="content-wrapper">
-    <section class="content-header"><h1>@pr.getTitre()</h1></section>
-    <section class="content">
-        <form action="?but=@pr.getApres()" method="post">
-            @Html.Raw(pr.getFormu().getHtmlEnsemble())
-        </form>
-        @Html.Raw(pr.getTableauRecap().getHtml()) <br>
-        @Html.Raw(pr.getTableau().getHtml())
-        @Html.Raw(pr.getBasPage())
-    </section>
-</div>
+    var req=Request.Query.ToDictionary(x=>x.Key,x=>x.Value.ToString(),StringComparer.OrdinalIgnoreCase); CinemaFilm o=new CinemaFilm(); string[] c=new[]{"id","titre","duree","realisateur","idclassification"}; PageRecherche pr=new PageRecherche(o,req,c,Array.Empty<string>(),4,c,c.Length); pr.setTitre("Liste des films"); pr.setLien(string.Empty); pr.setApres("/cinema/film/film-liste"); pr.creerObjetPage(c,null); pr.getTableau().setLien(new[]{"/cinema/film/film-fiche"}); pr.getTableau().setColonneLien(new[]{"id"}); pr.getTableau().setAttLien(new[]{"id"}); pr.getTableau().setLibelleAffiche(new[]{"Id","Titre","Durée","Réalisateur","Classification"}); }
+<h1>@pr.getTitre()</h1>
+<form class="search-bar" method="get" action="/cinema/film/film-liste">
+    @Html.Raw(pr.getFormu().getHtmlEnsemble())
+</form>
+@Html.Raw(pr.getTableau().getHtml())
+@Html.Raw(pr.getBasPage())

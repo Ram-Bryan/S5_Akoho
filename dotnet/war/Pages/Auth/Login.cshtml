@@ -1,0 +1,48 @@
+@page "/login"
+@model cinema.Pages.Auth.LoginModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Connexion";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connexion | Akoho Cinema</title>
+    <link rel="stylesheet" href="/assets/css/refontlogin.css" />
+</head>
+<body>
+    <div class="page">
+        <div class="frame">
+            <section class="panel-left">
+                <header class="brand"><span>Akoho</span> <b>Cinema</b></header>
+                <main class="card">
+                    <h1>Connexion</h1>
+                    <p class="subtitle">Accédez à votre espace Cinema</p>
+                    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+                    {
+                        <p role="alert" class="login-error">@Model.ErrorMessage</p>
+                    }
+                    <form method="post" action="/login">
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                        <label class="field">
+                            <span class="label">Identifiant</span>
+                            <span class="input-wrap">
+                                <input name="Login" value="@Model.Login" autocomplete="username" required />
+                            </span>
+                        </label>
+                        <label class="field">
+                            <span class="label">Mot de passe</span>
+                            <span class="input-wrap">
+                                <input type="password" name="Password" autocomplete="current-password" required />
+                            </span>
+                        </label>
+                        <button class="btn-primary" type="submit">Se connecter</button>
+                    </form>
+                </main>
+            </section>
+        </div>
+    </div>
+</body>
+</html>

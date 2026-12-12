@@ -11,6 +11,8 @@ public interface UserEJB
     object[] getData(ClassMAPTable entity, string query, DbConnection connection);
     ActionRole[] getActionRole();
     void setActionRole(ActionRole[] actionRoles);
+    void testLogin(string user, string pass, string interim, string service);
+    void testLogin(string user, string pass, string interim, string service, DbConnection connection);
     object createObject(ClassMAPTable entity);
     object createObject(ClassMAPTable entity, DbConnection connection);
     object updateObject(ClassMAPTable entity);

@@ -1,4 +1,6 @@
 using System.Net;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using ApjCore.Utilitaire;
 using cinema;
 using Microsoft.AspNetCore.Mvc;
@@ -8,11 +10,27 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages(options =>
 {
+    options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AllowAnonymousToPage("/Auth/Login");
     // Parité Java : les JSP n'utilisent pas de jeton CSRF et les formulaires sont
     // générés par le framework (PageInsert / PageInsertMultiple), sans champ caché.
     // Sans cela, tout POST vers module.jsp?but=apresTarif.jsp répond 400 (Bad Request).
     options.Conventions.ConfigureFilter(new IgnoreAntiforgeryTokenAttribute());
 });
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login";
+        options.Cookie.Name = "Akoho.Cinema.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
+builder.Services.AddAuthorization();
 string oracleConnection = Environment.GetEnvironmentVariable("CINEMA_ORACLE_CONNECTION_STRING")
     ?? builder.Configuration.GetConnectionString("CinemaOracle")
     ?? string.Empty;
@@ -38,7 +56,15 @@ if (!app.Environment.IsDevelopment())
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapRazorPages();
+
+app.MapPost("/logout", async (HttpContext context) =>
+{
+    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.Redirect("/login");
+}).RequireAuthorization();
 
 app.MapGet("/autocomplete", (HttpRequest request) =>
 {
@@ -61,6 +87,6 @@ app.MapGet("/autocomplete", (HttpRequest request) =>
             : web.servlet.AutoComplete.getContenu(libelle, nomTable, classe, colFiltre, valeur, affiche, useMotcle, champRetour, aWhere);
 
     return Results.Content(json, "application/json", System.Text.Encoding.UTF8);
-});
+}).RequireAuthorization();
 
 app.Run();

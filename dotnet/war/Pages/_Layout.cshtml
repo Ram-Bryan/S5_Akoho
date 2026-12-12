@@ -1,5 +1,6 @@
 @using System.Data.Common
 @using System.Linq
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Html
 @using Microsoft.AspNetCore.Mvc.Rendering
 @using cinema
@@ -21,6 +22,10 @@
     <header class="topbar">
         <a class="brand" href="/">Akoho <b>Cinema</b></a>
         <span class="topbar-context">Gestion cinéma</span>
+        <form method="post" action="/logout" class="topbar-session">
+            <span>@User.Identity?.Name</span>
+            <button type="submit" title="Se déconnecter" aria-label="Se déconnecter">Quitter</button>
+        </form>
     </header>
     @{
         List<MenuDynamique> menuEntries = new();
@@ -30,7 +35,11 @@
             using DbConnection menuConnection = new UtilDB().GetConn();
             if (menuConnection != null)
             {
-                menuEntries = MenuDynamique.getElementMenu(menuConnection)?.ToList() ?? new List<MenuDynamique>();
+                menuEntries = MenuDynamique.getElementMenu(
+                    menuConnection,
+                    User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
+                    User.FindFirst("idrole")?.Value,
+                    User.FindFirst("adruser")?.Value)?.ToList() ?? new List<MenuDynamique>();
             }
         }
         catch (Exception exception)

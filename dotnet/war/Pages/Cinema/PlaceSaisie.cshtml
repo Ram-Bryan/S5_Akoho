@@ -1,37 +1,18 @@
+@page "/cinema/place/place-saisie"
 @{
-    var request = Context.Request.Query.ToDictionary(item => item.Key, item => item.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-    if (Context.Request.HasFormContentType) foreach (var item in Context.Request.Form) if (!request.ContainsKey(item.Key)) request[item.Key] = item.Value.ToString();
-    string Get(string name) => request.TryGetValue(name, out string value) ? value : string.Empty;
-    string mapping = "cinema.CinemaPlace";
-    string nomTable = "cinema_place";
-    string apres = "cinema/place/place-fiche.jsp";
-
+    var request = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString(), StringComparer.OrdinalIgnoreCase);
     CinemaPlace o = new CinemaPlace();
     PageInsert pi = new PageInsert(o, request);
-    pi.setLien(string.Empty);
-    pi.setTitre("Saisie place");
-
-    Liste listeRange = new Liste("idrange", new CinemaRange(), "libelle", "id");
-    pi.getFormu().changerEnChamp(new[] { listeRange });
-
+    pi.setTitre("Saisie d'une place");
+    pi.getFormu().changerEnChamp(new[]{new Liste("idrange", new CinemaRange(), "libelle", "id")});
     pi.getFormu().getChamp("libelle")?.setLibelle("Libellé (ex: A1)");
     pi.getFormu().getChamp("idrange")?.setLibelle("Range");
-    pi.getFormu().getChamp("etat")?.setVisible(false);
-    pi.getFormu().getChamp("etat")?.setDefaut("1");
-    pi.getFormu().getChamp("iduser")?.setVisible(false);
-    pi.getFormu().getChamp("iduser")?.setDefaut("0");
-
-    string acte = Get("acte");
-    if (acte.Equals("update", StringComparison.OrdinalIgnoreCase)) pi.setTitre("Modification place");
-
     pi.preparerDataFormu();
     pi.getFormu().makeHtmlInsertTabIndex();
 }
 <section class="page-heading"><div><h1>@pi.getTitre()</h1></div></section>
-<form class="form-shell" method="post" action="?but=apresTarif.jsp" name="@nomTable" id="@nomTable">
+<form class="form-shell" method="post" action="/cinema/apresTarif.cshtml">
+    <input type="hidden" name="acte" value="insert" /><input type="hidden" name="classe" value="cinema.CinemaPlace" />
+    <input type="hidden" name="bute" value="/cinema/place/place-fiche" />
     @Html.Raw(pi.getFormu().getHtmlInsert())
-    <input name="acte" type="hidden" value="insert">
-    <input name="bute" type="hidden" value="@apres">
-    <input name="classe" type="hidden" value="@mapping">
-    <input name="nomtable" type="hidden" value="@nomTable">
 </form>
